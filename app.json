@@ -81,7 +81,8 @@
       "expo-background-task",
       "expo-secure-store",
       "expo-font",
-      "expo-sqlite"
+      "expo-sqlite",
+      "./plugins/withDataExtractionRules.js"
     ],
     "experiments": {
       "typedRoutes": true,

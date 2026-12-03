@@ -194,6 +194,7 @@ dual-tracker/
 │                                PRUEBAS_DISPOSITIVO.md, PRUEBAS_GEOCERCA.md, PRUEBAS_MULTI_DESTINO.md, PRUEBAS_RC1.md,
 │                                SOPORTE.md, TANDA2.md, UI_PREMIUM.md, UI_SISTEMA_VISUAL.md, VALORES_PROVISIONALES.md
 ├── scripts/                     check-dates.ts, provision-admin-pin.ts, sample-comprobantes.ts, brand/ (build.py)
+├── plugins/                     withDataExtractionRules.js (reglas de extracción de datos de Android: sin copia ni transferencia del sistema)
 ├── app.json  app.config.ts      config base + variante de build (APP_VARIANT=d11)
 ├── eas.json                     perfiles development / preview / preview-simulator / preview-d11 / production
 ├── package.json  tsconfig.json  eslint.config.js  expo-env.d.ts
