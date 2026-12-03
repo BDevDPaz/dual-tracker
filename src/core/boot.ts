@@ -45,6 +45,7 @@ import { PermissionsHealthService } from "../services/runtime/PermissionsHealthS
 import { SecurityService } from "../services/runtime/SecurityService";
 import { reviewAbandonedSession } from "../services/runtime/orphanSession";
 import { HEARTBEAT_GAP_MS, TaskOrchestratorService } from "../services/runtime/TaskOrchestratorService";
+import { RuntimeSupervisor } from "../services/runtime/supervisor/RuntimeSupervisor";
 
 let runtimeReady: Promise<void> | null = null;
 let bootPromise: Promise<void> | null = null;
@@ -215,40 +216,63 @@ export function boot(): Promise<void> {
       const autoCloseBanner = await PersistenceService.getKv<string>(KV_KEYS.AUTO_CLOSE_BANNER).catch(() => null);
       if (typeof autoCloseBanner === "string" && autoCloseBanner) StoreActions.uiRequest({ autoCloseBanner });
 
-      // El hueco se mide antes de renovar el heartbeat. Si no hay fix dentro, Revisar.
-      if (open) await reviewAbandonedSession(open).catch(() => {});
-      await noteBootResume("boot").catch(() => {});
-      await TaskOrchestratorService.heartbeat();
-      await NotificationService.init({
-        intent: async (intent, sessionId) => {
-          const current = Store.getState().sessions.activeSessionId;
-          // Payload validado: una acción de una sesión ya cerrada no actúa sobre otra.
-          // ACK_DAY_SUMMARY nombra la jornada cerrada: ya no es la abierta.
-          if (intent.type !== "ACK_DAY_SUMMARY" && sessionId !== null && current !== sessionId) {
-            LoggingService.log("AMARILLO", "NOTIFICACION", "WARN", "Acción de notificación obsoleta ignorada", { sessionId, current });
-            return;
-          }
-          const r = await SessionEngineService.dispatch(intent, "NOTIFICATION");
-          if (!r.ok) FeedbackService.rejected(String(r.code));
+      const supervision = await RuntimeSupervisor.run("boot", {
+        runRecovery: async () => {
+          // El hueco se mide antes de renovar el heartbeat. Si no hay fix dentro, Revisar.
+          if (open) await reviewAbandonedSession(open).catch(() => {});
+          await noteBootResume("boot").catch(() => {});
+          await TaskOrchestratorService.heartbeat();
+          await NotificationService.init({
+            intent: async (intent, sessionId) => {
+              const current = Store.getState().sessions.activeSessionId;
+              // Payload validado: una acción de una sesión ya cerrada no actúa sobre otra.
+              // ACK_DAY_SUMMARY nombra la jornada cerrada: ya no es la abierta.
+              if (intent.type !== "ACK_DAY_SUMMARY" && sessionId !== null && current !== sessionId) {
+                LoggingService.log("AMARILLO", "NOTIFICACION", "WARN", "Acción de notificación obsoleta ignorada", { sessionId, current });
+                return;
+              }
+              const r = await SessionEngineService.dispatch(intent, "NOTIFICATION");
+              if (!r.ok) FeedbackService.rejected(String(r.code));
+            },
+            ui: (req) => StoreActions.uiRequest(req),
+          });
+          return {
+            found: open ? ["open_session"] : [],
+            fixed: ["heartbeat", "notifications_ready"],
+          };
         },
-        ui: (req) => StoreActions.uiRequest(req),
+        runReconciliation: async () => {
+          await PermissionsHealthService.refresh();
+          await TaskOrchestratorService.registerBackgroundWorker();
+          await TaskOrchestratorService.runBootChecks().catch((e) =>
+            LoggingService.log("ROJO", "ERROR_CRITICO", "ERROR", "Chequeos de arranque fallaron", serializeError(e)),
+          );
+          // Tras reinicio del SO la geocerca/FGS pueden haberse perdido: re-sincronizar.
+          const stillOpen = await PersistenceService.getOpenSession();
+          if (stillOpen) {
+            await syncRuntimeFor(stillOpen, monitoredSiteId(stillOpen)).catch(() => {});
+          }
+          return {
+            found: stillOpen ? ["open_session"] : [],
+            fixed: stillOpen ? ["background_worker", "runtime_synced"] : ["background_worker"],
+          };
+        },
+        runHealthChecks: async () => {
+          await PermissionsHealthService.refresh().catch(() => {});
+          await observeClock("FOREGROUND").catch(() => {});
+          await degradeOpenSessionIfBlocked(await PersistenceService.getOpenSession()).catch(() => {});
+          return { fixed: ["permissions_health", "clock_observed"] };
+        },
+        resumeMonitoring: async () => {
+          TaskOrchestratorService.startForegroundLoop(() => {
+            onForeground().catch(() => {});
+          });
+          return { fixed: ["foreground_loop_started"] };
+        },
       });
-      await PermissionsHealthService.refresh();
-      await TaskOrchestratorService.registerBackgroundWorker();
-      await TaskOrchestratorService.runBootChecks().catch((e) =>
-        LoggingService.log("ROJO", "ERROR_CRITICO", "ERROR", "Chequeos de arranque fallaron", serializeError(e)),
-      );
-      // Tras reinicio del SO la geocerca/FGS pueden haberse perdido: re-sincronizar.
-      const stillOpen = await PersistenceService.getOpenSession();
-      if (stillOpen) {
-        await syncRuntimeFor(stillOpen, monitoredSiteId(stillOpen)).catch(() => {});
+      if (!supervision.ok && supervision.firstError !== undefined) {
+        throw supervision.firstError;
       }
-      await PermissionsHealthService.refresh().catch(() => {});
-      await observeClock("FOREGROUND").catch(() => {});
-      await degradeOpenSessionIfBlocked(await PersistenceService.getOpenSession()).catch(() => {});
-      TaskOrchestratorService.startForegroundLoop(() => {
-        onForeground().catch(() => {});
-      });
     } catch (error) {
       LoggingService.log("ROJO", "ERROR_CRITICO", "ERROR", "Fallo crítico durante el arranque", serializeError(error));
       StoreActions.bootFailed(serializeError(error));
