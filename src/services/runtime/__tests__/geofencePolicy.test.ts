@@ -1,5 +1,6 @@
+import { confirmExitDecision } from "../../domain/ExitPolicy";
 /** Histéresis y radio mínimo del SO: sin geocerca nativa. */
-import { ANDROID_MIN_OS_RADIUS_M, confirmExitDecision, effectiveJumpMeters, isFarOutside, movementIssue, osGeofenceRadius, presenceZone, shouldArmExit } from "../monitoring/geofencePolicy";
+import { ANDROID_MIN_OS_RADIUS_M, effectiveJumpMeters, isFarOutside, movementIssue, osGeofenceRadius, presenceZone, shouldArmExit } from "../monitoring/geofencePolicy";
 
 describe("geofencePolicy", () => {
   test("Android no registra por debajo de 100 m; iOS conserva el radio lógico", () => {

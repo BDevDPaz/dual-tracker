@@ -33,6 +33,7 @@ import { applyRestAcknowledgement } from "./caPremiums";
 import { nextWorkdayBoundary, workdayDateString } from "../../utils/dateUtils";
 import { siteCheckedInBefore } from "./siteVisits";
 import { qualifyingLunch } from "./dayLunch";
+import { classifyExpiredExitIntegrity } from "./ExitPolicy";
 import { fixedLunchExceedsSession, isFutureInstant, lunchOutsideSession, recordedPauseMinutes, sessionSpanMinutes, FUTURE_TIME_TOLERANCE_MS } from "./sessionTimeGuard";
 import { TransitPolicyService } from "./TransitPolicyService";
 
@@ -926,9 +927,14 @@ export function transition(
       switch (intent.cause) {
         case "EXIT_DECISION_EXPIRED":
           endMs = b.firstExitAtMs ?? now;
-          if (ctx.company.exitDecisionExpiry === "AUTO_IF_CONFIRMED_OUTSIDE" && intent.confirmedOutside && b.firstExitReliable) {
-            cls = "AUTO";
-            reason = "AUTO_CLOSE_ABANDONMENT";
+          {
+            const classified = classifyExpiredExitIntegrity({
+              exitDecisionExpiry: ctx.company.exitDecisionExpiry,
+              confirmedOutside: intent.confirmedOutside,
+              firstExitReliable: b.firstExitReliable,
+            });
+            cls = classified.integrityClass;
+            reason = classified.reason;
           }
           break;
         case "ABANDONMENT_CONFIRMED":

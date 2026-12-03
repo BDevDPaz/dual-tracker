@@ -27,6 +27,7 @@ import { activeCorporateTimezone, formatTime } from "../../../utils/dateUtils";
 import { getDistanceFromLatLonInMeters, isValidCoordinate } from "../../../utils/geoUtils";
 import { serializeError } from "../../../utils/serializeError";
 import { resolveArrivalDwellMs } from "../../domain/arrivalDwell";
+import { confirmExitDecision } from "../../domain/ExitPolicy";
 import { SessionEngineService } from "../../domain/SessionEngineService";
 import { SiteRegistryService } from "../../domain/SiteRegistryService";
 import { monitoredSiteId } from "../../domain/siteVisits";
@@ -38,13 +39,13 @@ import { SettingsService } from "../../persistence/SettingsService";
 import { appendGeofenceDiag, readGeofenceDiag } from "./geofenceDiag";
 import {
   MAX_MONITORED_REGIONS,
+  EXIT_CONFIRM_STRIKES,
   MIN_DWELL_BEFORE_EXIT_MS,
   SAMPLE_MAX_AGE_MS,
   EXIT_ACCURACY_MAX_M,
   EXIT_READING_INTERVAL_MS,
   clampSampleTimestamp,
   classifyExitReading,
-  confirmExitDecision,
   effectiveJumpMeters,
   isFarOutside,
   movementIssue,
@@ -1039,6 +1040,8 @@ export const GeofenceRuntimeService = {
       debounceMs: 0,
       strikes,
       pendingReliable: pending.reliable,
+      minDwellMs: MIN_DWELL_BEFORE_EXIT_MS,
+      confirmStrikes: EXIT_CONFIRM_STRIKES,
     });
     if (gate === "clear") {
       await GeofenceRuntimeService.clearPendingExit();

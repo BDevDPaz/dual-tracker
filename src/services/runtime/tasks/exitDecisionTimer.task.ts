@@ -22,6 +22,7 @@
  * las tareas en ese mismo runtime JS: el flag se comparte y el plazo sí puede
  * cerrar la jornada.
  */
+import { evaluateExpiredExit } from "../../domain/ExitPolicy";
 import { SessionEngineService } from "../../domain/SessionEngineService";
 import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
 import { PersistenceService } from "../../persistence/PersistenceService";
@@ -62,7 +63,9 @@ export async function runExitDecisionTimer(): Promise<boolean> {
   // rebote de Android (cierre de 0.00 h). Se vuelve a ACTIVA en vez de cerrar.
   const start = session.actualStartAtMs ?? session.declaredStartAtMs;
   const end = session.bookkeeping.firstExitAtMs ?? d.firstExitAtMs;
-  if (end - start < MIN_DWELL_BEFORE_EXIT_MS && outside !== true) {
+  const dwellMs = end - start;
+  const decision = evaluateExpiredExit({ dwellMs, minDwellMs: MIN_DWELL_BEFORE_EXIT_MS, outside });
+  if (dwellMs < MIN_DWELL_BEFORE_EXIT_MS && decision === "stay_working") {
     const stayed = await SessionEngineService.dispatch({ type: "STAY_WORKING" }, "WATCHDOG");
     if (stayed.ok) {
       await PersistenceService.deleteKv(KV_KEYS.EXIT_DECISION);
@@ -72,7 +75,7 @@ export async function runExitDecisionTimer(): Promise<boolean> {
   }
   await PersistenceService.deleteKv(KV_KEYS.EXIT_DECISION);
   disarmExitFailsafeInProcess();
-  if (outside !== true) {
+  if (decision !== "auto_close") {
     if (outside === false) {
       const stayed = await SessionEngineService.dispatch({ type: "STAY_WORKING" }, "WATCHDOG");
       if (stayed.ok) await NotificationService.dismissExit(d.sessionId);
