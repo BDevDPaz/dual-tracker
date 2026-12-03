@@ -9,14 +9,16 @@ import type { LegalContent } from "../../i18n/legal";
  * La misma vista se usa en (onboarding)/disclosure.tsx y en legal/disclosure.tsx
  * (modo lectura), para no divergir (Producto §5.4 y §5.17).
  */
-export function DisclosureContent({ content, titleAccessory }: { content: LegalContent; titleAccessory?: React.ReactNode }) {
+export function DisclosureContent({ content, titleAccessory, hideTitle = false }: { content: LegalContent; titleAccessory?: React.ReactNode; hideTitle?: boolean }) {
   const { colors } = useTheme();
   return (
     <View>
-      <View style={styles.titleRow}>
-        <Text style={[styles.title, styles.titleFlex, { color: colors.text.primary }]}>{content.title}</Text>
-        {titleAccessory}
-      </View>
+      {!hideTitle ? (
+        <View style={styles.titleRow}>
+          <Text style={[styles.title, styles.titleFlex, { color: colors.text.primary }]}>{content.title}</Text>
+          {titleAccessory}
+        </View>
+      ) : null}
       {content.blocks.map((b) => (
         <View key={b.key} style={[styles.block, { borderColor: colors.border, backgroundColor: colors.surface }]}>
           <Text style={[styles.blockTitle, { color: colors.primary }]}>{b.title}</Text>

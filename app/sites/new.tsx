@@ -80,11 +80,11 @@ export default function NewSiteScreen() {
 
   return (
     <ScreenScroll edges={SAFE_EDGES.stack}>
-      <Input {...chain.props("alias")} label={t("sites.alias")} value={alias} onChangeText={setAlias} />
-      <Input {...chain.props("address")} label={`${t("sites.address")} *`} value={address} onChangeText={setAddress} />
-      <Input {...chain.props("client")} label={t("sites.client")} value={client} onChangeText={setClient} />
-      <Input {...chain.props("notes")} label={t("sites.notes")} value={notes} onChangeText={setNotes} multiline />
-      <SiteRadiusField {...chain.props("radius")} value={radius} onChangeText={setRadius} />
+      <Input {...chain.props("alias")} label={t("sites.alias")} value={alias} onChangeText={setAlias} editable={!saved} />
+      <Input {...chain.props("address")} label={`${t("sites.address")} *`} value={address} onChangeText={setAddress} editable={!saved} />
+      <Input {...chain.props("client")} label={t("sites.client")} value={client} onChangeText={setClient} editable={!saved} />
+      <Input {...chain.props("notes")} label={t("sites.notes")} value={notes} onChangeText={setNotes} multiline editable={!saved} />
+      <SiteRadiusField {...chain.props("radius")} value={radius} onChangeText={setRadius} editable={!saved} />
       {radiusLocked ? (
         <Text style={{ color: colors.statusText.warning }} testID="site-radius-locked">
           {t("sites.radiusLocked")}

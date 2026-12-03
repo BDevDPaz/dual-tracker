@@ -47,3 +47,9 @@ export function tReviewReason(code: string, lang: Language = getLanguage()): str
 export function tLedgerIntent(intent: string, lang: Language = getLanguage()): string {
   return translated(`ledger.${intent}`, "ledger.unknown", lang);
 }
+
+export function tPolicyName(policyId: string, lang: Language = getLanguage()): string {
+  const key = `settings.policies.${policyId}`;
+  const label = t(key, {}, lang);
+  return label === key ? policyId : label;
+}

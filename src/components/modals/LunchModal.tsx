@@ -102,6 +102,7 @@ export function LunchModal(props: LunchModalProps) {
         description={t("modals.lunchDone", { minutes: props.minutes, start: props.startLabel, end: props.endLabel })}
         icon={ICONS.domain.lunch}
         onClose={props.onCancel}
+        showCloseButton={false}
         testID="lunch-done"
         primaryAction={{
           label: t("cta.finishDay"),
@@ -138,6 +139,7 @@ export function LunchModal(props: LunchModalProps) {
       description={t("modals.lunchSub")}
       icon={ICONS.domain.lunch}
       onClose={props.onCancel}
+      showCloseButton={false}
       primaryAction={{
         label: t("cta.finishDay"),
         onPress: () => props.onConfirm(selected, needsStart ? startHHmm.trim() : null),
@@ -191,5 +193,5 @@ const styles = StyleSheet.create({
     borderWidth: TOKENS.layout.hairline,
   },
   startRow: { marginTop: TOKENS.spacing.md, gap: TOKENS.spacing.xs },
-  hint: { ...FONT.caption },
+  hint: { ...FONT.caption, marginTop: TOKENS.spacing.sm },
 });

@@ -27,15 +27,16 @@ export default function TraceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
   const sessionId = Number(id);
+  const validSessionId = Number.isFinite(sessionId);
   const { state, queries } = useWorkTracker();
   const { refreshControl } = usePullToRefresh();
   useAutoRefresh();
   const [layers, setLayers] = useState<Record<Layer, boolean>>({ PERIMETER: true, BREADCRUMB: true });
-  const session = selectSessionById(state, sessionId);
+  const session = validSessionId ? selectSessionById(state, sessionId) : null;
   const site = selectSiteById(state, session?.siteId ?? null);
   const radius = site?.radiusM ?? state.settings.company.defaultRadiusM;
   const updatedAt = session?.bookkeeping.updatedAtMs ?? 0;
-  const facts = useQuery(() => queries.loadTrace(sessionId), [sessionId, updatedAt], ["trace"]);
+  const facts = useQuery(() => (validSessionId ? queries.loadTrace(sessionId) : Promise.resolve([])), [validSessionId ? sessionId : null, updatedAt], ["trace"]);
 
   const all = useMemo(() => facts.data ?? [], [facts.data]);
   const visible = useMemo(() => all.filter((f) => (f.type === "BREADCRUMB" ? layers.BREADCRUMB : layers.PERIMETER)), [all, layers]);

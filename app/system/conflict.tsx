@@ -19,6 +19,7 @@ import { KeyValueRow } from "../../src/components/blocks";
 import { TOKENS, FONT } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useAutoRefresh, useBusyAction, useClock, usePullToRefresh, useWorkTracker } from "../../src/core/hooks";
+import { deferConflictForSession } from "../../src/core/conflictDefer";
 import { selectConflictViews, type ConflictView } from "../../src/core/selectors";
 import { t } from "../../src/i18n";
 import { tReviewReason } from "../../src/i18n/labels";
@@ -47,6 +48,7 @@ export default function ConflictScreen() {
 
   const later = () => {
     allowLeave.current = true;
+    deferConflictForSession();
     router.replace("/(tabs)");
   };
 

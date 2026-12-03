@@ -30,6 +30,8 @@ interface InputProps extends TextInputProps {
    * secureTextEntry mientras está oculto.
    */
   secureToggle?: boolean;
+  /** Muestra botón para limpiar cuando hay texto. */
+  clearable?: boolean;
   /**
    * "HH:mm": teclado numérico, dos puntos automáticos ("1230" → "12:30") y,
    * si el valor está completo pero no es una hora válida, se EXPLICA el error
@@ -57,6 +59,7 @@ export const Input = React.forwardRef<TextInput, InputProps>(function Input(
   containerStyle,
   style,
   secureToggle = false,
+  clearable = false,
   mask,
   invalidMessage,
   maximumDate,
@@ -156,6 +159,17 @@ export const Input = React.forwardRef<TextInput, InputProps>(function Input(
             accessibilityLabel={revealed ? t("a11y.hideSecret") : t("a11y.showSecret")}
           >
             <Ionicons name={revealed ? "eye-off-outline" : "eye-outline"} size={ICON.lg} color={colors.text.secondary} />
+          </Pressable>
+        ) : clearable && text.length > 0 ? (
+          <Pressable
+            onPress={() => onChangeText?.("")}
+            hitSlop={TOKENS.spacing.md}
+            style={styles.toggle}
+            accessibilityRole="button"
+            accessibilityLabel={t("common.clearSearch")}
+            testID={props.testID ? `${props.testID}-clear` : "input-clear"}
+          >
+            <Ionicons name="close-circle" size={ICON.md} color={colors.text.muted} />
           </Pressable>
         ) : null}
       </View>

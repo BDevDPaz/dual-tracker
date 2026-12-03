@@ -17,7 +17,10 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.bdevdpaz.dualtracker",
       "infoPlist": {
-        "UIBackgroundModes": ["location", "fetch"],
+        "UIBackgroundModes": [
+          "location",
+          "fetch"
+        ],
         "NSLocationWhenInUseUsageDescription": "Dual Tracker necesita tu ubicación para registrar el inicio y fin de tus jornadas laborales de forma precisa. Solo se usa mientras tienes una jornada abierta.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Dual Tracker requiere tu ubicación en segundo plano, solo con jornada abierta, para detectar cuándo entras o sales del sitio de trabajo (geocerca) y certificar tus horas. No hay rastreo fuera de jornada.",
         "UIUserInterfaceStyle": "Dark"
@@ -44,7 +47,10 @@
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
       ],
-      "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"]
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "allowBackup": false
     },
     "web": {
       "bundler": "metro",

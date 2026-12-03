@@ -28,8 +28,8 @@ export function DeleteSessionModal({ visible, busy = false, onCancel, onConfirm,
       icon={ICONS.actions.delete}
       onClose={onCancel}
       showCloseButton={false}
-      primaryAction={{ label: t("common.delete"), onPress: onConfirm, variant: "danger", loading: busy }}
-      secondaryAction={{ label: t("common.cancel"), onPress: onCancel }}
+      primaryAction={{ label: t("common.delete"), onPress: onConfirm, variant: "danger", loading: busy, disabled: busy }}
+      secondaryAction={{ label: t("common.cancel"), onPress: onCancel, disabled: busy }}
     />
   );
 }

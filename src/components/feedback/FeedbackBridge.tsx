@@ -69,7 +69,10 @@ export function FeedbackBridge() {
       const mark: ToastMark | undefined = ARRIVAL_MARK.has(fb.code) ? "arrival" : undefined;
       showToast(title, fb.tone, message || undefined, live, mark);
       markCriticalFeedbackShown(fb.code, state.sessions.activeSessionId, false);
-      void emit({ type: "DISMISS_FEEDBACK", feedbackId: fb.id });
+      const id = fb.id;
+      void emit({ type: "DISMISS_FEEDBACK", feedbackId: id }).then((res) => {
+        if (!res.ok) shown.current.delete(id);
+      });
     }
     if (dialogs.length) setQueue((q) => [...q, ...dialogs]);
   }, [pending, emit, queries, showToast, language, state.sessions.activeSessionId]);
@@ -88,7 +91,9 @@ export function FeedbackBridge() {
     const code = current.code;
     markCriticalFeedbackShown(code, state.sessions.activeSessionId, true);
     setCurrent(null);
-    void emit({ type: "DISMISS_FEEDBACK", feedbackId: id });
+    void emit({ type: "DISMISS_FEEDBACK", feedbackId: id }).then((res) => {
+      if (!res.ok) shown.current.delete(id);
+    });
   };
   return (
     <ModalShell

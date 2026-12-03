@@ -24,5 +24,5 @@ export function ScreenStatusBanner({ status, message, emptyDescription, onPress,
   if (status === "ready") return null;
   if (status === "loading") return <LoadingState message={message} />;
   if (status === "empty") return <EmptyState title={message ?? ""} description={emptyDescription} icon={emptyIcon} />;
-  return <Banner tone={status === "conflict" ? "danger" : "warning"} message={message ?? ""} onPress={onPress} />;
+  return <Banner tone={status === "conflict" ? "danger" : "warning"} urgent={status === "conflict"} message={message ?? ""} onPress={onPress} />;
 }

@@ -4,7 +4,7 @@ import { FONT, type ThemeColors } from "../../constants/theme";
 export function stackHeaderOptions(colors: ThemeColors) {
   return {
     headerShown: true as const,
-    freezeOnBlur: false,
+    freezeOnBlur: true,
     headerShadowVisible: false,
     headerTitleAlign: "center" as const,
     headerStyle: { backgroundColor: colors.background },

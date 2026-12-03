@@ -182,6 +182,10 @@ export const PermissionsHealthService = {
         await IntentLauncher.startActivityAsync(IntentLauncher.ActivityAction.IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
         return true;
       }
+      if (Platform.OS === "android" && target === "LOCATION_SOURCE") {
+        await IntentLauncher.startActivityAsync(IntentLauncher.ActivityAction.LOCATION_SOURCE_SETTINGS);
+        return true;
+      }
       // LOCATION abre los permisos de la app, no el interruptor del GPS.
       await Linking.openSettings();
       return true;

@@ -25,7 +25,7 @@ describe("catálogo de soporte", () => {
   test("la versión viaja con el texto y el consejo de traslado es el acordado", () => {
     expect(SUPPORT_CONTENT_VERSION).toBe("soporte.v6");
     expect(t("support.tips.transferSameSession", {}, "es")).toBe(
-      "¿Vas a otro destino? Usa Iniciar traslado y Confirmar llegada en la misma jornada para que se pague el traslado",
+      "¿Vas a otro destino? Usa Salí por un mandado de trabajo o Iniciar traslado y luego Ya llegué en la misma jornada para que se pague el traslado.",
     );
     expect(t("support.practice.banner", {}, "es")).toBe("Modo práctica");
     expect(t("history.continuesUntil", { date: t("support.practice.nextMonday", {}, "es") }, "es")).toBe("continúa el lun");

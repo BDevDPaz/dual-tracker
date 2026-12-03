@@ -7,11 +7,12 @@
  * el router rechaza (BACKUP_OPEN_SESSION) y el aviso de rechazo lo explica.
  */
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { TOKENS } from "../../constants/theme";
+import { FONT, TOKENS } from "../../constants/theme";
+import { useTheme } from "../../context/ThemeContext";
 import { useBusyAction, useWorkTracker } from "../../core/hooks";
-import { selectNeedsDisclaimer, selectNeedsOnboarding } from "../../core/selectors";
+import { selectActiveSession, selectNeedsDisclaimer, selectNeedsOnboarding } from "../../core/selectors";
 import { t, useLanguage } from "../../i18n";
 import { ConfirmActionModal } from "../modals/ConfirmActionModal";
 import { Button } from "../ui/Button";
@@ -24,6 +25,8 @@ export function ConsentActions() {
   const { state, emit } = useWorkTracker();
   const { busy, run } = useBusyAction();
   const [pending, setPending] = useState<Pending>(null);
+  const { colors } = useTheme();
+  const openSession = selectActiveSession(state) !== null;
   const canWithdraw = !selectNeedsDisclaimer(state);
   const canRepeat = !selectNeedsOnboarding(state);
   if (!canWithdraw && !canRepeat) return null;
@@ -39,6 +42,11 @@ export function ConsentActions() {
 
   return (
     <View style={styles.root} testID="consent-actions">
+      {openSession ? (
+        <Text style={[styles.hint, { color: colors.statusText.warning }]} testID="consent-open-session">
+          {t("legal.openSessionBlocked")}
+        </Text>
+      ) : null}
       {canRepeat ? (
         <Button label={t("legal.repeat")} variant="secondary" size="sm" disabled={busy} onPress={() => setPending("REPEAT_ONBOARDING")} testID="consent-repeat" />
       ) : null}
@@ -71,4 +79,5 @@ export function ConsentActions() {
 
 const styles = StyleSheet.create({
   root: { gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
+  hint: { ...FONT.caption },
 });

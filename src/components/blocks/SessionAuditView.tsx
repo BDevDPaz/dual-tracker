@@ -3,8 +3,9 @@
  * Recibe el resultado del selector puro selectSessionAudit. Lo que no se
  * registra se muestra como «no registrado»; no se rellena ni se estima.
  */
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { IntegrityBadge } from "../ui/IntegrityBadge";
 import { Section } from "../ui/Section";
@@ -85,7 +86,9 @@ function monitoringText(r: AuditRow): string {
 export function SessionAuditView({ audit }: { audit: SessionAudit }) {
   useLanguage();
   const { colors } = useTheme();
+  const [showAllEvents, setShowAllEvents] = useState(false);
   const rows = audit.rows;
+  const visibleRows = showAllEvents ? rows : rows.slice(0, 25);
   const byId = new Map(rows.map((r) => [r.ledgerId, r]));
   const spatial = rows.filter((r) => r.kind === "SPATIAL" || r.kind === "EXIT");
   const edits = rows.filter((r) => r.kind === "EDIT");
@@ -254,11 +257,19 @@ export function SessionAuditView({ audit }: { audit: SessionAudit }) {
 
       <Section title={t("audit.sections.events")}>
         <Card style={styles.card}>
-          {rows.map((r) => (
+          {visibleRows.map((r) => (
             <Line key={r.ledgerId} testID={`audit-row-${r.ledgerId}`} muted>
               {`${formatTime(r.atMs)} · ${t(`audit.origin.${r.origin}`)} · ${tLedgerIntent(r.intent)}`}
             </Line>
           ))}
+          {rows.length > 25 ? (
+            <Button
+              label={showAllEvents ? t("audit.hideEvents") : t("audit.showAllEvents", { count: rows.length })}
+              variant="ghost"
+              size="sm"
+              onPress={() => setShowAllEvents((v) => !v)}
+            />
+          ) : null}
         </Card>
       </Section>
     </View>

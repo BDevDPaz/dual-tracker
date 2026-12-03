@@ -13,8 +13,6 @@ import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withSpring,
-  withTiming,
-  withSequence,
 } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
@@ -24,7 +22,7 @@ import { haptics, useMotionPreference } from "./motion";
 
 import { TOKENS, FONT, ICON } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
-import { DURATIONS, INTERACTION } from "../../constants/animations";
+import { INTERACTION } from "../../constants/animations";
 
 export type ButtonVariant =
   "primary" | "secondary" | "danger" | "ghost" | "success" | "warning";
@@ -40,22 +38,6 @@ interface ButtonProps extends Omit<PressableProps, "style"> {
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
-/** Check breve al confirmar una acción primaria. El onPress no espera. */
-function ConfirmCheck({ color }: { color: string }) {
-  const opacity = useSharedValue(0);
-  const scale = useSharedValue(0.8);
-  React.useEffect(() => {
-    opacity.value = withSequence(withTiming(1, { duration: 100 }), withTiming(0, { duration: 120 }));
-    scale.value = withTiming(1, { duration: DURATIONS.transition });
-  }, [opacity, scale]);
-  const animated = useAnimatedStyle(() => ({ opacity: opacity.value, transform: [{ scale: scale.value }] }));
-  return (
-    <Animated.View pointerEvents="none" style={[styles.check, animated]}>
-      <Ionicons name="checkmark" size={ICON.xl} color={color} />
-    </Animated.View>
-  );
-}
 
 export const Button = React.memo(function Button({
   label,
@@ -73,7 +55,7 @@ export const Button = React.memo(function Button({
   const { colors } = useTheme();
   const reduceMotion = useMotionPreference();
   const scale = useSharedValue(1);
-  const [tick, setTick] = React.useState(0);
+
   const isDisabled = disabled || isLoading;
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -116,8 +98,6 @@ export const Button = React.memo(function Button({
 
     if (variant === "danger" || variant === "warning") {
       haptics.notify(Haptics.NotificationFeedbackType.Warning, reduceMotion);
-    } else if ((variant === "primary" || variant === "success") && !reduceMotion) {
-      setTick((n) => n + 1);
     }
 
     if (onPress) {
@@ -215,28 +195,24 @@ export const Button = React.memo(function Button({
           paddingHorizontal: sizeStyles.paddingHorizontal,
           paddingVertical: TOKENS.spacing.sm,
         },
-        isDisabled && styles.disabled,
+        disabled && !isLoading && styles.disabled,
         style,
         animatedStyle,
       ]}
     >
-      {isLoading ? (
-        <ActivityIndicator color={variantStyles.textColor} />
-      ) : (
-        <View style={styles.content}>
-          {iconName ? (
-            <Ionicons
-              name={iconName}
-              size={sizeStyles.iconSize}
-              color={variantStyles.textColor}
-              style={styles.icon}
-            />
-          ) : null}
-
-          <Text style={[styles.label, sizeStyles.label, { color: variantStyles.textColor }]}>{label}</Text>
-        </View>
-      )}
-      {tick > 0 && !reduceMotion ? <ConfirmCheck key={tick} color={variantStyles.textColor} /> : null}
+      <View style={styles.content}>
+        {isLoading ? (
+          <ActivityIndicator size="small" color={variantStyles.textColor} />
+        ) : iconName ? (
+          <Ionicons
+            name={iconName}
+            size={sizeStyles.iconSize}
+            color={variantStyles.textColor}
+            style={styles.icon}
+          />
+        ) : null}
+        <Text style={[styles.label, sizeStyles.label, { color: variantStyles.textColor }]}>{label}</Text>
+      </View>
     </AnimatedPressable>
   );
 });
@@ -264,11 +240,6 @@ const styles = StyleSheet.create({
   },
   disabled: {
     opacity: INTERACTION.disabledOpacity,
-  },
-  check: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: "center",
-    justifyContent: "center",
   },
 });
 

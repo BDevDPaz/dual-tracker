@@ -27,6 +27,7 @@ export function PauseKindModal({ visible, busy = false, lunchUsed = false, onLun
       description={t("modals.pauseSub")}
       icon={ICONS.domain.lunch}
       onClose={onCancel}
+      showCloseButton={false}
       testID="pause-kind-modal"
       secondaryAction={{ label: t("common.cancel"), onPress: onCancel }}
     >

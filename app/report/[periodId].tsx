@@ -32,6 +32,7 @@ import {
   selectSessionAudit,
 } from "../../src/core/selectors";
 import { t, tLineKind, tWarning } from "../../src/i18n";
+import { tPolicyName } from "../../src/i18n/labels";
 import { formatCurrency, formatRange, formatUiDecimal, parseWeekPeriodId } from "../../src/utils/dateUtils";
 
 export default function PeriodStatementScreen() {
@@ -139,7 +140,7 @@ export default function PeriodStatementScreen() {
         <KeyValueRow label={t("reports.lunch")} value={`${st.lunchMinutes} ${t("common.minutes")}`} />
         <KeyValueRow label={t("reports.total")} value={shown.gross} emphasis />
         <Text style={[styles.caption, { color: colors.text.muted }]}>
-          {t("session.policy")}: {st.policyId} · {t(st.integrityRollup.certified ? "report.certified" : "report.uncertified")}
+          {t("session.policy")}: {tPolicyName(st.policyId)} · {t(st.integrityRollup.certified ? "report.certified" : "report.uncertified")}
         </Text>
       </Card>
 

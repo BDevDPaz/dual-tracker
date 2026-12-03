@@ -40,7 +40,7 @@ import {
 } from "../../src/core/selectors";
 import { useToast } from "../../src/context/ToastContext";
 import { t } from "../../src/i18n";
-import { formatDate, formatRange, formatUiDecimal, getWeekEnd, shiftWeek, toDateString, weekPeriodId } from "../../src/utils/dateUtils";
+import { formatDate, formatRange, formatUiDecimal, getWeekEnd, maskYyyyMmDd, shiftWeek, toDateString, weekPeriodId } from "../../src/utils/dateUtils";
 import {
   combineWeekStatements,
   corporateDayBounds,
@@ -71,6 +71,7 @@ export default function ReportsScreen() {
   useAutoRefresh();
   const [preset, setPreset] = useState<RangePreset>("CURRENT_WEEK");
   const [weekShift, setWeekShift] = useState(0);
+  const [visiblePacks, setVisiblePacks] = useState(10);
   const [startText, setStartText] = useState("");
   const [endText, setEndText] = useState("");
   const { busy: sealing, run: runSeal } = useBusyAction();
@@ -211,43 +212,39 @@ export default function ReportsScreen() {
           ) : undefined
         }
       >
-        <PageHeader title={t("reports.title")} subtitle={subtitle} helpScreen="reports" showHealth />
+        <PageHeader title={t("reports.title")} subtitle={preset === "CURRENT_WEEK" ? t("reports.periodCurrent") : subtitle} helpScreen="reports" showHealth />
         <ScreenTips
           screen="reports"
           sessionState={null}
           siteCount={0}
           batteryRestricted={false}
-          provisionalSeal={!!(fresh?.latestPackId && fresh.sealedBeforePeriodEnd)}
+          provisionalSeal={false}
           hasSplitRow={rows.some((r) => r.continuesFromMs != null || r.continuesUntilMs != null)}
           hasZeroOmitted={rows.some((r) => r.zeroDuration)}
         />
-        <View style={styles.weekRow}>
-          <Pressable
-            onPress={() => {
-              setPreset("CURRENT_WEEK");
-              setWeekShift((n) => n - 1);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={t("a11y.prevWeek")}
-            style={styles.weekHit}
-          >
-            <Ionicons name="chevron-back" size={ICON.xl} color={colors.text.primary} />
-          </Pressable>
-          <Text style={[styles.weekText, { color: colors.text.primary }]}>{shiftedWeek ? formatRange(shiftedWeek.start, shiftedWeek.end) : subtitle}</Text>
-          <Pressable
-            disabled={weekShift >= 0}
-            onPress={() => {
-              setPreset("CURRENT_WEEK");
-              setWeekShift((n) => Math.min(0, n + 1));
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={t("a11y.nextWeek")}
-            accessibilityState={{ disabled: weekShift >= 0 }}
-            style={styles.weekHit}
-          >
-            <Ionicons name="chevron-forward" size={ICON.xl} color={weekShift >= 0 ? colors.text.muted : colors.text.primary} />
-          </Pressable>
-        </View>
+        {preset === "CURRENT_WEEK" ? (
+          <View style={styles.weekRow}>
+            <Pressable
+              onPress={() => setWeekShift((n) => n - 1)}
+              accessibilityRole="button"
+              accessibilityLabel={t("a11y.prevWeek")}
+              style={styles.weekHit}
+            >
+              <Ionicons name="chevron-back" size={ICON.xl} color={colors.text.primary} />
+            </Pressable>
+            <Text style={[styles.weekText, { color: colors.text.primary }]}>{shiftedWeek ? formatRange(shiftedWeek.start, shiftedWeek.end) : subtitle}</Text>
+            <Pressable
+              disabled={weekShift >= 0}
+              onPress={() => setWeekShift((n) => Math.min(0, n + 1))}
+              accessibilityRole="button"
+              accessibilityLabel={t("a11y.nextWeek")}
+              accessibilityState={{ disabled: weekShift >= 0 }}
+              style={styles.weekHit}
+            >
+              <Ionicons name="chevron-forward" size={ICON.xl} color={weekShift >= 0 ? colors.text.muted : colors.text.primary} />
+            </Pressable>
+          </View>
+        ) : null}
         <View style={styles.periods}>
           {PRESETS.map((p) => (
             <Chip key={p} label={t(PRESET_KEY[p])} selected={preset === p} onPress={() => choose(p)} />
@@ -255,8 +252,24 @@ export default function ReportsScreen() {
         </View>
         {preset === "CUSTOM" ? (
           <View style={styles.dates}>
-            <Input {...rangeChain.props("start")} label={t("reports.rangeStart")} value={startText} onChangeText={setStartText} placeholder={t("reports.datePlaceholder")} />
-            <Input {...rangeChain.props("end")} label={t("reports.rangeEnd")} value={endText} onChangeText={setEndText} placeholder={t("reports.datePlaceholder")} />
+            <Input
+              {...rangeChain.props("start")}
+              label={t("reports.rangeStart")}
+              value={startText}
+              onChangeText={(v) => setStartText(maskYyyyMmDd(v))}
+              keyboardType="number-pad"
+              maxLength={10}
+              placeholder={t("reports.datePlaceholder")}
+            />
+            <Input
+              {...rangeChain.props("end")}
+              label={t("reports.rangeEnd")}
+              value={endText}
+              onChangeText={(v) => setEndText(maskYyyyMmDd(v))}
+              keyboardType="number-pad"
+              maxLength={10}
+              placeholder={t("reports.datePlaceholder")}
+            />
           </View>
         ) : null}
         {customError ? <ScreenStatusBanner status="degraded" message={t(customError === "RANGE_ORDER" ? "reports.rangeOrder" : customError === "RANGE_TOO_LONG" ? "reports.rangeTooLong" : "reports.rangeInvalid")} /> : null}
@@ -275,7 +288,7 @@ export default function ReportsScreen() {
         {single && fresh?.latestPackId && fresh.sealedBeforePeriodEnd ? <ScreenStatusBanner status="degraded" message={t("reports.packEarly")} /> : null}
         {single && fresh?.latestPackId && !fresh.matches ? <ScreenStatusBanner status="degraded" message={t("reports.packStale")} /> : null}
 
-        {combined && shown && !customError ? (
+        {status === "ready" && combined && shown && !customError ? (
           <Card style={styles.card}>
             <Text style={[styles.label, { color: colors.text.secondary }]}>{t(single ? "reports.rollup" : "reports.combined")}</Text>
             <KeyValueRow label={t("reports.regular")} value={`${formatUiDecimal(shown.regular)} ${t("common.hours")}`} />
@@ -292,8 +305,9 @@ export default function ReportsScreen() {
                   <StatusPill tone="info" label={`${t("integrity.AUTO")} ${combined.integrityRollup.byClass.AUTO}`} />
                   <StatusPill tone="danger" label={`${t("integrity.CONFLICT")} ${combined.integrityRollup.byClass.CONFLICT}`} />
                 </View>
-                <Pressable onPress={() => setVmac(true)} accessibilityRole="button" accessibilityLabel={t("vmac.open")}>
-                  <Text style={[styles.label, { color: colors.text.secondary }]}>{t("vmac.mark")}</Text>
+                <Pressable onPress={() => setVmac(true)} accessibilityRole="button" accessibilityLabel={t("vmac.open")} style={styles.vmac}>
+                  <Ionicons name="information-circle-outline" size={ICON.sm} color={colors.goldText} accessibilityElementsHidden importantForAccessibility="no" />
+                  <Text style={[styles.vmacText, { color: colors.goldText }]}>{t("vmac.mark")}</Text>
                 </Pressable>
               </>
             ) : null}
@@ -315,7 +329,7 @@ export default function ReportsScreen() {
           </View>
         ) : null}
 
-        {single ? (
+        {status === "ready" && single ? (
           <ExportStatusCard
             sealed={!!fresh?.latestPackId}
             matches={!!fresh?.latestPackId && fresh.matches !== false}
@@ -324,7 +338,7 @@ export default function ReportsScreen() {
           />
         ) : null}
 
-        {single && anchor ? (
+        {status === "ready" && single && anchor ? (
           <PayrollReportActions
             onPreview={() => openPreview(anchor.start)}
             onExport={() => void exportWeek(anchor.start, anchor.end)}
@@ -427,11 +441,11 @@ export default function ReportsScreen() {
 
         {packs.length > 0 ? (
           <Section title={t("reports.packs")}>
-            {packs.map((p) => (
+            {packs.slice(0, visiblePacks).map((p) => (
               <Card key={p.id} style={styles.card}>
                 <KeyValueRow label={t("report.sealedAt")} value={formatDate(p.manifest.sealedAtMs)} />
                 <KeyValueRow label={t("report.hash")} value={`${p.manifest.packHash.slice(0, 16)}…`} mono />
-                <KeyValueRow label="" value={t(p.manifest.certified ? "report.certified" : "report.uncertified")} />
+                <KeyValueRow label={t("reports.integrity")} value={t(p.manifest.certified ? "report.certified" : "report.uncertified")} />
                 {!selectPackTermsFrozen(p) ? (
                   <Text testID={`pack-terms-unfrozen-${p.id}`} style={[styles.hint, { color: colors.text.secondary }]}>
                     {t("report.termsNotFrozen")}
@@ -461,6 +475,14 @@ export default function ReportsScreen() {
                 )}
               </Card>
             ))}
+            {packs.length > visiblePacks ? (
+              <Button
+                label={t("reports.showMorePacks", { count: packs.length - visiblePacks })}
+                variant="ghost"
+                size="sm"
+                onPress={() => setVisiblePacks((n) => n + 10)}
+              />
+            ) : null}
           </Section>
         ) : null}
 
@@ -508,4 +530,6 @@ const styles = StyleSheet.create({
   gate: { gap: TOKENS.spacing.sm },
   pdfAction: { gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   actions: { gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
+  vmac: { minHeight: TOKENS.layout.minTouchTarget, flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: TOKENS.spacing.xs },
+  vmacText: { ...FONT.label },
 });

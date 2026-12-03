@@ -153,6 +153,7 @@ export function DailySetupModal({ visible, mode, sites, excludeSiteId = null, bu
       title={t(mode === "start" ? "modals.dailySetupStartTitle" : "modals.dailySetupTransitTitle")}
       description={t(mode === "start" ? "modals.dailySetupStartSub" : "modals.dailySetupTransitSub")}
       onClose={onCancel}
+      showCloseButton={false}
       icon={ICONS.domain.location}
       scrollable
       primaryAction={{
@@ -208,11 +209,11 @@ export function DailySetupModal({ visible, mode, sites, excludeSiteId = null, bu
             />
           ))}
 
-          {options.length === 0 ? <Text style={[styles.siteAddr, { color: colors.text.muted }]}>{t("sites.empty")}</Text> : null}
+          {options.length === 0 ? <Text style={[styles.emptySites, { color: colors.text.secondary }]}>{t("sites.empty")}</Text> : null}
         </View>
       ) : (
         <View>
-          <Input {...chain.props("address")} label={t("sites.address")} icon="map-outline" value={address} onChangeText={setAddress} autoFocus />
+          <Input {...chain.props("address")} label={t("sites.address")} icon="map-outline" value={address} onChangeText={setAddress} />
 
           <Input {...chain.props("alias")} label={t("sites.alias")} icon={ICONS.domain.location} value={alias} onChangeText={setAlias} />
 
@@ -237,4 +238,5 @@ const styles = StyleSheet.create({
   list: { gap: TOKENS.spacing.sm },
 
   siteAddr: { ...FONT.caption, marginTop: TOKENS.spacing.xxs },
+  emptySites: { ...FONT.bodySmall, textAlign: "center", paddingVertical: TOKENS.spacing.md },
 });

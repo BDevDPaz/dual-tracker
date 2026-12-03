@@ -20,7 +20,7 @@ import { selectCalendarHistory, selectLatestPackForPeriod, selectPackById, selec
 import { ShareNotLatestModal, type PendingNotLatestShare, type ShareTarget } from "../../../src/components/modals/ShareNotLatestModal";
 import type { EvidencePack } from "../../../src/core/contracts";
 import { t } from "../../../src/i18n";
-import { tPackFileRole } from "../../../src/i18n/labels";
+import { tPackFileRole, tPolicyName } from "../../../src/i18n/labels";
 import { formatCurrency, formatDate, formatDateTime, formatRange, weekPeriodId } from "../../../src/utils/dateUtils";
 
 export default function PackScreen() {
@@ -105,7 +105,7 @@ export default function PackScreen() {
       <Card style={styles.card}>
         <KeyValueRow label={t("report.sealedAt")} value={formatDateTime(m.sealedAtMs)} />
         <KeyValueRow label={t("reports.title")} value={formatRange(m.periodStart, m.periodEnd)} />
-        <KeyValueRow label={t("session.policy")} value={m.policyId} />
+        <KeyValueRow label={t("session.policy")} value={tPolicyName(m.policyId)} />
         <KeyValueRow label={t("reports.total")} value={formatCurrency(pack.statement.grossEstimate)} emphasis />
         <KeyValueRow label={t("reports.integrity")} value={t(m.certified ? "report.certified" : "report.uncertified")} />
       </Card>

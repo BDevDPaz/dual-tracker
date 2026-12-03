@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import Svg, { Circle, Line, Path, Polyline } from "react-native-svg";
 import { ArrivalMark } from "../brand";
 import { FONT, ICON, TOKENS } from "../../constants/theme";
@@ -36,12 +37,23 @@ function hasCoords(f: SpatialFact): f is SpatialFact & { lat: number; lon: numbe
   return typeof f.lat === "number" && typeof f.lon === "number" && Number.isFinite(f.lat) && Number.isFinite(f.lon);
 }
 
+function clampVal(v: number, min: number, max: number): number {
+  "worklet";
+  return Math.min(max, Math.max(min, v));
+}
+
 export function TracePlane({ facts, sites, gaps, summary, height = 280 }: Props) {
   useLanguage();
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
+
+  const scaleVal = useSharedValue(1);
+  const savedScale = useSharedValue(1);
+  const panX = useSharedValue(0);
+  const panY = useSharedValue(0);
+  const savedPanX = useSharedValue(0);
+  const savedPanY = useSharedValue(0);
 
   const model = useMemo(() => {
     const crumbs = facts.filter((f): f is SpatialFact & { lat: number; lon: number } => f.type === "BREADCRUMB" && hasCoords(f));
@@ -91,27 +103,73 @@ export function TracePlane({ facts, sites, gaps, summary, height = 280 }: Props)
       const p = place(s.lat, s.lon);
       return { id: s.id, cx: p.x, cy: p.y, r: Math.max(4, s.radiusM * fit.scale) };
     });
-    const barM = niceScaleMeters(width, 1 / fit.scale);
-    return { segments, markers, circles, barM, barPx: barM * fit.scale };
+    return { segments, markers, circles, baseScale: fit.scale };
   }, [facts, sites, gaps, width, height]);
 
+  const scaleBar = useMemo(() => {
+    if (!model || !width) return null;
+    const effectiveScale = model.baseScale * zoom;
+    const barM = niceScaleMeters(width, 1 / effectiveScale);
+    return { barM, barPx: barM * effectiveScale };
+  }, [model, width, zoom]);
+
   const gesture = useMemo(() => {
+    const maxPanX = (s: number) => (width > 0 ? (width * (s - 1)) / 2 + width * 0.25 : 120);
+    const maxPanY = (s: number) => (height * (s - 1)) / 2 + height * 0.25;
     const pinch = Gesture.Pinch()
+      .onUpdate((e) => {
+        const next = clampVal(savedScale.value * (e.scale || 1), 1, 8);
+        scaleVal.value = next;
+        panX.value = clampVal(panX.value, -maxPanX(next), maxPanX(next));
+        panY.value = clampVal(panY.value, -maxPanY(next), maxPanY(next));
+      })
       .runOnJS(true)
       .onEnd((e) => {
-        setZoom((z) => Math.min(8, Math.max(1, z * (e.scale || 1))));
+        const next = Math.min(8, Math.max(1, savedScale.value * (e.scale || 1)));
+        savedScale.value = next;
+        scaleVal.value = next;
+        setZoom(next);
       });
     const drag = Gesture.Pan()
+      .onUpdate((e) => {
+        const mx = maxPanX(scaleVal.value);
+        const my = maxPanY(scaleVal.value);
+        panX.value = clampVal(savedPanX.value + e.translationX, -mx, mx);
+        panY.value = clampVal(savedPanY.value + e.translationY, -my, my);
+      })
       .runOnJS(true)
-      .onEnd((e) => {
-        setPan((p) => ({ x: p.x + e.translationX, y: p.y + e.translationY }));
+      .onEnd(() => {
+        savedPanX.value = panX.value;
+        savedPanY.value = panY.value;
       });
     return Gesture.Simultaneous(pinch, drag);
-  }, []);
+  }, [width, height, panX, panY, savedPanX, savedPanY, scaleVal, savedScale]);
+
+  const animatedPlane = useAnimatedStyle(() => ({
+    transform: [{ translateX: panX.value }, { translateY: panY.value }, { scale: scaleVal.value }],
+  }));
+
+  const applyButtonZoom = (next: number) => {
+    const clamped = Math.min(8, Math.max(1, next));
+    scaleVal.value = clamped;
+    savedScale.value = clamped;
+    const mx = width > 0 ? (width * (clamped - 1)) / 2 + width * 0.25 : 120;
+    const my = (height * (clamped - 1)) / 2 + height * 0.25;
+    panX.value = Math.min(mx, Math.max(-mx, panX.value));
+    panY.value = Math.min(my, Math.max(-my, panY.value));
+    savedPanX.value = panX.value;
+    savedPanY.value = panY.value;
+    setZoom(clamped);
+  };
 
   const reset = () => {
+    scaleVal.value = 1;
+    savedScale.value = 1;
+    panX.value = 0;
+    panY.value = 0;
+    savedPanX.value = 0;
+    savedPanY.value = 0;
     setZoom(1);
-    setPan({ x: 0, y: 0 });
   };
 
   return (
@@ -123,7 +181,7 @@ export function TracePlane({ facts, sites, gaps, summary, height = 280 }: Props)
         importantForAccessibility="no-hide-descendants"
       >
         <GestureDetector gesture={gesture}>
-          <View style={[styles.plane, { transform: [{ translateX: pan.x }, { translateY: pan.y }, { scale: zoom }] }]}>
+          <Animated.View style={[styles.plane, animatedPlane]}>
             {model ? (
               <Svg width={width} height={height}>
                 {model.circles.map((c) => (
@@ -148,7 +206,7 @@ export function TracePlane({ facts, sites, gaps, summary, height = 280 }: Props)
                     </View>
                   ))
               : null}
-          </View>
+          </Animated.View>
         </GestureDetector>
         <View style={styles.chrome} pointerEvents="none">
           <View style={styles.north} accessibilityLabel={t("trace.north")}>
@@ -158,10 +216,10 @@ export function TracePlane({ facts, sites, gaps, summary, height = 280 }: Props)
             </Svg>
             <Text style={[styles.northLetter, { color: colors.text.primary }]}>{t("trace.northLetter")}</Text>
           </View>
-          {model ? (
+          {scaleBar ? (
             <View style={styles.barWrap}>
-              <View style={[styles.bar, { width: Math.min(model.barPx, width * 0.4), backgroundColor: colors.text.primary }]} />
-              <Text style={[styles.barLabel, { color: colors.text.secondary }]}>{t("trace.meters", { n: model.barM })}</Text>
+              <View style={[styles.bar, { width: Math.min(scaleBar.barPx, width * 0.4), backgroundColor: colors.text.primary }]} />
+              <Text style={[styles.barLabel, { color: colors.text.secondary }]}>{t("trace.meters", { n: scaleBar.barM })}</Text>
             </View>
           ) : null}
         </View>
@@ -173,7 +231,7 @@ export function TracePlane({ facts, sites, gaps, summary, height = 280 }: Props)
           accessibilityLabel={t("trace.zoomIn")}
           accessibilityState={{ disabled: zoom >= 8 }}
           disabled={zoom >= 8}
-          onPress={() => setZoom((z) => Math.min(8, z * 1.4))}
+          onPress={() => applyButtonZoom(zoom * 1.4)}
           style={[styles.zoomBtn, { backgroundColor: colors.surfaceElevated, borderColor: colors.border }]}
         >
           <Ionicons name="add" size={ICON.lg} color={zoom >= 8 ? colors.text.muted : colors.text.primary} />
@@ -183,7 +241,7 @@ export function TracePlane({ facts, sites, gaps, summary, height = 280 }: Props)
           accessibilityLabel={t("trace.zoomOut")}
           accessibilityState={{ disabled: zoom <= 1 }}
           disabled={zoom <= 1}
-          onPress={() => setZoom((z) => Math.max(1, z / 1.4))}
+          onPress={() => applyButtonZoom(zoom / 1.4)}
           style={[styles.zoomBtn, { backgroundColor: colors.surfaceElevated, borderColor: colors.border }]}
         >
           <Ionicons name="remove" size={ICON.lg} color={zoom <= 1 ? colors.text.muted : colors.text.primary} />

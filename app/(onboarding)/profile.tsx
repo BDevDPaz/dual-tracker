@@ -15,7 +15,7 @@ import { HelpButton } from "../../src/components/support/HelpButton";
 import { TOKENS, FONT, ICON } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useBusyAction, useWorkTracker } from "../../src/core/hooks";
-import { selectSettings } from "../../src/core/selectors";
+import { selectAdmin, selectSettings } from "../../src/core/selectors";
 import { t } from "../../src/i18n";
 import {
   formatReminderClock,
@@ -31,6 +31,7 @@ export default function ProfileScreen() {
   const { state, emit } = useWorkTracker();
   const { busy, run } = useBusyAction();
   const profile = selectSettings(state).profile;
+  const admin = selectAdmin(state);
   const [name, setName] = useState(profile.employeeName);
   const [reminder, setReminder] = useState(profile.dailyReminderTime || "07:00");
   const [showNameError, setShowNameError] = useState(false);
@@ -45,13 +46,13 @@ export default function ProfileScreen() {
     void run(async () => {
       const res = await emit({ type: "SAVE_ONBOARDING_PROGRESS", step: "ready", profile: { employeeName: name.trim(), dailyReminderTime: reminder } });
       if (!res.ok) return res;
-      router.push({ pathname: "/(onboarding)/ready", params: { name: name.trim(), reminder } });
+      router.push("/(onboarding)/ready");
       return res;
     });
   };
 
   return (
-    <ScreenScroll edges={SAFE_EDGES.none}>
+    <ScreenScroll edges={SAFE_EDGES.none} footer={<Button label={t("common.continue")} isLoading={busy} onPress={onContinue} />}>
       <View style={styles.titleRow}>
         <Text style={[styles.title, styles.titleFlex, { color: colors.text.primary }]}>{t("onboarding.profileTitle")}</Text>
         <HelpButton screen="profile" />
@@ -75,6 +76,7 @@ export default function ProfileScreen() {
           </Text>
         </View>
         <Text style={[styles.help, { color: colors.text.secondary }]}>{t("onboarding.rateLockedHelp")}</Text>
+        {!admin.hasPin ? <Text style={[styles.help, { color: colors.text.secondary }]}>{t("onboarding.rateLockedSelfHint")}</Text> : null}
       </View>
       <View style={styles.reminder}>
         <Text style={[styles.rateLabel, { color: colors.text.secondary }]}>{t("onboarding.reminderTime")}</Text>
@@ -97,7 +99,6 @@ export default function ProfileScreen() {
         </View>
         <Text style={[styles.help, { color: colors.text.secondary }]}>{t("onboarding.reminderHelp")}</Text>
       </View>
-      <Button label={t("common.continue")} isLoading={busy} onPress={onContinue} />
     </ScreenScroll>
   );
 }

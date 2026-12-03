@@ -24,7 +24,7 @@ export default function GuideScreen() {
     return (
       <ScreenScroll edges={SAFE_EDGES.stack}>
         <LanguageSwitch />
-        <Walkthrough title={flow.title} steps={flow.steps} practiceFlow={key} emblem={key === "arrival" ? "arrival" : undefined} />
+        <Walkthrough key={key} title={flow.title} steps={flow.steps} practiceFlow={key} emblem={key === "arrival" ? "arrival" : undefined} />
       </ScreenScroll>
     );
   }
@@ -43,7 +43,7 @@ export default function GuideScreen() {
     <ScreenScroll edges={SAFE_EDGES.stack}>
       <LanguageSwitch />
       <Text style={[styles.intro, { color: colors.text.secondary }]}>{t(guide.intro)}</Text>
-      <Walkthrough title={guide.title} steps={guide.steps} />
+      <Walkthrough key={key} title={guide.title} steps={guide.steps} />
       {guide.flows.length > 0 ? (
         <>
           <Text style={[styles.related, { color: colors.text.muted }]}>{t("support.related")}</Text>

@@ -5,10 +5,12 @@ import { parseSiteRadius } from "../../utils/siteRadius";
 
 type InputProps = React.ComponentProps<typeof Input>;
 
-/** Radio en metros: teclado numérico y error en línea si no es mayor que 0. */
+/** Radio en metros: teclado numérico, error si ≤ 0 y advertencia no bloqueante si < 100 m. */
 export function SiteRadiusField({ value, onChangeText, ...rest }: InputProps) {
   const text = typeof value === "string" ? value : "";
-  const invalid = parseSiteRadius(text) === null;
+  const parsed = parseSiteRadius(text);
+  const invalid = parsed === null;
+  const lowWarning = parsed !== null && parsed < 100 ? t("sites.radiusLowWarning") : undefined;
   return (
     <Input
       {...rest}
@@ -16,6 +18,7 @@ export function SiteRadiusField({ value, onChangeText, ...rest }: InputProps) {
       keyboardType="numeric"
       value={value}
       onChangeText={onChangeText}
+      hint={rest.hint ?? lowWarning}
       error={rest.error ?? (invalid ? t("sites.radiusInvalid") : undefined)}
     />
   );

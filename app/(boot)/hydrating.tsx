@@ -1,9 +1,8 @@
 /**
  * (boot)/hydrating.tsx — Rehidratación (Producto §5.2).
  * Marca centrada + "Restaurando expediente…". Nunca ofrece "Iniciar jornada".
- * Cuando el store queda hidratado vuelve al gate, que decide el destino; si
- * había una jornada ACTIVA, Hoy abre ya en ese estado (store hidratado).
- * El aviso de OS_KILL lo emite boot() vía FeedbackService.
+ * Cuando el store queda hidratado navega directo al destino resuelto por
+ * `initialHref`, evitando el rebote intermedio por `/`.
  */
 import { useEffect } from "react";
 import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
@@ -14,7 +13,8 @@ import { HelpButton } from "../../src/components/support/HelpButton";
 import { TOKENS, FONT } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useWorkTracker } from "../../src/core/hooks";
-import { selectBootError, selectIsHydrated } from "../../src/core/selectors";
+import { initialHref } from "../../src/core/initialRoute";
+import { selectBootError, selectHasConflict, selectIsHydrated, selectNeedsDisclaimer, selectNeedsOnboarding } from "../../src/core/selectors";
 import { boot } from "../../src/core/boot";
 import { t } from "../../src/i18n";
 
@@ -26,8 +26,18 @@ export default function HydratingScreen() {
   const bootError = selectBootError(state);
 
   useEffect(() => {
-    if (hydrated && !bootError) router.replace("/");
-  }, [hydrated, bootError, router]);
+    if (!hydrated || bootError) return;
+    router.replace(
+      initialHref({
+        hydrated,
+        bootError,
+        needsOnboarding: selectNeedsOnboarding(state),
+        needsDisclaimer: selectNeedsDisclaimer(state),
+        hasConflict: selectHasConflict(state),
+        onboardingStep: state.settings.device.onboardingStep ?? null,
+      }),
+    );
+  }, [hydrated, bootError, state, router]);
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]} edges={["top", "bottom", "left", "right"]}>

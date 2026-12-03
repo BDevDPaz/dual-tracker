@@ -7,7 +7,7 @@ export type PermissionState = "unknown" | "granted" | "denied" | "blocked";
 
 export type PermissionKey = "locationForeground" | "locationBackground" | "notifications";
 
-export type OsSettingsTarget = "APP" | "LOCATION" | "BATTERY" | "NOTIFICATIONS";
+export type OsSettingsTarget = "APP" | "LOCATION" | "LOCATION_SOURCE" | "BATTERY" | "NOTIFICATIONS";
 
 export interface SystemHealthSnapshot {
   locationForeground: PermissionState;

@@ -39,8 +39,14 @@ export default function ReadyScreen() {
   const { busy, run } = useBusyAction();
   const health = selectHealth(state);
   const profile = selectSettings(state).profile;
-  const name = typeof params.name === "string" && params.name.trim().length >= 2 ? params.name.trim() : profile.employeeName.trim();
-  const reminder = typeof params.reminder === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(params.reminder) ? params.reminder : profile.dailyReminderTime;
+  const storeName = profile.employeeName.trim();
+  const name = storeName.length >= 2 ? storeName : typeof params.name === "string" ? params.name.trim() : "";
+  const storeReminder = profile.dailyReminderTime;
+  const reminder = /^([01]\d|2[0-3]):[0-5]\d$/.test(storeReminder)
+    ? storeReminder
+    : typeof params.reminder === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(params.reminder)
+      ? params.reminder
+      : "07:00";
   const hour24 = readDeviceHour24();
   const clock = formatReminderClock(reminder, hour24);
   const rows = readyRows({

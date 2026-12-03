@@ -12,7 +12,6 @@ import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { enableFreeze } from "react-native-screens";
 import {
   useFonts,
   Inter_400Regular,
@@ -24,12 +23,10 @@ import { ToastProvider } from "../src/context/ToastContext";
 import { FeedbackBridge } from "../src/components/feedback/FeedbackBridge";
 import { ErrorBoundary } from "../src/components/feedback/ErrorBoundary";
 import { boot, ensureRuntimeReady, registerBackgroundTasks } from "../src/core/boot";
+import { useWorkTracker } from "../src/core/hooks";
+import { selectBootError, selectIsHydrated } from "../src/core/selectors";
 import { useLanguage } from "../src/i18n";
 import { RootStack } from "../src/navigation/RootStack";
-
-// Las pantallas del fondo (pila, pestañas, modal) siguen vivas: un cambio de
-// idioma las repinta aunque no tengan el foco. react-freeze las dejaría en el idioma anterior.
-enableFreeze(false);
 
 // TaskManager.defineTask debe ejecutarse al evaluar el bundle, antes del primer render
 // (también cuando el SO despierta la app en segundo plano sin UI).
@@ -39,6 +36,8 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 /** Si Inter no carga en este plazo se pinta con la fuente del sistema (nunca pantalla en blanco). */
 const FONT_LOAD_TIMEOUT_MS = 3000;
+/** Si la hidratación supera este plazo, se suelta el splash para mostrar `(boot)/hydrating`. */
+const HYDRATE_SPLASH_TIMEOUT_MS = 4000;
 
 /**
  * Interior ya dentro de ThemeProvider: aquí sí se puede usar useTheme()
@@ -52,14 +51,17 @@ function RootShell() {
       <StatusBar style={scheme === "light" ? "dark" : "light"} />
       <FeedbackBridge />
       <ErrorBoundary>
-      <RootStack backgroundColor={colors.background} />
+        <RootStack backgroundColor={colors.background} />
       </ErrorBoundary>
     </GestureHandlerRootView>
   );
 }
 
 export default function RootLayout() {
-  useLanguage();
+  const language = useLanguage();
+  const { state } = useWorkTracker();
+  const hydrated = selectIsHydrated(state);
+  const bootError = selectBootError(state);
   const [fontsLoaded, fontError] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -93,17 +95,24 @@ export default function RootLayout() {
   }, []);
   const fontsSettled = fontsLoaded || !!fontError || fontTimeout;
 
+  const [hydrateTimeout, setHydrateTimeout] = useState(false);
   useEffect(() => {
-    if (fontsSettled && langReady) SplashScreen.hideAsync().catch(() => undefined);
-  }, [fontsSettled, langReady]);
+    const id = setTimeout(() => setHydrateTimeout(true), HYDRATE_SPLASH_TIMEOUT_MS);
+    return () => clearTimeout(id);
+  }, []);
+  const bootSettled = hydrated || bootError != null || hydrateTimeout;
 
-  if (!fontsSettled || !langReady) return null;
+  useEffect(() => {
+    if (fontsSettled && langReady && bootSettled) SplashScreen.hideAsync().catch(() => undefined);
+  }, [fontsSettled, langReady, bootSettled]);
+
+  if (!fontsSettled || !langReady || !bootSettled) return null;
 
   return (
     <SafeAreaProvider>
       <ThemeProvider>
         <ToastProvider>
-          <RootShell />
+          <RootShell key={language} />
         </ToastProvider>
       </ThemeProvider>
     </SafeAreaProvider>

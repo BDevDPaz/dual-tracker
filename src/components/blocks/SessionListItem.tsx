@@ -42,8 +42,12 @@ function SessionListItemInner({
   const reasonKey = `reviewReasons.${s.bookkeeping.integrityReason}`;
   const reasonLabel = t(reasonKey);
   const reason = reasonLabel === reasonKey ? "" : reasonLabel;
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={[styles.row, { borderColor: colors.border }]}>
+  const siteName = item.siteLabel || item.site?.alias || t("today.noDestination");
+  const rangeStr = `${formatTime(start)} – ${end != null ? formatTime(end) : "…"}`;
+  const amountStr = slice?.grossCents != null ? formatCents(slice.grossCents) : gross == null ? "—" : formatCurrency(gross);
+  const a11yLabel = [formatDate(start), siteName, rangeStr, hours, amountStr, reason].filter(Boolean).join(". ");
+  const content = (
+    <>
       <View style={styles.main}>
         <View style={styles.dateRow}>
           <Ionicons name="calendar-outline" size={ICON.sm} color={colors.text.secondary} accessibilityElementsHidden importantForAccessibility="no" />
@@ -70,7 +74,7 @@ function SessionListItemInner({
         ) : null}
         {zero ? <Text style={[styles.range, { color: colors.statusText.warning }]}>{t("history.zeroDuration")}</Text> : null}
         {s.domainStatus === "CUARENTENA" ? <Text style={[styles.range, { color: colors.statusText.warning }]}>{t("session.quarantineNotice")}</Text> : null}
-        {reason ? <Text style={[styles.range, { color: colors.statusText.warning }]}>{reason}</Text> : null}
+        {reason ? <Text style={[styles.range, { color: s.bookkeeping.integrityReason === "CLEAN" ? colors.text.muted : colors.statusText.warning }]}>{reason}</Text> : null}
       </View>
       <View style={styles.side}>
         <Text style={[styles.hours, { color: colors.text.primary }]}>{hours}</Text>
@@ -78,6 +82,18 @@ function SessionListItemInner({
           {slice?.grossCents != null ? formatCents(slice.grossCents) : gross == null ? "—" : formatCurrency(gross)}
         </Text>
       </View>
+    </>
+  );
+  if (!onPress) {
+    return (
+      <View accessible accessibilityLabel={a11yLabel} style={[styles.row, { borderColor: colors.border }]}>
+        {content}
+      </View>
+    );
+  }
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={a11yLabel} style={[styles.row, { borderColor: colors.border }]}>
+      {content}
     </Pressable>
   );
 }

@@ -162,8 +162,24 @@ export function useClock(intervalMs = 1000, enabled = true): number {
   const [nowMs, setNowMs] = useState(() => TimeAuthorityService.now());
   useEffect(() => {
     if (!enabled) return;
-    const id = setInterval(() => setNowMs(TimeAuthorityService.now()), intervalMs);
-    return () => clearInterval(id);
+    let intervalId: ReturnType<typeof setInterval> | null = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    const startLoop = () => {
+      intervalId = setInterval(() => setNowMs(TimeAuthorityService.now()), intervalMs);
+    };
+    if (intervalMs >= 60_000) {
+      const rem = intervalMs - (TimeAuthorityService.now() % intervalMs);
+      timeoutId = setTimeout(() => {
+        setNowMs(TimeAuthorityService.now());
+        startLoop();
+      }, rem > 0 ? rem : intervalMs);
+    } else {
+      startLoop();
+    }
+    return () => {
+      if (timeoutId !== null) clearTimeout(timeoutId);
+      if (intervalId !== null) clearInterval(intervalId);
+    };
   }, [intervalMs, enabled]);
   return nowMs;
 }
