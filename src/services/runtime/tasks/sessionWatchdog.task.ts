@@ -23,58 +23,82 @@ import { touchServiceHealth } from "../serviceHealth";
 import { reviewAbandonedSession } from "../orphanSession";
 import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
 import { KV_KEYS } from "../../persistence/schema";
+import { RuntimeSupervisor } from "../supervisor/RuntimeSupervisor";
 
 export async function runSessionWatchdog(): Promise<void> {
   const session = await PersistenceService.getOpenSession();
   if (!session) return;
   await touchServiceHealth("watchdog");
-  // Antes del cierre de 12 h y del hueco de huérfana: el último asiento de
-  // esas pruebas sigue siendo el del motor, y el hueco se mide con el
-  // heartbeat todavía sin renovar.
-  await recoverMonitoring("background");
-  const now = TimeAuthorityService.now();
-  await remindStillWaiting(session, now).catch(() => {});
+  let now = 0;
+  let current = session;
 
-  // Hora de red también en el vigilante. Sin red no bloquea.
-  await observeClock("WATCHDOG").catch(() => {});
+  const report = await RuntimeSupervisor.run("watchdog", {
+    runRecovery: async () => {
+      // Antes del cierre de 12 h y del hueco de huérfana: el último asiento de
+      // esas pruebas sigue siendo el del motor, y el hueco se mide con el
+      // heartbeat todavía sin renovar.
+      await recoverMonitoring("background");
+      return { fixed: ["monitoring_recovery_checked"] };
+    },
+    runReconciliation: async () => {
+      now = TimeAuthorityService.now();
+      await remindStillWaiting(session, now).catch(() => {});
 
-  // 1) Salida pendiente cuyo debounce venció en segundo plano.
-  await GeofenceRuntimeService.checkPendingExit();
+      // Hora de red también en el vigilante. Sin red no bloquea.
+      await observeClock("WATCHDOG").catch(() => {});
 
-  // 2) Proveedor de ubicación apagado con jornada abierta.
-  const enabled = await Location.hasServicesEnabledAsync().catch(() => null);
-  if (enabled === false) await GeofenceRuntimeService.reportProviderLoss(session);
+      // 1) Salida pendiente cuyo debounce venció en segundo plano.
+      await GeofenceRuntimeService.checkPendingExit();
 
-  // 3) Jornada huérfana: hueco de heartbeat y sin fix dentro del sitio.
-  //    Revisar, sin cerrar. Si ya está en revisión, el tope de 12 h no inventa horas.
-  const fresh = await PersistenceService.getOpenSession();
-  const orphan = await reviewAbandonedSession(fresh ?? session);
-  if (orphan !== "clear") return;
+      // 2) Proveedor de ubicación apagado con jornada abierta.
+      const enabled = await Location.hasServicesEnabledAsync().catch(() => null);
+      if (enabled === false) await GeofenceRuntimeService.reportProviderLoss(session);
 
-  // 4) Avisos de comida y descanso sobre el total del día. No cambian la jornada.
-  const current = (await PersistenceService.getOpenSession()) ?? session;
-  await remindMealRest(current, now).catch(() => {});
-
-  // 5) Aviso a las 11 h 30 min y tope de 12 h. Con SHIFT_EXTENDED no se cierra.
-  if (current.domainStatus === "CERRADA") return;
-  const start = current.actualStartAtMs ?? current.declaredStartAtMs;
-  const elapsed = now - start;
-  const extended = current.domainStatus !== "ESPERANDO" && (await shiftWasExtended(current));
-  if (!extended && current.domainStatus !== "ESPERANDO" && elapsed >= EXTEND_PROMPT_MS && elapsed <= MAX_OPEN_SESSION_MS) {
-    const sent = await PersistenceService.getKv<number>(extendNoticeKey(current.id));
-    if (sent == null) {
-      await NotificationService.notifyExtendShift(current.id);
-      await PersistenceService.setKv(extendNoticeKey(current.id), now);
-    }
-  }
-  if (elapsed > MAX_OPEN_SESSION_MS) {
-    if (extended) return;
-    const outside = await GeofenceRuntimeService.isCurrentlyOutside();
-    const closed = await SessionEngineService.dispatch(
-      { type: "AUTO_CLOSE", cause: "MAX_OPEN_12H", confirmedOutside: outside === true },
-      "WATCHDOG",
-    );
-    if (closed.ok && closed.data?.session) await NotificationService.notifyAutoClose(closed.data.session);
+      // 3) Jornada huérfana: hueco de heartbeat y sin fix dentro del sitio.
+      //    Revisar, sin cerrar. Si ya está en revisión, el tope de 12 h no inventa horas.
+      const fresh = await PersistenceService.getOpenSession();
+      const orphan = await reviewAbandonedSession(fresh ?? session);
+      if (orphan !== "clear") {
+        return { found: ["orphan_session"], pending: [orphan], stop: true };
+      }
+      return {
+        found: enabled === false ? ["provider_loss"] : [],
+        fixed: ["pending_exit_checked"],
+      };
+    },
+    runHealthChecks: async () => {
+      // 4) Avisos de comida y descanso sobre el total del día. No cambian la jornada.
+      current = (await PersistenceService.getOpenSession()) ?? session;
+      await remindMealRest(current, now).catch(() => {});
+      return { fixed: ["meal_rest_checked"] };
+    },
+    resumeMonitoring: async () => {
+      // 5) Aviso a las 11 h 30 min y tope de 12 h. Con SHIFT_EXTENDED no se cierra.
+      if (current.domainStatus === "CERRADA") return { stop: true };
+      const start = current.actualStartAtMs ?? current.declaredStartAtMs;
+      const elapsed = now - start;
+      const extended = current.domainStatus !== "ESPERANDO" && (await shiftWasExtended(current));
+      if (!extended && current.domainStatus !== "ESPERANDO" && elapsed >= EXTEND_PROMPT_MS && elapsed <= MAX_OPEN_SESSION_MS) {
+        const sent = await PersistenceService.getKv<number>(extendNoticeKey(current.id));
+        if (sent == null) {
+          await NotificationService.notifyExtendShift(current.id);
+          await PersistenceService.setKv(extendNoticeKey(current.id), now);
+        }
+      }
+      if (elapsed > MAX_OPEN_SESSION_MS) {
+        if (extended) return;
+        const outside = await GeofenceRuntimeService.isCurrentlyOutside();
+        const closed = await SessionEngineService.dispatch(
+          { type: "AUTO_CLOSE", cause: "MAX_OPEN_12H", confirmedOutside: outside === true },
+          "WATCHDOG",
+        );
+        if (closed.ok && closed.data?.session) await NotificationService.notifyAutoClose(closed.data.session);
+      }
+      return { fixed: ["watchdog_limits_checked"] };
+    },
+  });
+  if (!report.ok && report.firstError !== undefined) {
+    throw report.firstError;
   }
 }
 

@@ -18,6 +18,12 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Formalización arquitectónica, PR 1 — `RuntimeSupervisor` explícito** (2026-12-03). Sin cambios funcionales.
+  - Nueva fachada pura `src/services/runtime/supervisor/RuntimeSupervisor.ts`: coordina la secuencia **Recovery → Reconciliation → HealthCheck → ResumeMonitoring** (`runRecovery()`, `runReconciliation()`, `runHealthChecks()`, `resumeMonitoring()`), devolviendo el reporte por paso (`found`, `fixed`, `pending`, `status`).
+  - Delegación desde `src/core/boot.ts` y `src/services/runtime/tasks/sessionWatchdog.task.ts` manteniendo comportamiento idéntico.
+  - Regla anti-God-Object en `eslint.config.js` (`no-restricted-imports` sobre `src/services/runtime/supervisor/**` prohibiendo `expo-*`, `@expo/*`, persistencia/SQLite, `GeofenceRuntimeService` y `TaskOrchestratorService`).
+  - Tests unitarios en `src/services/runtime/supervisor/__tests__/RuntimeSupervisor.test.ts` (4 tests: orden estricto, `stop: true` → `skipped`, captura de errores sin efectos secundarios e invocación individual).
+  - Verificación (Helpy, box, 2026-12-03, sobre la cabeza de la rama `feat/formalizacion-pr1-supervisor`, base `main` en `f234aff6`): `npm run gm` (`tsc --noEmit` 0 errores; `eslint` 0 errores, 0 avisos; `test:domain` 68/68 suites, 553/553 tests; `expo-doctor` 18/18) y `npm test` **181/181 suites, 1325/1325 tests, 2/2 snapshots** (sube 1 suite y 4 tests: los del supervisor).
 - **#13** Candidata 1.0.0 (RC1). La versión visible pasa a 1.0.0 y el perfil `preview` expone el canal RC1 en Ajustes, Soporte y el diagnóstico. El `versionCode` sigue en EAS. El contenido de esa candidata está en [1.0.0-rc.1].
 - **#14** Restyle premium: obsidiana, oro y Montserrat 400/500/600 en Hoy, Historial, Reportes, Detalle, Rastro, Ajustes y Salud. No cambia la nómina, el libro ni los hashes. Lista: `docs/UI_PREMIUM.md`. *Nota 2026-11-25: el #44 cambió la tipografía a Inter y la paleta. Montserrat ya no está en el código (`src/constants/theme.ts:383-385`, `app/_layout.tsx:19-21`).*
 - **#15** Comprobante premium. `documentVersion`, `documentTheme` y `documentLocale` quedan fuera de `packHash` y de `contentHash`. El QR es el `packHash`, sin URL. Un expediente ya sellado no se reescribe. Lista: `docs/COMPROBANTES_PREMIUM.md`.

@@ -23,6 +23,24 @@ module.exports = defineConfig([
     },
   },
   {
+    // Formalización arquitectónica (PR 1): RuntimeSupervisor coordina; no implementa.
+    files: ["src/services/runtime/supervisor/**/*.{ts,tsx}"],
+    ignores: ["**/__tests__/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: ["expo-sqlite", "expo-location", "expo-task-manager", "expo-notifications", "expo-background-task"],
+          patterns: [
+            { group: ["expo-*", "@expo/*"], message: "RuntimeSupervisor coordina; no importa APIs de Expo." },
+            { group: ["**/persistence/*", "**/persistence/**"], message: "RuntimeSupervisor no conoce persistencia ni SQLite." },
+            { group: ["**/GeofenceRuntimeService*", "**/TaskOrchestratorService*"], message: "RuntimeSupervisor delega vía puertos; no importa servicios de geocerca o tareas." },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Sistema visual: espaciado, tipo y size={} salen de TOKENS / FONT / ICON.
     // El 0 está permitido. Ver docs/UI_SISTEMA_VISUAL.md y src/constants/uiLiterals.ts.
     files: ["app/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}", "src/context/**/*.{ts,tsx}"],
