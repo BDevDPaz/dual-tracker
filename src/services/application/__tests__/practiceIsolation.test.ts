@@ -15,7 +15,7 @@ import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
 import { SessionEngineService } from "../../domain/SessionEngineService";
 import { PersistenceService } from "../../persistence/PersistenceService";
 import { KV_KEYS } from "../../persistence/schema";
-import { GeofenceRuntimeService } from "../../runtime/GeofenceRuntimeService";
+import { GeofenceRuntimeService } from "../../runtime/monitoring/GeofenceRuntimeService";
 import { dispatchPractice, enterPractice, exitPractice, getPracticeSnapshot } from "../../../support/practice";
 import { diagnosticIsSafe } from "../../../support/diagnostic";
 

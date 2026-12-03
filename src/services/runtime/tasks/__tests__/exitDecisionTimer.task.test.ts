@@ -2,7 +2,7 @@
 import * as Notifications from "expo-notifications";
 import { PersistenceService } from "../../../persistence/PersistenceService";
 import { KV_KEYS } from "../../../persistence/schema";
-import { TaskOrchestratorService } from "../../TaskOrchestratorService";
+import { TaskOrchestratorService } from "../../monitoring/TaskOrchestratorService";
 import { runExitDecisionTimer } from "../exitDecisionTimer.task";
 import { HOUR, MIN } from "../../../../../test/fixtures/session.fixture";
 import { SITE_LAT, SITE_LON, makeExit } from "../../../../../test/fixtures/spatial.fixture";

@@ -10,16 +10,16 @@ import { serializeError } from "../../../utils/serializeError";
 import { SiteRegistryService } from "../../domain/SiteRegistryService";
 import { observeClock } from "../../evidence/clockSample";
 import { TraceRecorderService } from "../../evidence/TraceRecorderService";
-import { reviewMonitoringAnomaliesSafely } from "../anomalyEngine";
-import { ForegroundWorkService } from "../ForegroundWorkService";
-import { buildForegroundNotice } from "../monitoringSnapshot";
-import { touchServiceHealth } from "../serviceHealth";
+import { reviewMonitoringAnomaliesSafely } from "../health/anomalyEngine";
+import { ForegroundWorkService } from "../monitoring/ForegroundWorkService";
+import { buildForegroundNotice } from "../health/monitoringSnapshot";
+import { touchServiceHealth } from "../health/serviceHealth";
 import { LoggingService } from "../../persistence/LoggingService";
 import { PersistenceService } from "../../persistence/PersistenceService";
 import { SettingsService } from "../../persistence/SettingsService";
-import { noteBootResume } from "../bootResume";
-import { GeofenceRuntimeService } from "../GeofenceRuntimeService";
-import { reviewAbandonedSession } from "../orphanSession";
+import { noteBootResume } from "../recovery/bootResume";
+import { GeofenceRuntimeService } from "../monitoring/GeofenceRuntimeService";
+import { reviewAbandonedSession } from "../recovery/orphanSession";
 
 export async function runBreadcrumbTask(
   body: TaskManagerTaskBody<{ locations: Location.LocationObject[] }>,

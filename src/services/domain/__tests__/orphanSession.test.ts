@@ -2,8 +2,8 @@
 import { IntegrityLedgerService } from "../IntegrityLedgerService";
 import { SessionEngineService } from "../SessionEngineService";
 import { PersistenceService } from "../../persistence/PersistenceService";
-import { reviewAbandonedSession } from "../../runtime/orphanSession";
-import { touchHeartbeat } from "../../runtime/heartbeat";
+import { reviewAbandonedSession } from "../../runtime/recovery/orphanSession";
+import { touchHeartbeat } from "../../runtime/health/heartbeat";
 import { MIN } from "../../../../test/fixtures/session.fixture";
 import { SITE_LAT, SITE_LON } from "../../../../test/fixtures/spatial.fixture";
 import { mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";

@@ -34,9 +34,9 @@ jest.mock("@expo/vector-icons", () => require("./mocks/expo-vector-icons"));
 import { time } from "./time";
 import { CREATE_TABLES_SQL } from "../src/services/persistence/schema";
 import { ConcurrencyGuardService } from "../src/services/domain/ConcurrencyGuardService";
-import { GeofenceRuntimeService } from "../src/services/runtime/GeofenceRuntimeService";
-import { ForegroundWorkService } from "../src/services/runtime/ForegroundWorkService";
-import { __resetMonitoringRecoveryForTests } from "../src/services/runtime/monitoringRecovery";
+import { GeofenceRuntimeService } from "../src/services/runtime/monitoring/GeofenceRuntimeService";
+import { ForegroundWorkService } from "../src/services/runtime/monitoring/ForegroundWorkService";
+import { __resetMonitoringRecoveryForTests } from "../src/services/runtime/recovery/monitoringRecovery";
 import { Store } from "../src/core/store";
 import { FieldCryptoService } from "../src/services/persistence/FieldCryptoService";
 
@@ -65,9 +65,9 @@ beforeEach(async () => {
   ConcurrencyGuardService.__resetForTests();
   GeofenceRuntimeService.__resetForTests();
   ForegroundWorkService.__resetForTests();
-  (require("../src/services/runtime/NotificationService") as typeof import("../src/services/runtime/NotificationService")).NotificationService.__resetForTests();
+  (require("../src/services/runtime/monitoring/NotificationService") as typeof import("../src/services/runtime/monitoring/NotificationService")).NotificationService.__resetForTests();
   __resetMonitoringRecoveryForTests();
-  (require("../src/services/runtime/deviceIntegrity") as typeof import("../src/services/runtime/deviceIntegrity")).__setDeviceProbeForTests(null);
+  (require("../src/services/runtime/health/deviceIntegrity") as typeof import("../src/services/runtime/health/deviceIntegrity")).__setDeviceProbeForTests(null);
   Store.reset();
   (require("../src/services/domain/SiteRegistryService") as typeof import("../src/services/domain/SiteRegistryService")).SiteRegistryService.setReverseGeocoder(null);
   FieldCryptoService.__resetForTests();
@@ -97,7 +97,7 @@ beforeEach(async () => {
 afterEach(() => {
   // Ningún temporizador de debounce vivo entre casos (evita handles abiertos).
   GeofenceRuntimeService.__resetForTests();
-  (require("../src/services/runtime/NotificationService") as typeof import("../src/services/runtime/NotificationService")).NotificationService.__resetForTests();
+  (require("../src/services/runtime/monitoring/NotificationService") as typeof import("../src/services/runtime/monitoring/NotificationService")).NotificationService.__resetForTests();
   (require("../src/core/refresh/dataRevision") as typeof import("../src/core/refresh/dataRevision")).__resetForTests();
   // Un test que deja el idioma en EN no puede teñir el siguiente.
   (require("../src/i18n") as typeof import("../src/i18n")).setLanguage("es");

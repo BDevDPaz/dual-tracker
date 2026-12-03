@@ -4,7 +4,7 @@
  * scheduleDailyMorningNotification del código heredado).
  */
 import { SettingsService } from "../../persistence/SettingsService";
-import { NotificationService } from "../NotificationService";
+import { NotificationService } from "../monitoring/NotificationService";
 
 export async function runDailyReminder(): Promise<boolean> {
   const settings = await SettingsService.load();

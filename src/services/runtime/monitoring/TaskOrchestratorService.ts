@@ -19,21 +19,21 @@
 import * as BackgroundTask from "expo-background-task";
 import * as TaskManager from "expo-task-manager";
 import { AppState, type AppStateStatus } from "react-native";
-import { BREADCRUMB_TASK_NAME, GEOFENCE_TASK_NAME } from "../../constants/geolocation";
-import { BACKGROUND_WORKER_MIN_INTERVAL_MIN, BACKGROUND_WORKER_TASK_NAME } from "../../constants/tasks";
-import { serializeError } from "../../utils/serializeError";
-import { ConcurrencyGuardService, MutexBusyError } from "../domain/ConcurrencyGuardService";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { LoggingService } from "../persistence/LoggingService";
-import { PersistenceService } from "../persistence/PersistenceService";
-import { KV_KEYS } from "../persistence/schema";
-import { readHeartbeat, touchHeartbeat } from "./heartbeat";
-import { touchServiceHealth } from "./serviceHealth";
-import { noteBootResume } from "./bootResume";
+import { BREADCRUMB_TASK_NAME, GEOFENCE_TASK_NAME } from "../../../constants/geolocation";
+import { BACKGROUND_WORKER_MIN_INTERVAL_MIN, BACKGROUND_WORKER_TASK_NAME } from "../../../constants/tasks";
+import { serializeError } from "../../../utils/serializeError";
+import { ConcurrencyGuardService, MutexBusyError } from "../../domain/ConcurrencyGuardService";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { LoggingService } from "../../persistence/LoggingService";
+import { PersistenceService } from "../../persistence/PersistenceService";
+import { KV_KEYS } from "../../persistence/schema";
+import { readHeartbeat, touchHeartbeat } from "../health/heartbeat";
+import { touchServiceHealth } from "../health/serviceHealth";
+import { noteBootResume } from "../recovery/bootResume";
 import { GeofenceRuntimeService } from "./GeofenceRuntimeService";
-import { recoverMonitoring } from "./monitoringRecovery";
+import { recoverMonitoring } from "../recovery/monitoringRecovery";
 import { NotificationService } from "./NotificationService";
-import type { ExitDecisionDeadline } from "./tasks";
+import type { ExitDecisionDeadline } from "../tasks";
 import {
   runBreadcrumbTask,
   runDailyReminder,
@@ -44,9 +44,9 @@ import {
   runIntegritySweep,
   runPayrollExport,
   runSessionWatchdog,
-} from "./tasks";
+} from "../tasks";
 
-export { HEARTBEAT_GAP_MS } from "../../constants/tasks";
+export { HEARTBEAT_GAP_MS } from "../../../constants/tasks";
 const FOREGROUND_HEARTBEAT_MS = 60 * 1000;
 
 type EnsureReady = () => Promise<void>;

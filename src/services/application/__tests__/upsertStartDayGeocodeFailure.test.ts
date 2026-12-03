@@ -23,7 +23,7 @@ import type { Site } from "../../../core/contracts";
 import { GEOFENCE_TASK_NAME } from "../../../constants/geolocation";
 import { PersistenceService } from "../../persistence/PersistenceService";
 import { SiteRegistryService } from "../../domain/SiteRegistryService";
-import { GeofenceRuntimeService } from "../../runtime/GeofenceRuntimeService";
+import { GeofenceRuntimeService } from "../../runtime/monitoring/GeofenceRuntimeService";
 import { routeIntent } from "../intentRouter";
 import { startDay } from "../useCases/startDay";
 import { __state as locationState } from "../../../../test/mocks/expo-location";

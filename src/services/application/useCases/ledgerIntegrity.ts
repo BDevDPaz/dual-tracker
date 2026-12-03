@@ -20,7 +20,7 @@ import { ReportService } from "../../evidence/ReportService";
 import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
 import { LoggingService } from "../../persistence/LoggingService";
 import { PersistenceService } from "../../persistence/PersistenceService";
-import { SecurityService } from "../../runtime/SecurityService";
+import { SecurityService } from "../../runtime/security/SecurityService";
 
 export async function checkLedgerIntegrity(
   mode: "FULL" | "INCREMENTAL" = "FULL",

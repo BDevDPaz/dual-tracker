@@ -6,7 +6,7 @@ import { Store } from "../../../core/store";
 import { INITIAL_HEALTH } from "../../../core/store/initialState";
 import { SessionEngineService } from "../../domain/SessionEngineService";
 import { PersistenceService } from "../../persistence/PersistenceService";
-import { PermissionsHealthService } from "../PermissionsHealthService";
+import { PermissionsHealthService } from "../health/PermissionsHealthService";
 import { seedWorld, startAndArrive } from "../../../../test/helpers";
 import { LocationMock } from "../../../../test/runtimeHarness";
 import { time } from "../../../../test/time";

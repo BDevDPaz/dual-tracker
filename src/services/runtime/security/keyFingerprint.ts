@@ -7,7 +7,7 @@
  */
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
-import { b64urlDecode } from "../persistence/cryptoCodec";
+import { b64urlDecode } from "../../persistence/cryptoCodec";
 import { timingSafeEqual } from "./pinHash";
 
 export const KEY_FINGERPRINT_HEX_LEN = 16;

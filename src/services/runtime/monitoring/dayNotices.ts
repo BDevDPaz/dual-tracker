@@ -3,10 +3,10 @@
  * los botones del aviso (toque sin abrir la app) se cablean en PR 3
  * salvo el identificador, que ya viaja en el aviso para poder probarlo.
  */
-import type { SessionPayrollPreview, SessionRecord } from "../../core/contracts";
-import { NOTIFICATION_ACTIONS } from "../../constants/notifications";
-import { t } from "../../i18n";
-import { formatCurrency, formatTime } from "../../utils/dateUtils";
+import type { SessionPayrollPreview, SessionRecord } from "../../../core/contracts";
+import { NOTIFICATION_ACTIONS } from "../../../constants/notifications";
+import { t } from "../../../i18n";
+import { formatCurrency, formatTime } from "../../../utils/dateUtils";
 
 export type DayAction = (typeof NOTIFICATION_ACTIONS)[keyof typeof NOTIFICATION_ACTIONS];
 

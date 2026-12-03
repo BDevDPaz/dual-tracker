@@ -3,8 +3,8 @@
  * Lee lo que ya escribieron el heartbeat, el último fix y la recuperación.
  */
 import * as Location from "expo-location";
-import type { SessionRecord, SessionRecordStatus } from "../../core/contracts";
-import { countBoundaryFlips, scoreLocationTrust, type TrustScore } from "../../core/locationTrust";
+import type { SessionRecord, SessionRecordStatus } from "../../../core/contracts";
+import { countBoundaryFlips, scoreLocationTrust, type TrustScore } from "../../../core/locationTrust";
 import {
   deriveMonitoringState,
   gpsNoticeState,
@@ -12,11 +12,11 @@ import {
   type MonitoringObservation,
   type MonitoringState,
   type RecoveryMark,
-} from "../../core/monitoringState";
-import { t } from "../../i18n";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { PersistenceService } from "../persistence/PersistenceService";
-import type { DeviceIntegrityEvidence } from "../../core/deviceIntegrityAssess";
+} from "../../../core/monitoringState";
+import { t } from "../../../i18n";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { PersistenceService } from "../../persistence/PersistenceService";
+import type { DeviceIntegrityEvidence } from "../../../core/deviceIntegrityAssess";
 import { readHeartbeat } from "./heartbeat";
 import { readServiceHealth } from "./serviceHealth";
 

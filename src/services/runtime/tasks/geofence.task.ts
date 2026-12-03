@@ -8,12 +8,12 @@ import type { TaskManagerTaskBody } from "expo-task-manager";
 import { serializeError } from "../../../utils/serializeError";
 import { observeClock } from "../../evidence/clockSample";
 import { LoggingService } from "../../persistence/LoggingService";
-import { appendGeofenceDiag } from "../geofenceDiag";
-import { GeofenceRuntimeService } from "../GeofenceRuntimeService";
-import { noteBootResume } from "../bootResume";
-import { touchHeartbeat } from "../heartbeat";
-import { touchServiceHealth } from "../serviceHealth";
-import { reviewAbandonedSession } from "../orphanSession";
+import { appendGeofenceDiag } from "../monitoring/geofenceDiag";
+import { GeofenceRuntimeService } from "../monitoring/GeofenceRuntimeService";
+import { noteBootResume } from "../recovery/bootResume";
+import { touchHeartbeat } from "../health/heartbeat";
+import { touchServiceHealth } from "../health/serviceHealth";
+import { reviewAbandonedSession } from "../recovery/orphanSession";
 
 interface GeofenceTaskData {
   eventType: Location.GeofencingEventType;

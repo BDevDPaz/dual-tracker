@@ -7,7 +7,7 @@ import { IntegrityLedgerService, LEDGER_KV } from "../../../domain/IntegrityLedg
 import { chainHash } from "../../../evidence/HashChain";
 import { EvidencePackService } from "../../../evidence/EvidencePackService";
 import { PersistenceService } from "../../../persistence/PersistenceService";
-import { SecurityService } from "../../../runtime/SecurityService";
+import { SecurityService } from "../../../runtime/security/SecurityService";
 import { acknowledgeLedgerBreak, checkLedgerIntegrity, exportLedgerIncident } from "../ledgerIntegrity";
 import { HOUR } from "../../../../../test/fixtures/session.fixture";
 import { mustDispatch, seedWorld, startAndArrive } from "../../../../../test/helpers";

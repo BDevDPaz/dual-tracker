@@ -20,21 +20,21 @@
  */
 import * as Location from "expo-location";
 import { Platform } from "react-native";
-import type { SessionRecord, SpatialFact, SpatialSource } from "../../core/contracts";
-import { GEOFENCE_ANTI_REBOUNCE_MS, GEOFENCE_TASK_NAME, MAX_ACCEPTABLE_ACCURACY_METERS } from "../../constants/geolocation";
-import { t } from "../../i18n";
-import { activeCorporateTimezone, formatTime } from "../../utils/dateUtils";
-import { getDistanceFromLatLonInMeters, isValidCoordinate } from "../../utils/geoUtils";
-import { serializeError } from "../../utils/serializeError";
-import { resolveArrivalDwellMs } from "../domain/arrivalDwell";
-import { SessionEngineService } from "../domain/SessionEngineService";
-import { SiteRegistryService } from "../domain/SiteRegistryService";
-import { monitoredSiteId } from "../domain/siteVisits";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { LoggingService } from "../persistence/LoggingService";
-import { PersistenceService } from "../persistence/PersistenceService";
-import { KV_KEYS } from "../persistence/schema";
-import { SettingsService } from "../persistence/SettingsService";
+import type { SessionRecord, SpatialFact, SpatialSource } from "../../../core/contracts";
+import { GEOFENCE_ANTI_REBOUNCE_MS, GEOFENCE_TASK_NAME, MAX_ACCEPTABLE_ACCURACY_METERS } from "../../../constants/geolocation";
+import { t } from "../../../i18n";
+import { activeCorporateTimezone, formatTime } from "../../../utils/dateUtils";
+import { getDistanceFromLatLonInMeters, isValidCoordinate } from "../../../utils/geoUtils";
+import { serializeError } from "../../../utils/serializeError";
+import { resolveArrivalDwellMs } from "../../domain/arrivalDwell";
+import { SessionEngineService } from "../../domain/SessionEngineService";
+import { SiteRegistryService } from "../../domain/SiteRegistryService";
+import { monitoredSiteId } from "../../domain/siteVisits";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { LoggingService } from "../../persistence/LoggingService";
+import { PersistenceService } from "../../persistence/PersistenceService";
+import { KV_KEYS } from "../../persistence/schema";
+import { SettingsService } from "../../persistence/SettingsService";
 import { appendGeofenceDiag, readGeofenceDiag } from "./geofenceDiag";
 import {
   MAX_MONITORED_REGIONS,

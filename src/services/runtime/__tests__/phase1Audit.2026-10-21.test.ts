@@ -19,12 +19,12 @@ import { SITE_LAT, SITE_LON, makeEnter } from "../../../../test/fixtures/spatial
 import { mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";
 import { LocationMock, TaskManagerMock } from "../../../../test/runtimeHarness";
 import { time } from "../../../../test/time";
-import { GeofenceRuntimeService, geofenceIdentifier } from "../GeofenceRuntimeService";
-import { PermissionsHealthService } from "../PermissionsHealthService";
-import { TaskOrchestratorService } from "../TaskOrchestratorService";
-import { recoverMonitoring } from "../monitoringRecovery";
+import { GeofenceRuntimeService, geofenceIdentifier } from "../monitoring/GeofenceRuntimeService";
+import { PermissionsHealthService } from "../health/PermissionsHealthService";
+import { TaskOrchestratorService } from "../monitoring/TaskOrchestratorService";
+import { recoverMonitoring } from "../recovery/monitoringRecovery";
 import { runSessionWatchdog } from "../tasks/sessionWatchdog.task";
-import { touchHeartbeat } from "../heartbeat";
+import { touchHeartbeat } from "../health/heartbeat";
 
 const M_PER_DEG = 111_320;
 const region = (sessionId: number, siteId: number) => ({

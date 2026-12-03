@@ -19,7 +19,7 @@ import type { DispatchResult } from "../../domain/SessionEngineService";
 import { SessionEngineService } from "../../domain/SessionEngineService";
 import { SiteRegistryService } from "../../domain/SiteRegistryService";
 import { SettingsService } from "../../persistence/SettingsService";
-import { PermissionsHealthService } from "../../runtime/PermissionsHealthService";
+import { PermissionsHealthService } from "../../runtime/health/PermissionsHealthService";
 
 export async function startDay(
   input: { siteId: number; clientId?: string | null; note?: string | null },

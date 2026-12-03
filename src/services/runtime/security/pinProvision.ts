@@ -18,9 +18,9 @@
  */
 import { getPublicKey, hashes, sign, verify } from "@noble/ed25519";
 import { sha512 } from "@noble/hashes/sha2.js";
-import { PIN_HASH_ITERATIONS, PIN_MAX_LENGTH, PIN_MIN_LENGTH, PIN_SCRYPT_DK_LEN, PIN_SCRYPT_N, PIN_SCRYPT_P, PIN_SCRYPT_R } from "../../config/provisional";
-import { canonicalJson } from "../../utils/canonicalJson";
-import { b64urlDecode, b64urlEncode, utf8 } from "../persistence/cryptoCodec";
+import { PIN_HASH_ITERATIONS, PIN_MAX_LENGTH, PIN_MIN_LENGTH, PIN_SCRYPT_DK_LEN, PIN_SCRYPT_N, PIN_SCRYPT_P, PIN_SCRYPT_R } from "../../../config/provisional";
+import { canonicalJson } from "../../../utils/canonicalJson";
+import { b64urlDecode, b64urlEncode, utf8 } from "../../persistence/cryptoCodec";
 import { derivePinHash, parseScryptPinHash, scryptCostAllowed, scryptPinHash, sha256HexBytes, type ScryptPinParams } from "./pinHash";
 
 hashes.sha512 = sha512;

@@ -20,17 +20,17 @@
  */
 import * as Location from "expo-location";
 import { Platform } from "react-native";
-import type { SessionRecord, SessionRecordStatus, TraceMode } from "../../core/contracts";
-import { BREADCRUMB_TASK_NAME } from "../../constants/geolocation";
-import { t } from "../../i18n";
-import type { ForegroundNotice } from "./monitoringSnapshot";
-import { renderForegroundBody } from "./monitoringSnapshot";
-import { serializeError } from "../../utils/serializeError";
-import { IntegrityLedgerService } from "../domain/IntegrityLedgerService";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { TraceRecorderService } from "../evidence/TraceRecorderService";
-import { LoggingService } from "../persistence/LoggingService";
-import { PersistenceService } from "../persistence/PersistenceService";
+import type { SessionRecord, SessionRecordStatus, TraceMode } from "../../../core/contracts";
+import { BREADCRUMB_TASK_NAME } from "../../../constants/geolocation";
+import { t } from "../../../i18n";
+import type { ForegroundNotice } from "../health/monitoringSnapshot";
+import { renderForegroundBody } from "../health/monitoringSnapshot";
+import { serializeError } from "../../../utils/serializeError";
+import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { TraceRecorderService } from "../../evidence/TraceRecorderService";
+import { LoggingService } from "../../persistence/LoggingService";
+import { PersistenceService } from "../../persistence/PersistenceService";
 
 let currentProfileKey: string | null = null;
 /** Misma causa no se vuelve a asentar hasta que un arranque tenga éxito. */

@@ -6,23 +6,23 @@
  * location. Si no arranca, queda en el ledger y se pide abrir Dual Tracker.
  * No cambia la jornada ni el pago. El umbral de huérfana (45 min) no se toca.
  */
-import type { SessionRecord } from "../../core/contracts";
-import { t } from "../../i18n";
-import { serializeError } from "../../utils/serializeError";
-import { IntegrityLedgerService } from "../domain/IntegrityLedgerService";
-import { monitoredSiteId } from "../domain/siteVisits";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { LoggingService } from "../persistence/LoggingService";
-import { PersistenceService } from "../persistence/PersistenceService";
-import { KV_KEYS } from "../persistence/schema";
-import { SettingsService } from "../persistence/SettingsService";
-import { recordAnomaly, reviewMonitoringAnomaliesSafely } from "./anomalyEngine";
-import { ForegroundWorkService } from "./ForegroundWorkService";
-import { buildForegroundNotice } from "./monitoringSnapshot";
-import { GeofenceRuntimeService } from "./GeofenceRuntimeService";
-import { readHeartbeat } from "./heartbeat";
-import { NOTIFICATION_CATEGORIES } from "../../constants/notifications";
-import { NotificationService } from "./NotificationService";
+import type { SessionRecord } from "../../../core/contracts";
+import { t } from "../../../i18n";
+import { serializeError } from "../../../utils/serializeError";
+import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
+import { monitoredSiteId } from "../../domain/siteVisits";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { LoggingService } from "../../persistence/LoggingService";
+import { PersistenceService } from "../../persistence/PersistenceService";
+import { KV_KEYS } from "../../persistence/schema";
+import { SettingsService } from "../../persistence/SettingsService";
+import { recordAnomaly, reviewMonitoringAnomaliesSafely } from "../health/anomalyEngine";
+import { ForegroundWorkService } from "../monitoring/ForegroundWorkService";
+import { buildForegroundNotice } from "../health/monitoringSnapshot";
+import { GeofenceRuntimeService } from "../monitoring/GeofenceRuntimeService";
+import { readHeartbeat } from "../health/heartbeat";
+import { NOTIFICATION_CATEGORIES } from "../../../constants/notifications";
+import { NotificationService } from "../monitoring/NotificationService";
 
 /**
  * A partir de aquí el hueco se anota (5 min). No es el umbral de jornada

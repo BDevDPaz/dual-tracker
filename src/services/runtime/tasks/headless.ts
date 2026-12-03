@@ -7,6 +7,6 @@
  * defineTask sin arrastrar el árbol de React en la evaluación inicial. La
  * tarea, cuando el SO la despierte, prepara SQLite y los puertos.
  */
-import { TaskOrchestratorService } from "../TaskOrchestratorService";
+import { TaskOrchestratorService } from "../monitoring/TaskOrchestratorService";
 
 TaskOrchestratorService.defineTasks(() => import("../../../core/boot").then((m) => m.ensureRuntimeReady()));

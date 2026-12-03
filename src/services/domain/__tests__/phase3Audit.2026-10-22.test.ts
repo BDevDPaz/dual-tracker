@@ -27,13 +27,13 @@ import { LEDGER_PAYLOAD_VERSION, IntegrityLedgerService } from "../IntegrityLedg
 import { PayrollEngineService } from "../PayrollEngineService";
 import { SessionEngineService } from "../SessionEngineService";
 import { PersistenceService } from "../../persistence/PersistenceService";
-import { ANOMALY_KINDS, ANOMALY_SEVERITY, OPERATIONAL_SEVERITY, SEVERITY_LEVELS, maxSeverity } from "../../runtime/anomalyCatalog";
-import { noteClockDriftAnomaly, noteSpatialAnomaly, reviewMonitoringAnomalies } from "../../runtime/anomalyEngine";
-import { __setDeviceProbeForTests, observeDeviceIntegrity } from "../../runtime/deviceIntegrity";
-import { ForegroundWorkService } from "../../runtime/ForegroundWorkService";
-import { buildForegroundNotice, loadMonitoringObservation, locationTrustForSession } from "../../runtime/monitoringSnapshot";
-import { PermissionsHealthService } from "../../runtime/PermissionsHealthService";
-import { touchServiceHealth } from "../../runtime/serviceHealth";
+import { ANOMALY_KINDS, ANOMALY_SEVERITY, OPERATIONAL_SEVERITY, SEVERITY_LEVELS, maxSeverity } from "../../runtime/health/anomalyCatalog";
+import { noteClockDriftAnomaly, noteSpatialAnomaly, reviewMonitoringAnomalies } from "../../runtime/health/anomalyEngine";
+import { __setDeviceProbeForTests, observeDeviceIntegrity } from "../../runtime/health/deviceIntegrity";
+import { ForegroundWorkService } from "../../runtime/monitoring/ForegroundWorkService";
+import { buildForegroundNotice, loadMonitoringObservation, locationTrustForSession } from "../../runtime/health/monitoringSnapshot";
+import { PermissionsHealthService } from "../../runtime/health/PermissionsHealthService";
+import { touchServiceHealth } from "../../runtime/health/serviceHealth";
 import type { LedgerIntent, SessionRecord } from "../../../core/contracts";
 
 function dataOf(payloadJson: string): { kind?: string; severity?: string; success?: boolean; ledgerPayloadVersion?: number } {

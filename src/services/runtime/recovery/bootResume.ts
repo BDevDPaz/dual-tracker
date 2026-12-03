@@ -15,16 +15,16 @@
  * vez por arranque cuando el reloj de uptime dice que el teléfono se reinició
  * después del último latido. Sin ese reloj no se inventa un reinicio.
  */
-import { serializeError } from "../../utils/serializeError";
-import { IntegrityLedgerService } from "../domain/IntegrityLedgerService";
-import { deviceOffGap } from "../evidence/deviceOffGap";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { LoggingService } from "../persistence/LoggingService";
-import { PersistenceService } from "../persistence/PersistenceService";
-import { KV_KEYS } from "../persistence/schema";
-import { readHeartbeat } from "./heartbeat";
+import { serializeError } from "../../../utils/serializeError";
+import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
+import { deviceOffGap } from "../../evidence/deviceOffGap";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { LoggingService } from "../../persistence/LoggingService";
+import { PersistenceService } from "../../persistence/PersistenceService";
+import { KV_KEYS } from "../../persistence/schema";
+import { readHeartbeat } from "../health/heartbeat";
 import { recoverMonitoring } from "./monitoringRecovery";
-import { readDeviceUptimeMs } from "./deviceUptime";
+import { readDeviceUptimeMs } from "../health/deviceUptime";
 
 export async function noteBootResume(origin: "worker" | "geofence" | "breadcrumb" | "boot", opts?: { recover?: boolean }): Promise<boolean> {
   try {

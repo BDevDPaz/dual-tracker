@@ -5,14 +5,14 @@
  * No se cierra y no se inventa una hora. El operario confirma el fin (con
  * nota) o sigue trabajando.
  */
-import type { SessionRecord } from "../../core/contracts";
-import { HEARTBEAT_GAP_MS } from "../../constants/tasks";
-import { SessionEngineService } from "../domain/SessionEngineService";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { PersistenceService } from "../persistence/PersistenceService";
-import { GeofenceRuntimeService } from "./GeofenceRuntimeService";
-import { readHeartbeat } from "./heartbeat";
-import { NotificationService } from "./NotificationService";
+import type { SessionRecord } from "../../../core/contracts";
+import { HEARTBEAT_GAP_MS } from "../../../constants/tasks";
+import { SessionEngineService } from "../../domain/SessionEngineService";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { PersistenceService } from "../../persistence/PersistenceService";
+import { GeofenceRuntimeService } from "../monitoring/GeofenceRuntimeService";
+import { readHeartbeat } from "../health/heartbeat";
+import { NotificationService } from "../monitoring/NotificationService";
 
 export type OrphanReview = "marked" | "held" | "clear";
 

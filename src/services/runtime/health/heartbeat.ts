@@ -3,10 +3,10 @@
  * el worker y las tareas de geocerca / miga. El vigilante lo lee para decidir
  * si la jornada quedó huérfana.
  */
-import { HEARTBEAT_GAP_MS } from "../../constants/tasks";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { PersistenceService } from "../persistence/PersistenceService";
-import { KV_KEYS } from "../persistence/schema";
+import { HEARTBEAT_GAP_MS } from "../../../constants/tasks";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { PersistenceService } from "../../persistence/PersistenceService";
+import { KV_KEYS } from "../../persistence/schema";
 
 export { HEARTBEAT_GAP_MS };
 

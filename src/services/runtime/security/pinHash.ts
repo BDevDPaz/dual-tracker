@@ -11,7 +11,7 @@
 import { scrypt } from "@noble/hashes/scrypt.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { b64urlDecode, b64urlEncode } from "../persistence/cryptoCodec";
+import { b64urlDecode, b64urlEncode } from "../../persistence/cryptoCodec";
 
 /** Ventana fija de la comparación. Los hashes de PIN caben aquí. */
 const COMPARE_WIDTH = 256;

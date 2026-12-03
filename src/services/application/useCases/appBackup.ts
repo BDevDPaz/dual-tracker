@@ -44,8 +44,8 @@ import { LoggingService } from "../../persistence/LoggingService";
 import { PersistenceService, mapLedgerRow } from "../../persistence/PersistenceService";
 import { KV_KEYS, SCHEMA_VERSION } from "../../persistence/schema";
 import { SettingsService } from "../../persistence/SettingsService";
-import { NotificationService } from "../../runtime/NotificationService";
-import { SecurityService } from "../../runtime/SecurityService";
+import { NotificationService } from "../../runtime/monitoring/NotificationService";
+import { SecurityService } from "../../runtime/security/SecurityService";
 import { refreshMirror } from "../refreshMirror";
 import { checkLedgerIntegrity } from "./ledgerIntegrity";
 

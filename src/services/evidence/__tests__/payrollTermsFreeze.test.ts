@@ -17,7 +17,7 @@ import { previewPayroll } from "../../application/useCases";
 import { termsFromPack } from "../../domain/payrollTerms";
 import { PersistenceService } from "../../persistence/PersistenceService";
 import { SettingsService } from "../../persistence/SettingsService";
-import { SecurityService } from "../../runtime/SecurityService";
+import { SecurityService } from "../../runtime/security/SecurityService";
 import { EvidencePackService, packHashBody } from "../EvidencePackService";
 import { sha256Hex } from "../HashChain";
 import { signCanonicalBody } from "../packSignature";

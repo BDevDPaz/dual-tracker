@@ -8,7 +8,7 @@
 import * as Device from "expo-device";
 import { requireOptionalNativeModule } from "expo-modules-core";
 import { Platform } from "react-native";
-import type { SessionRecordStatus } from "../../core/contracts";
+import type { SessionRecordStatus } from "../../../core/contracts";
 import {
   assessDeviceIntegrity,
   deviceIntegrityFingerprint,
@@ -16,13 +16,13 @@ import {
   deviceIntegritySeverity,
   type DeviceIntegrityEvidence,
   type DeviceProbe,
-} from "../../core/deviceIntegrityAssess";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { IntegrityLedgerService } from "../domain/IntegrityLedgerService";
-import { LoggingService } from "../persistence/LoggingService";
-import { PersistenceService } from "../persistence/PersistenceService";
-import { KV_KEYS } from "../persistence/schema";
-import { serializeError } from "../../utils/serializeError";
+} from "../../../core/deviceIntegrityAssess";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
+import { LoggingService } from "../../persistence/LoggingService";
+import { PersistenceService } from "../../persistence/PersistenceService";
+import { KV_KEYS } from "../../persistence/schema";
+import { serializeError } from "../../../utils/serializeError";
 
 interface NativeProbe {
   developerOptionsEnabled?: boolean | null;

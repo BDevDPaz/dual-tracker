@@ -4,10 +4,10 @@
  * Segundo plano: cada componente se marca cuando corre (miga, geocerca, worker, vigilante).
  * No hay un temporizador nuevo de 30 s.
  */
-import type { ServiceComponent } from "../../core/contracts";
-import { SERVICE_COMPONENTS } from "../../core/contracts";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { PersistenceService } from "../persistence/PersistenceService";
+import type { ServiceComponent } from "../../../core/contracts";
+import { SERVICE_COMPONENTS } from "../../../core/contracts";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { PersistenceService } from "../../persistence/PersistenceService";
 
 export type { ServiceComponent };
 

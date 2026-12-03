@@ -24,7 +24,7 @@ import { IntegrityLedgerService } from "../IntegrityLedgerService";
 import { PayrollEngineService } from "../PayrollEngineService";
 import { makeEvidence, makeStatement } from "../../../../test/fixtures/payroll.fixture";
 import { PersistenceService } from "../../persistence/PersistenceService";
-import { locationAccuracyOf, PermissionsHealthService } from "../../runtime/PermissionsHealthService";
+import { locationAccuracyOf, PermissionsHealthService } from "../../runtime/health/PermissionsHealthService";
 
 const NOTE_A = "primera corrección de campo";
 const NOTE_B = "segunda corrección de campo";

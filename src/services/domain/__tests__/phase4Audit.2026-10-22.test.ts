@@ -25,12 +25,12 @@ import { ensureUniquePrevHash, PersistenceService } from "../../persistence/Pers
 import { LoggingService } from "../../persistence/LoggingService";
 import { SettingsService } from "../../persistence/SettingsService";
 import { KV_KEYS } from "../../persistence/schema";
-import { DISPLAY_LIMIT, recordCriticalNotice } from "../../runtime/criticalNotices";
-import { setDeviceUptimeReader } from "../../runtime/deviceUptime";
-import { touchHeartbeat } from "../../runtime/heartbeat";
-import { GeofenceRuntimeService } from "../../runtime/GeofenceRuntimeService";
-import { noteBootResume } from "../../runtime/bootResume";
-import { NotificationService } from "../../runtime/NotificationService";
+import { DISPLAY_LIMIT, recordCriticalNotice } from "../../runtime/monitoring/criticalNotices";
+import { setDeviceUptimeReader } from "../../runtime/health/deviceUptime";
+import { touchHeartbeat } from "../../runtime/health/heartbeat";
+import { GeofenceRuntimeService } from "../../runtime/monitoring/GeofenceRuntimeService";
+import { noteBootResume } from "../../runtime/recovery/bootResume";
+import { NotificationService } from "../../runtime/monitoring/NotificationService";
 import type { LedgerIntent, SessionRecord } from "../../../core/contracts";
 
 function dataOf(payloadJson: string): Record<string, unknown> {

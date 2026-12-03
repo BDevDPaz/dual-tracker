@@ -30,7 +30,7 @@ import { IntegrityLedgerService } from "../domain/IntegrityLedgerService";
 import { siteMinutesFromSession } from "../domain/siteMinutes";
 import { TimeAuthorityService } from "./TimeAuthorityService";
 import { PersistenceService } from "../persistence/PersistenceService";
-import { noteMockedFix } from "../runtime/mockLocationNotice";
+import { noteMockedFix } from "../runtime/monitoring/mockLocationNotice";
 import { trailPointPhase } from "./retentionRules";
 
 /** Muestra cruda que entrega el runtime (tarea BREADCRUMB). */

@@ -9,7 +9,7 @@ import { boot } from "../boot";
 import { Store } from "../store";
 import { PersistenceService } from "../../services/persistence/PersistenceService";
 import { KV_KEYS } from "../../services/persistence/schema";
-import { TaskOrchestratorService } from "../../services/runtime/TaskOrchestratorService";
+import { TaskOrchestratorService } from "../../services/runtime/monitoring/TaskOrchestratorService";
 import { runExitDecisionTimer, type ExitDecisionDeadline } from "../../services/runtime/tasks/exitDecisionTimer.task";
 import { HOUR, MIN } from "../../../test/fixtures/session.fixture";
 import { makeExit, SITE_LAT, SITE_LON } from "../../../test/fixtures/spatial.fixture";

@@ -5,9 +5,9 @@
  */
 import * as Location from "expo-location";
 import type { LocationGeocodedAddress } from "expo-location";
-import { isValidCoordinate } from "../../utils/geoUtils";
-import { serializeError } from "../../utils/serializeError";
-import { LoggingService } from "../persistence/LoggingService";
+import { isValidCoordinate } from "../../../utils/geoUtils";
+import { serializeError } from "../../../utils/serializeError";
+import { LoggingService } from "../../persistence/LoggingService";
 
 /** Tope para no dejar colgada la ficha del destino si el geocoder no responde. */
 export const REVERSE_GEOCODE_TIMEOUT_MS = 8_000;

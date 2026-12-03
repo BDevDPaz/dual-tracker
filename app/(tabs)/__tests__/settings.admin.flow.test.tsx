@@ -14,7 +14,7 @@ import { Store, StoreActions } from "../../../src/core/store";
 import { t } from "../../../src/i18n";
 import { PersistenceService } from "../../../src/services/persistence/PersistenceService";
 import { SettingsService } from "../../../src/services/persistence/SettingsService";
-import { SecurityService } from "../../../src/services/runtime/SecurityService";
+import { SecurityService } from "../../../src/services/runtime/security/SecurityService";
 import { time } from "../../../test/time";
 import SettingsScreen from "../settings";
 

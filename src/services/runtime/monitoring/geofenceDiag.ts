@@ -6,11 +6,11 @@
  * solo en el esquema cifrado (spatial.coords / kv.lastFix). Esta bitácora
  * vive en app_kv en claro precisamente porque no tiene lat/lon.
  */
-import type { GeofenceDiagEvent } from "../../core/contracts";
-import { StoreActions } from "../../core/store";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { PersistenceService } from "../persistence/PersistenceService";
-import { KV_KEYS } from "../persistence/schema";
+import type { GeofenceDiagEvent } from "../../../core/contracts";
+import { StoreActions } from "../../../core/store";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { PersistenceService } from "../../persistence/PersistenceService";
+import { KV_KEYS } from "../../persistence/schema";
 import { DIAG_LIMIT } from "./geofencePolicy";
 
 export async function appendGeofenceDiag(event: Omit<GeofenceDiagEvent, "atMs"> & { atMs?: number }): Promise<void> {

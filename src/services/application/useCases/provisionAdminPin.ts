@@ -7,7 +7,7 @@ import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
 import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
 import { LoggingService } from "../../persistence/LoggingService";
 import { PersistenceService } from "../../persistence/PersistenceService";
-import { SecurityService } from "../../runtime/SecurityService";
+import { SecurityService } from "../../runtime/security/SecurityService";
 import { serializeError } from "../../../utils/serializeError";
 
 export async function provisionAdminPin(code: string, fingerprint?: string): Promise<IntentResult<{ nonce: string }>> {

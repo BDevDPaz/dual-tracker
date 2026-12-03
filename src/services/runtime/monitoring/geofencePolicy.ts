@@ -6,7 +6,7 @@
  * ANDROID_MIN_OS_RADIUS_M, porque por debajo de ~100 m la geocerca parpadea
  * (ENTER y EXIT en el mismo minuto: el cierre de 0.00 h del 18 oct 2026).
  */
-import { IMPOSSIBLE_SPEED_KMH } from "../../constants/geolocation";
+import { IMPOSSIBLE_SPEED_KMH } from "../../../constants/geolocation";
 
 /** Mínimo que Play Services recomienda para no perder o duplicar transiciones. */
 export const ANDROID_MIN_OS_RADIUS_M = 100;

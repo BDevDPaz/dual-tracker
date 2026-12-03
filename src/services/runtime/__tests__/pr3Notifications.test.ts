@@ -10,7 +10,7 @@ import { t } from "../../../i18n";
 import { HOUR, MIN } from "../../../../test/fixtures/session.fixture";
 import { acceptDisclosure, mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
-import { NotificationService } from "../NotificationService";
+import { NotificationService } from "../monitoring/NotificationService";
 import { runDailyReminder } from "../tasks/dailyReminder.task";
 
 type Note = { identifier?: string; content: { data?: { kind?: string; siteId?: number | null }; categoryIdentifier?: string; body?: string }; trigger: { type?: string; date?: Date } };

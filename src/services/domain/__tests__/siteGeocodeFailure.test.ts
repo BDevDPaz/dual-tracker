@@ -22,7 +22,7 @@
  */
 import { PersistenceService } from "../../persistence/PersistenceService";
 import { SiteRegistryService } from "../SiteRegistryService";
-import { GeofenceRuntimeService } from "../../runtime/GeofenceRuntimeService";
+import { GeofenceRuntimeService } from "../../runtime/monitoring/GeofenceRuntimeService";
 import { __state as locationState } from "../../../../test/mocks/expo-location";
 import { COMPANY } from "../../../../test/fixtures/session.fixture";
 

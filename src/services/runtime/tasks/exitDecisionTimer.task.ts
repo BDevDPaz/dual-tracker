@@ -26,9 +26,9 @@ import { SessionEngineService } from "../../domain/SessionEngineService";
 import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
 import { PersistenceService } from "../../persistence/PersistenceService";
 import { KV_KEYS } from "../../persistence/schema";
-import { GeofenceRuntimeService } from "../GeofenceRuntimeService";
-import { MIN_DWELL_BEFORE_EXIT_MS } from "../geofencePolicy";
-import { NotificationService } from "../NotificationService";
+import { GeofenceRuntimeService } from "../monitoring/GeofenceRuntimeService";
+import { MIN_DWELL_BEFORE_EXIT_MS } from "../monitoring/geofencePolicy";
+import { NotificationService } from "../monitoring/NotificationService";
 
 export interface ExitDecisionDeadline {
   sessionId: number;

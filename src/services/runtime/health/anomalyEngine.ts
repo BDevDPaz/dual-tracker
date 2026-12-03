@@ -3,17 +3,17 @@
  * No borra hechos, no bloquea fichajes y no toca la nómina ni la máquina de estados.
  */
 import { Platform } from "react-native";
-import type { SessionRecord, SessionRecordStatus } from "../../core/contracts";
-import { isBoundaryFlapping } from "../../core/locationTrust";
-import { SAMPLE_STALE_MS, STALE_LOCATION_MS } from "../../core/monitoringState";
-import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
-import { IntegrityLedgerService } from "../domain/IntegrityLedgerService";
-import { LoggingService } from "../persistence/LoggingService";
-import { PersistenceService } from "../persistence/PersistenceService";
-import { KV_KEYS } from "../persistence/schema";
-import { serializeError } from "../../utils/serializeError";
+import type { SessionRecord, SessionRecordStatus } from "../../../core/contracts";
+import { isBoundaryFlapping } from "../../../core/locationTrust";
+import { SAMPLE_STALE_MS, STALE_LOCATION_MS } from "../../../core/monitoringState";
+import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
+import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
+import { LoggingService } from "../../persistence/LoggingService";
+import { PersistenceService } from "../../persistence/PersistenceService";
+import { KV_KEYS } from "../../persistence/schema";
+import { serializeError } from "../../../utils/serializeError";
 import { ANOMALY_SEVERITY, type AnomalyKind } from "./anomalyCatalog";
-import { ForegroundWorkService } from "./ForegroundWorkService";
+import { ForegroundWorkService } from "../monitoring/ForegroundWorkService";
 import * as Location from "expo-location";
 
 const SIGNAL_WINDOW_MS = 60 * 60_000;
