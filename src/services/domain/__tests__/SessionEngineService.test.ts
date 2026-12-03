@@ -8,7 +8,7 @@ import { HOUR, MIN } from "../../../../test/fixtures/session.fixture";
 import { makeExit } from "../../../../test/fixtures/spatial.fixture";
 import { acceptDisclosure, mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
-import { setDeviceUptimeReader } from "../../runtime/deviceUptime";
+import { setDeviceUptimeReader } from "../../runtime/health/deviceUptime";
 
 function fakePorts() {
   const calls: string[] = [];

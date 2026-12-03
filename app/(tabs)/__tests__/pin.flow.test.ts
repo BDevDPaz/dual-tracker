@@ -2,7 +2,7 @@
 import { Store } from "../../../src/core/store";
 import { routeIntent } from "../../../src/services/application/intentRouter";
 import { PersistenceService } from "../../../src/services/persistence/PersistenceService";
-import { SecurityService } from "../../../src/services/runtime/SecurityService";
+import { SecurityService } from "../../../src/services/runtime/security/SecurityService";
 import { seedWorld } from "../../../test/helpers";
 
 describe("app/(tabs) PIN", () => {

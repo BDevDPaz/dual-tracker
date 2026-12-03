@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 import * as SecureStore from "expo-secure-store";
 import { PIN_HASH_ITERATIONS, PIN_SCRYPT_DK_LEN, PIN_SCRYPT_N, PIN_SCRYPT_P, PIN_SCRYPT_R } from "../../../config/provisional";
-import { ADMIN_PIN_STORE_KEY, SecurityService } from "../SecurityService";
-import { derivePinHash, parseScryptPinHash, scryptCostAllowed, scryptPinHash, scryptPinMatches, timingSafeEqual, type ScryptPinParams } from "../pinHash";
+import { ADMIN_PIN_STORE_KEY, SecurityService } from "../security/SecurityService";
+import { derivePinHash, parseScryptPinHash, scryptCostAllowed, scryptPinHash, scryptPinMatches, timingSafeEqual, type ScryptPinParams } from "../security/pinHash";
 
 const PARAMS: ScryptPinParams = { N: PIN_SCRYPT_N, r: PIN_SCRYPT_R, p: PIN_SCRYPT_P, dkLen: PIN_SCRYPT_DK_LEN };
 
@@ -23,7 +23,7 @@ describe("comparación del hash", () => {
   });
 
   test("el recorrido no regresa en el primer carácter distinto", () => {
-    const src = readFileSync(join(__dirname, "../pinHash.ts"), "utf8");
+    const src = readFileSync(join(__dirname, "../security/pinHash.ts"), "utf8");
     const body = src.slice(src.indexOf("export function timingSafeEqual"), src.indexOf("export function derivePinHash"));
     expect(body).toContain("COMPARE_WIDTH");
     expect(body).not.toMatch(/return false/);

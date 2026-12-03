@@ -9,7 +9,7 @@ import { applyPersistedLanguage } from "../../core/boot";
 import { SessionEngineService } from "../../services/domain/SessionEngineService";
 import { PersistenceService } from "../../services/persistence/PersistenceService";
 import { SettingsService } from "../../services/persistence/SettingsService";
-import { NotificationService } from "../../services/runtime/NotificationService";
+import { NotificationService } from "../../services/runtime/monitoring/NotificationService";
 import { HOUR } from "../../../test/fixtures/session.fixture";
 import { makeExit } from "../../../test/fixtures/spatial.fixture";
 import { startAndArrive, seedWorld } from "../../../test/helpers";

@@ -6,7 +6,7 @@ import { getWeekEnd, getWeekStart } from "../../../utils/dateUtils";
 import { applyRestAcknowledgement, planMealRestNotices } from "../caPremiums";
 import { PayrollEngineService } from "../PayrollEngineService";
 import { transition } from "../sessionMachine";
-import { NotificationService } from "../../runtime/NotificationService";
+import { NotificationService } from "../../runtime/monitoring/NotificationService";
 import { NOTIFICATION_ACTIONS } from "../../../constants/notifications";
 import { CA_POLICY_ID, COMPANY, HOUR, MIN, MONDAY_8AM, RATES, makeClosedSession, makeCtx, makeSession } from "../../../../test/fixtures/session.fixture";
 

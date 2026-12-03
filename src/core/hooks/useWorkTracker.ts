@@ -41,9 +41,9 @@ import { PersistenceService } from "../../services/persistence/PersistenceServic
 import { KV_KEYS } from "../../services/persistence/schema";
 import type { ExitDecisionDeadline } from "../../services/runtime/tasks/exitDecisionTimer.task";
 import { employerKeyAnchorConfigured } from "../../config/employerKeyAnchor";
-import { decodeProvisionCode } from "../../services/runtime/pinProvision";
-import { fingerprintFromB64url, fingerprintsMatch } from "../../services/runtime/keyFingerprint";
-import { SecurityService } from "../../services/runtime/SecurityService";
+import { decodeProvisionCode } from "../../services/runtime/security/pinProvision";
+import { fingerprintFromB64url, fingerprintsMatch } from "../../services/runtime/security/keyFingerprint";
+import { SecurityService } from "../../services/runtime/security/SecurityService";
 import { useLanguage } from "../../i18n";
 import { companyCalendar } from "../../utils/companyPolicy";
 import { segmentInterval } from "../../services/domain/segmentation";

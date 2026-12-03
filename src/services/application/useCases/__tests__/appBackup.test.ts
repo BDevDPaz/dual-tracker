@@ -13,7 +13,7 @@ import { SettingsService } from "../../../persistence/SettingsService";
 import { encryptBackup } from "../../../persistence/backupCodec";
 import { EvidencePackService } from "../../../evidence/EvidencePackService";
 import { dumpForBackup } from "../../../persistence/backupStore";
-import { SecurityService } from "../../../runtime/SecurityService";
+import { SecurityService } from "../../../runtime/security/SecurityService";
 import { routeIntent } from "../../intentRouter";
 import { generateWeeklyPayroll } from "../generateWeeklyPayroll";
 import {

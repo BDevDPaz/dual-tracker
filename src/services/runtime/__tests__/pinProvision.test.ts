@@ -4,10 +4,10 @@ import * as SecureStore from "expo-secure-store";
 import { PIN_LOCKOUT_STEPS, PIN_SCRYPT_N } from "../../../config/provisional";
 import { MICROCOPY_REJECTIONS } from "../../../i18n/microcopy";
 import { PersistenceService } from "../../persistence/PersistenceService";
-import { ADMIN_PIN_STORE_KEY, SecurityService } from "../SecurityService";
+import { ADMIN_PIN_STORE_KEY, SecurityService } from "../security/SecurityService";
 import { __setEmployerKeyAnchorForTests } from "../../../config/employerKeyAnchor";
-import { employerKeyFingerprint } from "../keyFingerprint";
-import { createLegacyProvisionCode, createProvisionCode, decodeProvisionCode, employerKeyId } from "../pinProvision";
+import { employerKeyFingerprint } from "../security/keyFingerprint";
+import { createLegacyProvisionCode, createProvisionCode, decodeProvisionCode, employerKeyId } from "../security/pinProvision";
 import { provisionAdminPin } from "../../application/useCases/provisionAdminPin";
 import { time } from "../../../../test/time";
 

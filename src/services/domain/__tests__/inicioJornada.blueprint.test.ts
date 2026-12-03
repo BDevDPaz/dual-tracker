@@ -15,10 +15,10 @@ import { pdfIntegrityBadgesHtml, pdfIntegrityMarks, PDF_INTEGRITY_COLORS } from 
 import { KV_KEYS } from "../../persistence/schema";
 import { PersistenceService } from "../../persistence/PersistenceService";
 import { DEFAULT_COMPANY_POLICY } from "../../persistence/SettingsService";
-import { SecurityService, isAdminPin } from "../../runtime/SecurityService";
-import { autoCloseContent } from "../../runtime/dayNotices";
-import { EXIT_ACCURACY_MAX_M, EXIT_READING_INTERVAL_MS, classifyExitReading, confirmExitDecision } from "../../runtime/geofencePolicy";
-import { TaskOrchestratorService } from "../../runtime/TaskOrchestratorService";
+import { SecurityService, isAdminPin } from "../../runtime/security/SecurityService";
+import { autoCloseContent } from "../../runtime/monitoring/dayNotices";
+import { EXIT_ACCURACY_MAX_M, EXIT_READING_INTERVAL_MS, classifyExitReading, confirmExitDecision } from "../../runtime/monitoring/geofencePolicy";
+import { TaskOrchestratorService } from "../../runtime/monitoring/TaskOrchestratorService";
 import { disarmExitFailsafeInProcess, runExitDecisionTimer } from "../../runtime/tasks/exitDecisionTimer.task";
 import { runSessionWatchdog } from "../../runtime/tasks/sessionWatchdog.task";
 import { PayrollEngineService, computeSessionMinutes } from "../PayrollEngineService";

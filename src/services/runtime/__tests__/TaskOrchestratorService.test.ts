@@ -3,7 +3,7 @@ import { BREADCRUMB_TASK_NAME, GEOFENCE_TASK_NAME } from "../../../constants/geo
 import { BACKGROUND_WORKER_TASK_NAME } from "../../../constants/tasks";
 import { PersistenceService } from "../../persistence/PersistenceService";
 import { DEFAULT_COMPANY_POLICY, SettingsService } from "../../persistence/SettingsService";
-import { TaskOrchestratorService } from "../TaskOrchestratorService";
+import { TaskOrchestratorService } from "../monitoring/TaskOrchestratorService";
 import { HOUR, MIN } from "../../../../test/fixtures/session.fixture";
 import { SITE_LAT, SITE_LON } from "../../../../test/fixtures/spatial.fixture";
 import { mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";

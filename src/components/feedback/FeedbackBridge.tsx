@@ -6,7 +6,7 @@ import { selectPendingFeedback } from "../../core/selectors";
 import { t, useLanguage, type Language } from "../../i18n";
 import { ModalShell, type ModalTone } from "../ui/ModalShell";
 import { useBlockingModalVisible } from "./blockingModals";
-import { markCriticalFeedbackShown } from "../../services/runtime/criticalNotices";
+import { markCriticalFeedbackShown } from "../../services/runtime/monitoring/criticalNotices";
 
 /**
  * FeedbackBridge — puente FeedbackService → UI (sustituye useLogFeedback /

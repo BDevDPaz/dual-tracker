@@ -9,6 +9,7 @@
 - **Stack principal:** [Lenguaje, framework, base de datos, estado, build]
 - **Estructura de carpetas:** [Rutas clave de pantallas, componentes, lógica, datos y pruebas]
 - **Convenciones:** [Tipado estricto, nomenclatura, manejo de errores y persistencia]
+- **Vocabulario de runtime (D3):** `RuntimeSupervisor` (`src/services/runtime/supervisor/`), Recovery Layer (`runtime/recovery/`), Health Layer (`runtime/health/`), Monitoring Layer (`runtime/monitoring/`), Security Layer (`runtime/security/`) y Tasks (`runtime/tasks/`).
 
 ## 3. Reglas de Diseño e Interfaz (UI / UX)
 - **Fuente de verdad visual:** [Wireframes, mockups, sistema de diseño o tokens vigentes]

@@ -21,8 +21,8 @@ import { createInterface } from "node:readline";
 import { getPublicKey } from "@noble/ed25519";
 import { PIN_PROVISION_DEFAULT_TTL_MS } from "../src/config/provisional";
 import { b64urlEncode } from "../src/services/persistence/cryptoCodec";
-import { employerKeyFingerprint } from "../src/services/runtime/keyFingerprint";
-import { createProvisionCode, employerKeyId } from "../src/services/runtime/pinProvision";
+import { employerKeyFingerprint } from "../src/services/runtime/security/keyFingerprint";
+import { createProvisionCode, employerKeyId } from "../src/services/runtime/security/pinProvision";
 
 interface EmployerKeyFile {
   v: 1;

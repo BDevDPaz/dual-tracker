@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../context/ThemeContext";
 import { t, useLanguage } from "../../i18n";
 import { refreshMirror } from "../../services/application/refreshMirror";
-import { PermissionsHealthService } from "../../services/runtime/PermissionsHealthService";
+import { PermissionsHealthService } from "../../services/runtime/health/PermissionsHealthService";
 import { useMotionPreference } from "../../components/ui/motion";
 
 export function useAutoRefresh(): void {

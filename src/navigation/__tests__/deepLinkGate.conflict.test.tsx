@@ -7,7 +7,7 @@
 import { renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { Store } from "../../core/store";
 import { selectHasConflict } from "../../core/selectors";
-import { TaskOrchestratorService } from "../../services/runtime/TaskOrchestratorService";
+import { TaskOrchestratorService } from "../../services/runtime/monitoring/TaskOrchestratorService";
 import { makeExit } from "../../../test/fixtures/spatial.fixture";
 import { mustDispatch, seedWorld, startAndArrive } from "../../../test/helpers";
 import { time } from "../../../test/time";

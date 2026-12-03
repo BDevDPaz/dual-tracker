@@ -146,11 +146,14 @@ dual-tracker/
 │   │   │                        sessionReplay, sessionTimeGuard, arrivalDwell, dayLunch, caPremiums
 │   │   ├── evidence/            TimeAuthority, HashChain, TraceRecorder, Report (+reportTemplates, reportPremium, qrSvg),
 │   │   │                        EvidencePack, packSignature, sessionSeal, clockSample, deviceOffGap, retentionRules, traceGaps, pdfIntegrity, reportTypes, siteMoves
-│   │   ├── runtime/             GeofenceRuntime, TaskOrchestrator, ForegroundWork, PermissionsHealth, Notification,
-│   │   │                        Security, geofencePolicy, geofenceDiag, monitoringRecovery, monitoringSnapshot,
-│   │   │                        serviceHealth (tabla service_health), heartbeat, operationalHealthLedger,
-│   │   │                        anomalyCatalog, anomalyEngine, deviceIntegrity, deviceUptime, bootResume,
-│   │   │                        criticalNotices, mockLocationNotice, orphanSession, pinHash, pinProvision, keyFingerprint, reverseGeocode, dayNotices
+│   │   ├── runtime/             Capas del runtime (D3):
+│   │   │   ├── supervisor/      RuntimeSupervisor (orquestación pura)
+│   │   │   ├── recovery/        bootResume, monitoringRecovery, orphanSession
+│   │   │   ├── health/          PermissionsHealthService, serviceHealth (tabla service_health), operationalHealthLedger,
+│   │   │   │                    monitoringSnapshot, deviceIntegrity, deviceUptime, anomalyCatalog, anomalyEngine, heartbeat
+│   │   │   ├── monitoring/      GeofenceRuntimeService, ForegroundWorkService, NotificationService, TaskOrchestratorService,
+│   │   │   │                    geofencePolicy, geofenceDiag, criticalNotices, mockLocationNotice, dayNotices, reverseGeocode
+│   │   │   ├── security/        SecurityService, pinHash, pinProvision, keyFingerprint
 │   │   │   └── tasks/           geofence, breadcrumb, sessionWatchdog, exitDecisionTimer, dailyReminder,
 │   │   │                        integritySweep, payrollExport, headless
 │   │   ├── persistence/         Persistence (SQLite WAL, schema, mappers), Settings, Logging, OfflineQueue, FieldCrypto,

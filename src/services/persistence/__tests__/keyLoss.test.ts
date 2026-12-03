@@ -12,7 +12,7 @@ import { refreshFieldCryptoHealth } from "../../application/useCases/fieldCrypto
 import { previewPayroll } from "../../application/useCases/generateWeeklyPayroll";
 import { EvidencePackService } from "../../evidence/EvidencePackService";
 import { __resetPackSignatureForTests } from "../../evidence/packSignature";
-import { fingerprintFromB64url } from "../../runtime/keyFingerprint";
+import { fingerprintFromB64url } from "../../runtime/security/keyFingerprint";
 import { renderEmployeeReceipt, renderEmployerDossier, SEAL_WARNING_TEXT } from "../../evidence/reportTemplates";
 import { TraceRecorderService } from "../../evidence/TraceRecorderService";
 import { runIntegritySweep } from "../../runtime/tasks/integritySweep.task";

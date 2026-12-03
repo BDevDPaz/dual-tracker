@@ -9,7 +9,7 @@ import type { SessionRecord } from "../../core/contracts";
 import { blockingIntegrityReason } from "../../core/healthPolicy";
 import { Store, StoreActions } from "../../core/store";
 import { SessionEngineService } from "../domain/SessionEngineService";
-import { noteClockDriftAnomaly } from "../runtime/anomalyEngine";
+import { noteClockDriftAnomaly } from "../runtime/health/anomalyEngine";
 import { IntegrityLedgerService } from "../domain/IntegrityLedgerService";
 import { PersistenceService } from "../persistence/PersistenceService";
 import { KV_KEYS } from "../persistence/schema";

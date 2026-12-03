@@ -15,7 +15,7 @@ import { readBuildLabel, readGitCommit } from "../../support/buildLabel";
 import { getPayrollPolicy } from "../domain/payrollPolicies";
 import { periodSliceOf } from "../domain/periodSlice";
 import { checkedInSiteIds } from "../domain/siteVisits";
-import { fingerprintFromB64url } from "../runtime/keyFingerprint";
+import { fingerprintFromB64url } from "../runtime/security/keyFingerprint";
 import { verificationQrSvg } from "./qrSvg";
 import type { PowerOffNote } from "./deviceOffGap";
 import { siteMoveBlock } from "./siteMoves";

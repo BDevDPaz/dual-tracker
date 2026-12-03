@@ -3,7 +3,7 @@ import { IntegrityLedgerService } from "../../../domain/IntegrityLedgerService";
 import { PersistenceService } from "../../../persistence/PersistenceService";
 import { runSessionWatchdog } from "../sessionWatchdog.task";
 import { HOUR, MIN } from "../../../../../test/fixtures/session.fixture";
-import { touchHeartbeat } from "../../heartbeat";
+import { touchHeartbeat } from "../../health/heartbeat";
 import { SITE_LAT, SITE_LON } from "../../../../../test/fixtures/spatial.fixture";
 import { mustDispatch, seedWorld, startAndArrive } from "../../../../../test/helpers";
 import { __state as notificationState } from "../../../../../test/mocks/expo-notifications";

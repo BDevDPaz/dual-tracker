@@ -1,6 +1,6 @@
 /** D12: coordenadas → nombre de lugar. Si falla, null. Nunca una dirección inventada. */
 import { __setPermissions, __state } from "../../../../test/mocks/expo-location";
-import { REVERSE_GEOCODE_TIMEOUT_MS, reverseGeocodePoint } from "../reverseGeocode";
+import { REVERSE_GEOCODE_TIMEOUT_MS, reverseGeocodePoint } from "../monitoring/reverseGeocode";
 
 describe("reverseGeocodePoint", () => {
   afterEach(() => {

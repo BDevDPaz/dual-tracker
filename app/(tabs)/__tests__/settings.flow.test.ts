@@ -2,7 +2,7 @@
 import { StoreActions } from "../../../src/core/store";
 import { routeIntent } from "../../../src/services/application/intentRouter";
 import { SettingsService } from "../../../src/services/persistence/SettingsService";
-import { SecurityService } from "../../../src/services/runtime/SecurityService";
+import { SecurityService } from "../../../src/services/runtime/security/SecurityService";
 import { activeCorporateTimezone } from "../../../src/utils/dateUtils";
 import { t } from "../../../src/i18n";
 

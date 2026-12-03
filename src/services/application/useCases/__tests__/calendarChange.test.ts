@@ -15,7 +15,7 @@ import { PayrollEngineService } from "../../../domain/PayrollEngineService";
 import { EvidencePackService } from "../../../evidence/EvidencePackService";
 import { PersistenceService } from "../../../persistence/PersistenceService";
 import { SettingsService } from "../../../persistence/SettingsService";
-import { SecurityService } from "../../../runtime/SecurityService";
+import { SecurityService } from "../../../runtime/security/SecurityService";
 import { routeIntent } from "../../intentRouter";
 import { cancelCalendarChange, requestCalendarChange } from "../calendarChange";
 import { COMPANY, HOUR, RATES, makeClosedSession } from "../../../../../test/fixtures/session.fixture";

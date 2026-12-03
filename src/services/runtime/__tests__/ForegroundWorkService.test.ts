@@ -2,7 +2,7 @@
 import { Platform } from "react-native";
 import { BREADCRUMB_TASK_NAME } from "../../../constants/geolocation";
 import { setLanguage, t } from "../../../i18n";
-import { ForegroundWorkService } from "../ForegroundWorkService";
+import { ForegroundWorkService } from "../monitoring/ForegroundWorkService";
 import { LocationMock } from "../../../../test/runtimeHarness";
 import { mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";
 import { HOUR, MIN } from "../../../../test/fixtures/session.fixture";

@@ -14,7 +14,7 @@ import { PersistenceService } from "../../persistence/PersistenceService";
 import { SettingsService } from "../../persistence/SettingsService";
 import { StoreActions } from "../../../core/store";
 import { routeIntent } from "../../application/intentRouter";
-import { SecurityService } from "../../runtime/SecurityService";
+import { SecurityService } from "../../runtime/security/SecurityService";
 import { IntegrityLedgerService } from "../IntegrityLedgerService";
 import { COMPANY, CA_POLICY_ID, HOUR, MONDAY_8AM, RATES, makeClosedSession, makeCtx } from "../../../../test/fixtures/session.fixture";
 import { mustDispatch, seedWorld } from "../../../../test/helpers";
