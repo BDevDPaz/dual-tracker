@@ -274,6 +274,8 @@ export const KV_KEYS = {
   COMPANY: "settings.company",
   DEVICE: "settings.device",
   HEARTBEAT: "runtime.heartbeat",
+  /** Caché operativa de recuperación (solo pista; nunca fuente de verdad). */
+  RUNTIME_SNAPSHOT: "runtime.snapshot",
   PENDING_EXIT: "runtime.pending_exit",
   EXIT_DECISION: "runtime.exit_decision",
   EXIT_REOPEN: "runtime.exit_reopen",

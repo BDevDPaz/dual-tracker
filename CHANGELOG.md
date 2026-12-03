@@ -18,6 +18,11 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Formalización arquitectónica, PR 4 — `SnapshotRepository` como caché de recuperación (D2)** (2026-12-03). Sin cambios en el libro, sellado ni reconstrucción.
+  - Nuevo repositorio de caché `src/services/persistence/SnapshotRepository.ts` sobre `KV_KEYS.RUNTIME_SNAPSHOT` (`src/services/persistence/schema.ts`): guarda sesión activa, estado, sitio vigilado, estado de monitoreo y marca de tiempo junto al latido (`TaskOrchestratorService.heartbeat()`).
+  - Validación obligatoria antes de uso en `monitoringRecovery.ts`: caducidad acotada a `HEARTBEAT_GAP_MS` y consistencia estricta contra SQLite; si falta, caducó o contradice a SQLite, se ignora sin efectos.
+  - Tests en `src/services/persistence/__tests__/SnapshotRepository.test.ts` (4 tests: caducidad, contradicción con SQLite, ausencia de snapshot e independencia del ledger).
+  - Verificación (Helpy, box, 2026-12-03, sobre la cabeza de la rama `feat/formalizacion-pr4-snapshot-cache`, base `main` en `4382e8d3`): `npm run gm` (`tsc --noEmit` 0 errores; `eslint` 0 errores, 0 avisos; `test:domain` 69/69 suites, 556/556 tests; `expo-doctor` 18/18) y `npm test` **183/183 suites, 1332/1332 tests, 2/2 snapshots** (sube 1 suite y 4 tests: los de `SnapshotRepository`). Corrección de Helpy al paquete del agente: la siembra de la suite de tests se rehízo con los helpers canónicos (`test/helpers.ts`: `seedWorld` + `mustDispatch`, sin `atMs` en `START_DAY`) y `startMonitoring` se mockeó con su valor real (`Promise<boolean>`); las aserciones no cambiaron. Con este PR se completa la Solicitud de Formalización Arquitectónica (PRs 1–4: #78, #79, #80 y este).
 - **Formalización arquitectónica, PR 1 — `RuntimeSupervisor` explícito** (2026-12-03). Sin cambios funcionales.
   - Nueva fachada pura `src/services/runtime/supervisor/RuntimeSupervisor.ts`: coordina la secuencia **Recovery → Reconciliation → HealthCheck → ResumeMonitoring** (`runRecovery()`, `runReconciliation()`, `runHealthChecks()`, `resumeMonitoring()`), devolviendo el reporte por paso (`found`, `fixed`, `pending`, `status`).
   - Delegación desde `src/core/boot.ts` y `src/services/runtime/tasks/sessionWatchdog.task.ts` manteniendo comportamiento idéntico.
