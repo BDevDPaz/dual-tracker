@@ -9,7 +9,8 @@
  * Sesión eliminada → banner "Eliminada" y solo lectura.
  */
 import { useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { ArrivalMark } from "../../src/components/brand/ArrivalMark";
 import { Button, Card, IntegrityBadge, LoadingState, NotFoundState, PrimaryButton, SAFE_EDGES, ScreenContainer, ScreenScroll, Section, SessionTimeline, VmacSheet, ledgerToTimeline } from "../../src/components/ui";
@@ -37,7 +38,7 @@ import {
   trimDisplayNote,
 } from "../../src/core/selectors";
 import { t, tLineKind } from "../../src/i18n";
-import { tLedgerIntent } from "../../src/i18n/labels";
+import { tLedgerIntent, tPolicyName } from "../../src/i18n/labels";
 import { formatCurrency, formatDate, formatTime, formatUiDecimal } from "../../src/utils/dateUtils";
 
 function ledgerLabel(e: LedgerEntry): string {
@@ -152,7 +153,10 @@ export default function SessionDetailScreen() {
           </Text>
           <IntegrityBadge integrity={session.integrityClass} blocked={cert.blocked} />
         </View>
-        <Button label={t("vmac.mark")} size="sm" variant="ghost" onPress={() => setVmac(true)} accessibilityLabel={t("vmac.open")} />
+        <Pressable onPress={() => setVmac(true)} accessibilityRole="button" accessibilityLabel={t("vmac.open")} style={styles.vmac}>
+          <Ionicons name="information-circle-outline" size={ICON.sm} color={colors.goldText} accessibilityElementsHidden importantForAccessibility="no" />
+          <Text style={[styles.vmacText, { color: colors.goldText }]}>{t("vmac.mark")}</Text>
+        </Pressable>
         {cert.blocked ? <Text style={[styles.caption, { color: colors.statusText.warning }]}>{t("integrity.blockedDetail")}</Text> : null}
         <View style={styles.stateLine}>
           {session.domainStatus === "ACTIVA" ? <ArrivalMark size={ICON.lg} decorative /> : null}
@@ -192,7 +196,7 @@ export default function SessionDetailScreen() {
             ))}
             {!lines.loading && lineRows.length === 0 ? <Text style={{ color: colors.text.muted }}>{t("common.noData")}</Text> : null}
             <Text style={[styles.policy, { color: colors.text.muted }]}>
-              {t("session.policy")}: {session.policyId}
+              {t("session.policy")}: {tPolicyName(session.policyId)}
             </Text>
           </Card>
         </Section>
@@ -220,10 +224,12 @@ export default function SessionDetailScreen() {
         </Card>
 
         <Section title={t("session.notes")}>
-          <Text style={{ color: session.bookkeeping.manualNote ? colors.text.primary : colors.text.muted }}>
-            {cert.unreadable.includes("note") ? t("fieldCrypto.unreadableNote") : note || t("session.noNotes")}
-          </Text>
-          {!deleted ? <Button label={t("session.addNote")} size="sm" variant="ghost" onPress={() => setModal("NOTE")} /> : null}
+          <Card style={styles.card}>
+            <Text style={{ color: session.bookkeeping.manualNote ? colors.text.primary : colors.text.muted }}>
+              {cert.unreadable.includes("note") ? t("fieldCrypto.unreadableNote") : note || t("session.noNotes")}
+            </Text>
+            {!deleted ? <Button label={t("session.addNote")} size="sm" variant="secondary" onPress={() => setModal("NOTE")} /> : null}
+          </Card>
         </Section>
       {/* Eliminar solo en sesiones cerradas (interpretación: no se borra una jornada en curso). */}
 
@@ -268,6 +274,8 @@ const styles = StyleSheet.create({
   stateCaption: { flex: 1 },
   card: { padding: TOKENS.spacing.lg, gap: TOKENS.spacing.sm },
   policy: { ...FONT.caption, marginTop: TOKENS.spacing.sm },
+  vmac: { minHeight: TOKENS.layout.minTouchTarget, flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: TOKENS.spacing.xs },
+  vmacText: { ...FONT.label },
   footer: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.md },
   flex: { flex: 1 },
 });

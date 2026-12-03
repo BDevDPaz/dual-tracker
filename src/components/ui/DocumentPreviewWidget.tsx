@@ -69,7 +69,7 @@ export function DocumentPreviewWidget({
     <View style={[styles.container, inset && styles.inset]}>
       <View style={styles.docHeader}>
         <Ionicons name="document-text-outline" size={ICON.sm} color={colors.goldText} />
-        <Text style={[styles.docHeaderText, { color: colors.text.secondary }]}>{t("report.previewTitle")}</Text>
+        <Text accessibilityRole="header" style={[styles.docHeaderText, { color: colors.text.secondary }]}>{t("report.previewTitle")}</Text>
       </View>
 
       <View style={[styles.paper, { backgroundColor: paper.background }, TOKENS.shadows.md]}>

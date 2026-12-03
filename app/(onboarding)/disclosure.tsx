@@ -10,11 +10,12 @@
  * H-1: dentro del alta, Continuar guarda el progreso (SAVE_ONBOARDING_PROGRESS).
  */
 import { useState } from "react";
-import { View, Text, Pressable, StyleSheet, ScrollView } from "react-native";
+import { View, Text, Pressable, StyleSheet, ScrollView, Linking } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Button, ModalShell } from "../../src/components/ui";
 import { HelpButton } from "../../src/components/support/HelpButton";
+import { PRIVACY_POLICY_URL } from "../../src/constants/app";
 import { TOKENS, FONT, ICON } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useResponsive } from "../../src/components/ui/responsive";
@@ -63,9 +64,12 @@ export default function OnboardingDisclosureScreen() {
           </View>
         ))}
         <Button label={t("onboarding.avisoReadFull")} variant="ghost" disabled={busy} onPress={() => router.push("/legal/disclosure")} testID="disclosure-read-full" />
+        {PRIVACY_POLICY_URL ? (
+          <Button label={t("onboarding.privacyPolicyLink")} variant="ghost" disabled={busy} onPress={() => void Linking.openURL(PRIVACY_POLICY_URL ?? "")} testID="disclosure-privacy-link" />
+        ) : null}
         <Text style={[styles.version, { color: colors.text.muted }]}>v{content.version}</Text>
       </ScrollView>
-      <View style={[styles.footer, { borderColor: colors.border, padding: screenPadding }]}>
+      <View style={[styles.footer, { borderColor: colors.border, paddingHorizontal: screenPadding, paddingVertical: TOKENS.spacing.md }]}>
         <Pressable
           onPress={() => setAccepted((value) => !value)}
           style={styles.checkRow}
@@ -105,7 +109,7 @@ const styles = StyleSheet.create({
   blockTitle: { ...FONT.label },
   body: { ...FONT.bodySmall },
   version: { ...FONT.caption, textAlign: "right", marginTop: TOKENS.spacing.sm },
-  footer: { borderTopWidth: TOKENS.layout.hairline, gap: TOKENS.spacing.md },
+  footer: { borderTopWidth: TOKENS.layout.hairline, gap: TOKENS.spacing.sm },
   checkRow: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.sm, minHeight: TOKENS.layout.minTouchTarget },
   checkText: { ...FONT.bodyStrong },
 });

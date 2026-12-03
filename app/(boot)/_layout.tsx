@@ -4,5 +4,5 @@ import { useTheme } from "../../src/context/ThemeContext";
 
 export default function BootLayout() {
   const { colors } = useTheme();
-  return <Stack screenOptions={{ headerShown: false, gestureEnabled: false, freezeOnBlur: false, contentStyle: { backgroundColor: colors.background } }} />;
+  return <Stack screenOptions={{ headerShown: false, gestureEnabled: false, freezeOnBlur: true, contentStyle: { backgroundColor: colors.background } }} />;
 }

@@ -25,6 +25,7 @@ import * as SecureStore from "expo-secure-store";
 import { ADMIN_UNLOCK_TTL_MS, PIN_ATTEMPT_DELAY_MS, PIN_HASH_ITERATIONS, PIN_LOCKOUT_STEPS, PIN_MAX_LENGTH, PIN_MIN_LENGTH, PIN_SCRYPT_DK_LEN, PIN_SCRYPT_N, PIN_SCRYPT_P, PIN_SCRYPT_R } from "../../config/provisional";
 import { Store, StoreActions } from "../../core/store";
 import { serializeError } from "../../utils/serializeError";
+import { isAdminPin, isWeakAdminPin } from "../../utils/adminPin";
 import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
 import { LoggingService } from "../persistence/LoggingService";
 import { derivePinHash, parseScryptPinHash, scryptPinHash, scryptPinMatches, timingSafeEqual, type ScryptPinParams } from "./pinHash";
@@ -165,14 +166,24 @@ function storedFromPayload(payload: PinProvisionPayload, nowMs: number): StoredP
   };
 }
 
-/** PIN de administración: 4 a 8 dígitos. */
-export function isAdminPin(pin: string): boolean {
-  return new RegExp(`^\\d{${PIN_MIN_LENGTH},${PIN_MAX_LENGTH}}$`).test(pin);
-}
+export { isAdminPin, isWeakAdminPin };
 
 export const SecurityService = {
   minLength: PIN_MIN_LENGTH,
   maxLength: PIN_MAX_LENGTH,
+
+  /** En iOS Keychain sobrevive a desinstalaciones: limpia PIN local si la DB está virgen. */
+  async clearLocalPinOnFreshInstall(): Promise<void> {
+    try {
+      const stored = await readStoredPin();
+      if (!stored || stored.provision === "EMPLOYER") return;
+      await SecureStore.deleteItemAsync(PIN_KEY);
+      await SecureStore.deleteItemAsync(LOCKOUT_KEY);
+      StoreActions.adminUpdated({ hasPin: false, pinOrigin: "UNSET", status: "IDLE", unlockedUntilMs: null, lockedUntilMs: null });
+    } catch {
+      /* ignore */
+    }
+  },
 
   async hasPin(): Promise<boolean> {
     try {

@@ -308,9 +308,8 @@ export default function TodayScreen() {
           }
           busy={busy}
           pinPrimary
-          counter={visitedCount > 0 ? String(visitedCount) : null}
-          showSummary={sessionState !== "NO_INICIADA" || summary.netMinutes > 0}
-          onPrimaryAction={() => onHeroAction(ui.primary.action)}
+          counter={visitedCount === 1 ? t("today.siteOne") : visitedCount > 1 ? t("today.siteMany", { count: visitedCount }) : null}
+          showSummary={!ui.showTimer && (sessionState !== "NO_INICIADA" || summary.netMinutes > 0)}
           onSecondaryAction={ui.secondary ? () => onHeroAction(ui.secondary!.action) : undefined}
         />
 
@@ -380,7 +379,7 @@ export default function TodayScreen() {
         ) : null}
 
         {sessionState === "CERRADA" && lastToday ? (
-          <View style={styles.chips}>
+          <View style={styles.closedActions}>
             <Pressable onPress={() => void run({ type: "ACK_DAY_SUMMARY", sessionId: lastToday.id })} accessibilityRole="button" style={styles.footerLink}>
               <Text style={[styles.link, { color: colors.text.primary }]}>{t("today.ackDay")}</Text>
             </Pressable>
@@ -407,9 +406,11 @@ export default function TodayScreen() {
           </View>
         ) : null}
 
-        <Pressable onPress={() => router.push("/sites")} accessibilityRole="link" accessibilityHint={t("a11y.manageSitesHint")} style={styles.footerLink}>
-          <Text style={[styles.link, { color: colors.text.primary }]}>{t("cta.manageSites")}</Text>
-        </Pressable>
+        {!noSitesNoSession ? (
+          <Pressable onPress={() => router.push("/sites")} accessibilityRole="link" accessibilityHint={t("a11y.manageSitesHint")} style={styles.footerLink}>
+            <Text style={[styles.link, { color: colors.text.primary }]}>{t("cta.manageSites")}</Text>
+          </Pressable>
+        ) : null}
 
       <DailySetupModal
         visible={modal === "SETUP_START" || modal === "SETUP_TRANSIT"}
@@ -438,9 +439,12 @@ export default function TodayScreen() {
         onCancel={() => setModal(null)}
         onConfirm={(minutes, startHHmm) => {
           // "HH:mm" → primer instante ≥ inicio de la jornada con esa hora de pared (§5.3).
-          const [h, m] = (startHHmm ?? "").split(":").map(Number);
+          const parts = startHHmm ? startHHmm.split(":") : [];
+          const h = parts.length === 2 ? Number(parts[0]) : NaN;
+          const m = parts.length === 2 ? Number(parts[1]) : NaN;
+          const validClock = Number.isFinite(h) && Number.isFinite(m) && h >= 0 && h <= 23 && m >= 0 && m <= 59;
           const base = active ? active.actualStartAtMs ?? active.declaredStartAtMs : nowMs;
-          const lunchStartAtMs = startHHmm ? wallMinutesOnOrAfter(base, h * 60 + m) : null;
+          const lunchStartAtMs = validClock ? wallMinutesOnOrAfter(base, h * 60 + m) : null;
           void run(
             modal === "LUNCH_CLOSE_EXIT"
               ? { type: "CONFIRM_EXIT", lunchDeductedMinutes: minutes, lunchStartAtMs }
@@ -482,13 +486,26 @@ export default function TodayScreen() {
         testID="cancel-transfer"
         title={t("modals.cancelTransferTitle")}
         description={t("modals.cancelTransferBody")}
-        onClose={() => setModal(null)}
+        onClose={() => {
+          setModal(null);
+          setCancelNote("");
+        }}
         showCloseButton={false}
-        secondaryAction={{ label: t("common.cancel"), onPress: () => setModal(null) }}
+        secondaryAction={{
+          label: t("common.cancel"),
+          onPress: () => {
+            setModal(null);
+            setCancelNote("");
+          },
+        }}
         primaryAction={{
           label: t("cta.cancelTransfer"),
           loading: busy,
-          onPress: () => void run({ type: "CANCEL_TRANSFER", note: cancelNote.trim() || null }, () => setModal(null)),
+          onPress: () =>
+            void run({ type: "CANCEL_TRANSFER", note: cancelNote.trim() || null }, () => {
+              setModal(null);
+              setCancelNote("");
+            }),
         }}
       >
         <Input label={t("modals.cancelTransferNote")} value={cancelNote} onChangeText={setCancelNote} placeholder={t("modals.cancelTransferPlaceholder")} />
@@ -569,6 +586,7 @@ const styles = StyleSheet.create({
   visited: { gap: TOKENS.spacing.sm },
   sectionLabel: { ...FONT.label },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.sm },
+  closedActions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: TOKENS.spacing.sm },
   footerLink: { alignSelf: "center", padding: TOKENS.spacing.md, minHeight: TOKENS.layout.minTouchTarget, justifyContent: "center" },
   link: { ...FONT.bodyStrong },
 });

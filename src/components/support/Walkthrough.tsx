@@ -56,7 +56,7 @@ export function Walkthrough({ title, steps, practiceFlow, emblem }: WalkthroughP
       <View style={styles.row}>
         {index > 0 ? <Button label={t("support.walk.back")} variant="ghost" onPress={() => setIndex((n) => Math.max(0, n - 1))} /> : null}
         {last ? (
-          <Button label={t("support.walk.done")} onPress={() => router.back()} />
+          <Button label={t("support.walk.done")} onPress={() => (router.canGoBack() ? router.back() : router.replace("/support"))} />
         ) : (
           <Button label={t("support.walk.next")} onPress={() => setIndex((n) => Math.min(steps.length - 1, n + 1))} />
         )}

@@ -11,6 +11,7 @@ interface BannerProps {
   message: string;
   onPress?: () => void;
   icon?: React.ComponentProps<typeof Ionicons>["name"];
+  urgent?: boolean;
 }
 
 const ICONS_BY_TONE: Record<BannerTone, React.ComponentProps<typeof Ionicons>["name"]> = {
@@ -21,18 +22,23 @@ const ICONS_BY_TONE: Record<BannerTone, React.ComponentProps<typeof Ionicons>["n
 };
 
 /** Aviso de radio 12. El tono sale del tema, no de un color suelto. */
-export function Banner({ tone, message, onPress, icon }: BannerProps) {
+export function Banner({ tone, message, onPress, icon, urgent = false }: BannerProps) {
   const { colors } = useTheme();
   // P10: texto/icono en statusText (legible), borde en statusBorder, fondo suave en statusBg.
   // Nunca status.* vivido para texto o borde.
   const color = colors.statusText[tone];
   const borderColor = colors.statusBorder[tone];
   const backgroundColor = colors.statusBg[tone];
+  const isAlert = !onPress && (urgent || tone === "danger" || tone === "warning");
   const body = (
-    <View style={[styles.banner, { borderColor, backgroundColor }]}>
-      <Ionicons name={icon ?? ICONS_BY_TONE[tone]} size={ICON.xl} color={color} />
+    <View
+      accessibilityRole={isAlert ? "alert" : undefined}
+      accessibilityLiveRegion={isAlert ? "polite" : undefined}
+      style={[styles.banner, { borderColor, backgroundColor }]}
+    >
+      <Ionicons name={icon ?? ICONS_BY_TONE[tone]} size={ICON.xl} color={color} accessibilityElementsHidden importantForAccessibility="no" />
       <Text style={[styles.text, { color }]}>{message}</Text>
-      {onPress ? <Ionicons name="chevron-forward" size={ICON.xl} color={color} /> : null}
+      {onPress ? <Ionicons name="chevron-forward" size={ICON.xl} color={color} accessibilityElementsHidden importantForAccessibility="no" /> : null}
     </View>
   );
   return onPress ? (

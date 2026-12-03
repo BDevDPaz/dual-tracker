@@ -1,5 +1,5 @@
 /** H-12: las cinco ramas del gate `initialHref` (G1–G5) y la regla de `canEnterApp` (H-13). */
-import { canEnterApp, initialHref } from "../initialRoute";
+import { canEnterApp, canNavigateOperative, initialHref } from "../initialRoute";
 
 const ready = { hydrated: true, bootError: null, needsOnboarding: false, needsDisclaimer: false, hasConflict: false };
 
@@ -47,5 +47,15 @@ describe("initialHref · reanudación por marcador (H-1)", () => {
   });
   test("con el alta completa el marcador no cuenta", () => {
     expect(initialHref({ ...ready, onboardingStep: "profile" })).toBe("/(tabs)");
+  });
+});
+
+describe("canNavigateOperative", () => {
+  test("bloquea rutas operativas con CONFLICT sin aplazar y las habilita tras «Más tarde»", () => {
+    expect(canNavigateOperative({ needsOnboarding: false, needsDisclaimer: false, hasConflict: false })).toBe(true);
+    expect(canNavigateOperative({ needsOnboarding: false, needsDisclaimer: false, hasConflict: true })).toBe(false);
+    expect(canNavigateOperative({ needsOnboarding: false, needsDisclaimer: false, hasConflict: true, conflictDeferred: false })).toBe(false);
+    expect(canNavigateOperative({ needsOnboarding: false, needsDisclaimer: false, hasConflict: true, conflictDeferred: true })).toBe(true);
+    expect(canNavigateOperative({ needsOnboarding: true, needsDisclaimer: false, hasConflict: true, conflictDeferred: true })).toBe(false);
   });
 });

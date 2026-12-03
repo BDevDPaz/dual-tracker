@@ -15,12 +15,25 @@ export type GateHref =
   | "/(tabs)";
 
 /**
- * Rutas operativas (pestañas, sesión, destinos, reportes, sistema) solo con el
- * alta completada y el aviso vigente aceptado: la misma condición que el gate
- * exige antes de «/(tabs)». La usa `Stack.Protected` (H-13).
+ * Rutas base operativas (sistema / detalle de conflicto): requieren alta
+ * completada y aviso vigente aceptado.
  */
 export function canEnterApp(input: { needsOnboarding: boolean; needsDisclaimer: boolean }): boolean {
   return !input.needsOnboarding && !input.needsDisclaimer;
+}
+
+/**
+ * Rutas operativas principales (tabs, sitios, reportes): además exigen que no
+ * haya CONFLICT pendiente, salvo que la persona haya elegido «Más tarde» en
+ * esta sesión.
+ */
+export function canNavigateOperative(input: {
+  needsOnboarding: boolean;
+  needsDisclaimer: boolean;
+  hasConflict: boolean;
+  conflictDeferred?: boolean;
+}): boolean {
+  return canEnterApp(input) && (!input.hasConflict || input.conflictDeferred === true);
 }
 
 export function initialHref(input: {

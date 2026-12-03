@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { StyleSheet, Text } from "react-native";
+import React, { useState, useEffect, useRef } from "react";
+import { StyleSheet, Text, type TextInput } from "react-native";
 import { ModalShell } from "../ui/ModalShell";
 import { Input } from "../ui/Input";
 import { useFormFocusChain } from "../ui/formChain";
@@ -27,8 +27,12 @@ export function AddNoteModal({ visible, title, busy = false, onCancel, onSave, c
   useLanguage();
   const { colors } = useTheme();
   const [note, setNote] = useState("");
+  const noteInputRef = useRef<TextInput | null>(null);
   useEffect(() => {
-    if (visible) setNote("");
+    if (!visible) return;
+    setNote("");
+    const id = setTimeout(() => noteInputRef.current?.focus(), 220);
+    return () => clearTimeout(id);
   }, [visible]);
   const chain = useFormFocusChain(FORM_FIELDS.addNote, {
     canSubmit: note.trim().length > 0 && !busy,
@@ -40,16 +44,31 @@ export function AddNoteModal({ visible, title, busy = false, onCancel, onSave, c
       visible={visible}
       title={title ?? t("modals.noteTitle")}
       onClose={onCancel}
+      showCloseButton={false}
       icon={ICONS.actions.add}
-      primaryAction={{ label: t("common.save"), onPress: () => onSave(note.trim()), disabled: !note.trim(), loading: busy }}
-      secondaryAction={{ label: t("common.cancel"), onPress: onCancel }}
+      primaryAction={{ label: t("common.save"), onPress: () => onSave(note.trim()), disabled: !note.trim() || busy, loading: busy }}
+      secondaryAction={{ label: t("common.cancel"), onPress: onCancel, disabled: busy }}
     >
       {currentNote ? (
         <Text style={[styles.replaces, { color: colors.statusText.warning }]} testID="note-replaces">
           {t("modals.noteReplaces", { note: currentNote })}
         </Text>
       ) : null}
-      <Input {...chain.props("note")} label={t("modals.noteLabel")} placeholder={t("modals.notePlaceholder")} value={note} onChangeText={setNote} multiline numberOfLines={4} style={styles.textArea} autoFocus />
+      <Input
+        {...chain.props("note")}
+        ref={(node) => {
+          noteInputRef.current = node;
+          const chainRef = chain.props("note").ref;
+          if (typeof chainRef === "function") chainRef(node);
+                  }}
+        label={t("modals.noteLabel")}
+        placeholder={t("modals.notePlaceholder")}
+        value={note}
+        onChangeText={setNote}
+        multiline
+        numberOfLines={4}
+        style={styles.textArea}
+      />
     </ModalShell>
   );
 }

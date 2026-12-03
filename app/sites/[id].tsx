@@ -19,7 +19,7 @@ import { useAutoRefresh, useBusyAction, useClock, usePullToRefresh, useWorkTrack
 import { selectComputedSessions, selectIsAdminUnlocked, selectIsHydrated, selectIsSiteInOpenSession, selectSiteById, selectSiteLastVisitAtMs, selectVisibleSessions, sessionVisitsSite } from "../../src/core/selectors";
 import { t } from "../../src/i18n";
 import { formatDate } from "../../src/utils/dateUtils";
-import { readTwoPositions } from "../../src/utils/locateReadings";
+import { readTwoPositionsDetailed, type LocateFailureReason } from "../../src/utils/locateReadings";
 import { parseSiteRadius } from "../../src/utils/siteRadius";
 
 export default function SiteDetailScreen() {
@@ -36,7 +36,8 @@ export default function SiteDetailScreen() {
   const [radius, setRadius] = useState<string | null>(null);
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [confirmMove, setConfirmMove] = useState(false);
-  const [locateError, setLocateError] = useState(false);
+  const [locateError, setLocateError] = useState<LocateFailureReason | "spread" | null>(null);
+  const [visibleVisits, setVisibleVisits] = useState(20);
   const [placeNameMissing, setPlaceNameMissing] = useState(false);
   const { busy, run } = useBusyAction();
   const storedRadius = site?.radiusM ?? state.settings.company.defaultRadiusM;
@@ -96,20 +97,22 @@ export default function SiteDetailScreen() {
   const archiveLocked = selectIsSiteInOpenSession(state, site.id);
   const locate = () =>
     run(async () => {
-      setLocateError(false);
+      setLocateError(null);
       setPlaceNameMissing(false);
-      const readings = await readTwoPositions();
-      if (!readings) {
-        setLocateError(true);
+      const pos = await readTwoPositionsDetailed();
+      if (!pos.ok) {
+        setLocateError(pos.reason);
         return { ok: false as const, code: "INVALID_POINT" };
       }
-      const res = await emit({ type: "LOCATE_SITE", siteId: site.id, readings });
+      const res = await emit({ type: "LOCATE_SITE", siteId: site.id, readings: pos.readings });
       if (res.ok) {
         setConfirmMove(false);
         const data = res.data;
         const placeName = data && typeof data === "object" && "placeName" in data ? (data as { placeName: unknown }).placeName : null;
         setPlaceNameMissing(typeof placeName !== "string" || placeName.trim().length === 0);
-      } else setLocateError(true);
+      } else {
+        setLocateError(res.code === "READINGS_TOO_FAR" ? "spread" : "unavailable");
+      }
       return res;
     });
 
@@ -128,8 +131,8 @@ export default function SiteDetailScreen() {
         {site.unreadableFields?.length ? <ScreenStatusBanner status="degraded" message={t("fieldCrypto.unreadableSite")} /> : null}
         <Card style={styles.card}>
           <KeyValueRow label={t("sites.address")} value={site.address} />
-          <KeyValueRow label={t("sites.client")} value={site.clientName ?? t("common.notSet")} />
-          <KeyValueRow label={t("sites.notes")} value={site.notes ?? t("common.notSet")} />
+          <KeyValueRow label={t("sites.clientLabel")} value={site.clientName ?? t("common.notSet")} />
+          <KeyValueRow label={t("sites.notesLabel")} value={site.notes ?? t("common.notSet")} />
           <KeyValueRow
             label={t("sites.coords")}
             value={site.targetLat !== null && site.targetLon !== null ? `${site.targetLat.toFixed(5)}, ${site.targetLon.toFixed(5)}` : t("sites.coordsMissing")}
@@ -149,7 +152,19 @@ export default function SiteDetailScreen() {
               {t("sites.moveLocked")}
             </Text>
           ) : null}
-          {locateError ? <Text style={{ color: colors.statusText.warning }}>{t("sites.locateFailed")}</Text> : null}
+          {locateError ? (
+            <Text style={{ color: colors.statusText.warning }}>
+              {t(
+                locateError === "timeout"
+                  ? "sites.locateTimeout"
+                  : locateError === "permission"
+                    ? "sites.locatePermission"
+                    : locateError === "spread"
+                      ? "sites.locateSpread"
+                      : "sites.locateFailed",
+              )}
+            </Text>
+          ) : null}
           {placeNameMissing ? <Text style={{ color: colors.statusText.warning }}>{t("sites.placeNameUnavailable")}</Text> : null}
         </Card>
 
@@ -173,9 +188,17 @@ export default function SiteDetailScreen() {
 
         <Section title={`${t("sites.visits")} (${visits.length})`}>
           {visits.length === 0 ? <Text style={{ color: colors.text.muted }}>{t("common.noData")}</Text> : null}
-          {visits.map((c) => (
+          {visits.slice(0, visibleVisits).map((c) => (
             <SessionListItem key={c.session.id} item={c} onPress={() => router.push(`/session/${c.session.id}`)} />
           ))}
+          {visits.length > visibleVisits ? (
+            <Button
+              label={t("sites.showMoreVisits", { count: visits.length - visibleVisits })}
+              variant="ghost"
+              size="sm"
+              onPress={() => setVisibleVisits((n) => n + 20)}
+            />
+          ) : null}
         </Section>
 
         {site.active ? (

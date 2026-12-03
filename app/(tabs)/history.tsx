@@ -5,7 +5,7 @@
  * /session/[id]. Sin mutaciones directas; sin swipe-to-delete.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, FlatList, Pressable, ScrollView } from "react-native";
+import { Platform, View, Text, StyleSheet, FlatList, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Button, Card, Chip, PageHeader, SAFE_EDGES, ScreenContainer, SummaryCard, VmacSheet } from "../../src/components/ui";
@@ -121,8 +121,8 @@ export default function HistoryScreen() {
     );
   }
 
-  return (
-    <ScreenContainer edges={SAFE_EDGES.tab}>
+  const listHeader = (
+    <>
       <PageHeader title={t("history.title")} helpScreen="history" showHealth />
       <ScreenTips
         screen="history"
@@ -182,7 +182,7 @@ export default function HistoryScreen() {
         <KeyValueRow label={t("history.conflictCount")} value={String(counts.CONFLICT)} />
         {/* HH-1: la semana elegida se lleva al reporte del periodo. */}
         <Button
-          label={t("history.periodReport")}
+          label={t(isCurrentWeek ? "history.periodReport" : "history.selectedPeriodReport")}
           size="sm"
           variant="secondary"
           iconName="document-text-outline"
@@ -193,27 +193,33 @@ export default function HistoryScreen() {
 
       <View>
         <Pressable onPress={() => setVmac(true)} accessibilityRole="button" accessibilityLabel={t("vmac.open")} style={styles.vmac}>
-          <Text style={[styles.vmacText, { color: colors.text.secondary }]}>{t("vmac.mark")}</Text>
+          <Ionicons name="information-circle-outline" size={ICON.sm} color={colors.goldText} accessibilityElementsHidden importantForAccessibility="no" />
+          <Text style={[styles.vmacText, { color: colors.goldText }]}>{t("vmac.mark")}</Text>
         </Pressable>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
+        <View style={styles.filters}>
           {FILTERS.map((f) => (
             <Chip key={f} label={t(`history.filters.${f}`)} selected={filter === f} onPress={() => setFilter(f)} />
           ))}
-        </ScrollView>
+        </View>
         {filter === "ALL" ? <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("history.allHint")}</Text> : null}
       </View>
+    </>
+  );
 
+  return (
+    <ScreenContainer edges={SAFE_EDGES.tab}>
       <FlatList
         style={styles.listFlex}
         data={items}
         keyExtractor={(c) => c.key}
         renderItem={renderItem}
+        ListHeaderComponent={listHeader}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         windowSize={5}
-        removeClippedSubviews
+        removeClippedSubviews={Platform.OS === "ios"}
         updateCellsBatchingPeriod={50}
-        ListEmptyComponent={<ScreenStatusBanner status="empty" message={t("history.empty")} emptyDescription={t("history.emptyBody")} emptyIcon="calendar-outline" />}
+        ListEmptyComponent={<ScreenStatusBanner status="empty" message={t(filter === "WEEK" || filter === "ALL" ? "history.empty" : "history.emptyFilter")} emptyDescription={t(filter === "WEEK" || filter === "ALL" ? "history.emptyBody" : "history.emptyFilterBody")} emptyIcon="calendar-outline" />}
         contentContainerStyle={styles.list}
         refreshControl={refreshControl}
       />
@@ -228,9 +234,9 @@ const styles = StyleSheet.create({
   weekText: { ...FONT.bodyStrong, flex: 1, textAlign: "center" },
   rollup: { padding: TOKENS.spacing.lg, marginBottom: TOKENS.spacing.md },
   label: { ...FONT.label, marginBottom: TOKENS.spacing.sm },
-  filters: { gap: TOKENS.spacing.sm, paddingBottom: TOKENS.spacing.sm },
+  filters: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.sm, paddingBottom: TOKENS.spacing.sm },
   hint: { ...FONT.caption, marginBottom: TOKENS.spacing.md },
-  vmac: { minHeight: TOKENS.layout.minTouchTarget, justifyContent: "center" },
+  vmac: { minHeight: TOKENS.layout.minTouchTarget, flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: TOKENS.spacing.xs },
   vmacText: { ...FONT.label },
   listFlex: { flex: 1 },
   list: { paddingBottom: TOKENS.spacing["3xl"], flexGrow: 1 },

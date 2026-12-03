@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import { TOKENS, FONT } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
@@ -36,6 +36,11 @@ export function OrphanReviewCard({
   const [endText, setEndText] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  useEffect(() => {
+    setEndText("");
+    setNote("");
+    setError("");
+  }, [startMs]);
   const ceilingMs = Math.max(nowMs, TimeAuthorityService.futureCeiling());
   const submit = () => {
     const resolved = resolveSessionEditTimes(startMs, null, toHHmm(startMs), endText);

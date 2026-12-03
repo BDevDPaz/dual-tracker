@@ -11,7 +11,6 @@ export * from "./gpsException";
 export * from "./ScreenContainer";
 export * from "./SessionTimeline";
 export * from "./StatusPill";
-export * from "./SystemHealthBlock";
 export * from "./PageHeader";
 export * from "./Section";
 export * from "./ModalShell";

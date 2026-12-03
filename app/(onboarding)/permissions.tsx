@@ -7,12 +7,10 @@
  * guarda el progreso (SAVE_ONBOARDING_PROGRESS → perfil).
  */
 import { useState } from "react";
-import { Platform, ScrollView, StyleSheet } from "react-native";
+import { Platform } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { HelpButton } from "../../src/components/support/HelpButton";
 import { PermissionsStep } from "../../src/components/blocks/PermissionsStep";
-import { TOKENS } from "../../src/constants/theme";
-import { useResponsive } from "../../src/components/ui/responsive";
 import type { OsSettingsTarget, PermissionKey } from "../../src/core/contracts";
 import { useBusyAction, useWorkTracker } from "../../src/core/hooks";
 import { selectHealth, selectNeedsOnboarding, selectSettings } from "../../src/core/selectors";
@@ -27,7 +25,6 @@ export default function PermissionsScreen() {
   const health = selectHealth(state);
   const reminder = selectSettings(state).profile.dailyReminderTime;
   const { busy, run } = useBusyAction();
-  const { screenPadding } = useResponsive();
   const platform = Platform.OS;
   const apiLevel = androidApiLevel(platform, Platform.Version);
   const steps = permissionSubsteps(platform, apiLevel);
@@ -59,29 +56,24 @@ export default function PermissionsScreen() {
   };
 
   return (
-    <ScrollView contentContainerStyle={[styles.content, { padding: screenPadding }]} keyboardShouldPersistTaps="handled">
-      <PermissionsStep
-        titleAccessory={<HelpButton screen="permissions" />}
-        step={step}
-        index={index + 1}
-        total={steps.length}
-        foreground={health.locationForeground}
-        accuracy={health.locationAccuracy}
-        background={health.locationBackground}
-        notifications={health.notifications}
-        battery={health.batteryOptimization}
-        platform={platform}
-        apiLevel={apiLevel}
-        busy={busy}
-        reminderLabel={formatReminderClock(reminder, readDeviceHour24())}
-        onRequest={(key) => void request(key)}
-        onOpenSettings={(target) => void openSettings(target)}
-        onAdvance={onAdvance}
-      />
-    </ScrollView>
+    <PermissionsStep
+      useFixedFooter
+      titleAccessory={<HelpButton screen="permissions" />}
+      step={step}
+      index={index + 1}
+      total={steps.length}
+      foreground={health.locationForeground}
+      accuracy={health.locationAccuracy}
+      background={health.locationBackground}
+      notifications={health.notifications}
+      battery={health.batteryOptimization}
+      platform={platform}
+      apiLevel={apiLevel}
+      busy={busy}
+      reminderLabel={formatReminderClock(reminder, readDeviceHour24())}
+      onRequest={(key) => void request(key)}
+      onOpenSettings={(target) => void openSettings(target)}
+      onAdvance={onAdvance}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  content: { flexGrow: 1, gap: TOKENS.spacing.md },
-});

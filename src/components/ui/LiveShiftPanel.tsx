@@ -13,12 +13,13 @@ import {
   minutesToHundredths,
   selectActiveElapsedMs,
   selectActiveSession,
+  selectLunchElapsedMs,
   selectSystemHealth,
   selectTodaySummary,
   type SessionStateUI,
 } from "../../core/selectors";
 import { t, useLanguage } from "../../i18n";
-import { formatCurrency, formatDuration, formatTime } from "../../utils/dateUtils";
+import { formatCurrency, formatDuration, formatTime, formatUiDecimal } from "../../utils/dateUtils";
 import { DailySummaryBlock } from "./DailySummaryBlock";
 import { OperationalHeroCard } from "./OperationalHeroCard";
 
@@ -32,7 +33,7 @@ interface LiveShiftPanelProps {
   nextAction?: string | null;
   busy?: boolean;
   pinPrimary?: boolean;
-  onPrimaryAction: () => void;
+  onPrimaryAction?: () => void;
   onSecondaryAction?: () => void;
   counter?: string | null;
   /** Resumen visible junto al hero, con las mismas cifras. */
@@ -55,7 +56,7 @@ export function LiveShiftPanel({
   const nowMs = useClock(1000);
   const { state } = useWorkTracker();
   const { colors } = useTheme();
-  useLanguage();
+  const language = useLanguage();
   const summary = selectTodaySummary(state, nowMs);
   const arrived = !BEFORE_ARRIVAL.has(ui.state);
   const earnings = arrived ? formatCurrency(summary.grossEstimate) : "";
@@ -67,23 +68,29 @@ export function LiveShiftPanel({
   const dailyTargetMinutes =
     (state as { settings?: { company?: { dailyTargetMinutes?: number } } }).settings?.company?.dailyTargetMinutes ?? 480;
   const fraction = Math.min(1, Math.max(0, summary.netMinutes / dailyTargetMinutes));
+  const rawProgressLabel = `${hours} / ${formatHundredths(minutesToHundredths(dailyTargetMinutes))} ${t("common.hours")}`;
   const progress = {
     fraction,
-    label: `${hours} / ${formatHundredths(minutesToHundredths(dailyTargetMinutes))} ${t("common.hours")}`,
+    label: formatUiDecimal(rawProgressLabel, language),
   };
 
   // P3: salud del sistema. Label desde traceMode, status desde describeSystemHealth.
   const health = selectSystemHealth(state);
   const healthDesc = describeSystemHealth(health);
+  const hasLocationTracking = health.traceMode === "RASTRO_ACTIVO" || health.traceMode === "SOLO_GEOCERCA";
   const systemHealth = {
     label:
       health.traceMode === "RASTRO_ACTIVO"
-        ? "Rastro activo"
+        ? t("today.traceActive")
         : health.traceMode === "SOLO_GEOCERCA"
-          ? "Solo geocerca"
-          : "Sin ubicación",
-    status: healthDesc.status,
+          ? t("today.geofenceOnly")
+          : t("today.noLocation"),
+    status: hasLocationTracking ? healthDesc.status : "UNCHECKED",
   };
+  const pauseElapsed =
+    ui.state === "PAUSADA"
+      ? t("today.pauseElapsed", { time: formatDuration(selectLunchElapsedMs(state, nowMs)) })
+      : null;
 
   return (
     <View style={styles.stack} testID="live-shift">
@@ -103,16 +110,23 @@ export function LiveShiftPanel({
         onSecondaryAction={onSecondaryAction}
         progress={progress}
         systemHealth={systemHealth}
+        pauseElapsed={pauseElapsed}
       />
       {showSummary ? (
         <DailySummaryBlock hours={hours} earnings={arrived ? formatCurrency(summary.grossEstimate) : "—"} />
       ) : null}
       {cancelled.map((seg) => (
-        <Text key={seg.id} style={[styles.transit, { color: colors.text.secondary }]} testID="transit-cancelled">
-          {t("today.transitCancelled")}
-          {seg.endAtMs != null ? ` · ${formatTime(seg.endAtMs)}` : ""}
-          {seg.cancelNote?.trim() ? ` · ${seg.cancelNote.trim()}` : ""}
-        </Text>
+        <View
+          key={seg.id}
+          style={[styles.transitCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          testID="transit-cancelled"
+        >
+          <Text style={[styles.transit, { color: colors.text.secondary }]}>
+            {t("today.transitCancelled")}
+            {seg.endAtMs != null ? ` · ${formatTime(seg.endAtMs)}` : ""}
+            {seg.cancelNote?.trim() ? ` · ${seg.cancelNote.trim()}` : ""}
+          </Text>
+        </View>
       ))}
     </View>
   );
@@ -120,5 +134,11 @@ export function LiveShiftPanel({
 
 const styles = StyleSheet.create({
   stack: { gap: TOKENS.spacing.md },
+  transitCard: {
+    borderWidth: TOKENS.layout.hairline,
+    borderRadius: TOKENS.radius.md,
+    paddingHorizontal: TOKENS.spacing.md,
+    paddingVertical: TOKENS.spacing.sm,
+  },
   transit: { ...FONT.bodySmall },
 });

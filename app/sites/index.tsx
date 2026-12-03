@@ -4,7 +4,7 @@
  * CTA Nuevo destino. Lee SiteRegistry vía selectores.
  */
 import { useMemo, useState } from "react";
-import { View, Text, StyleSheet, FlatList, Pressable, ScrollView } from "react-native";
+import { Platform, View, Text, StyleSheet, FlatList, Pressable, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Button, EmptyState, Input, SAFE_EDGES, ScreenContainer } from "../../src/components/ui";
@@ -28,6 +28,8 @@ export default function SitesIndexScreen() {
   const searchChain = useFormFocusChain(FORM_FIELDS.siteSearch, { onSubmit: () => undefined, canSubmit: false });
   const sites = selectSites(state);
   const radiusDefault = state.settings.company.defaultRadiusM;
+  const osLimit = Platform.OS === "ios" ? 20 : 100;
+  const activeGeoSites = sites.filter((s) => s.targetLat !== null && s.targetLon !== null).length;
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (!s) return sites;
@@ -59,7 +61,10 @@ export default function SitesIndexScreen() {
 
   return (
     <ScreenContainer edges={SAFE_EDGES.stack}>
-      <Input {...searchChain.props("search")} placeholder={t("sites.search")} value={q} onChangeText={setQ} icon="search-outline" />
+      <Input {...searchChain.props("search")} placeholder={t("sites.search")} value={q} onChangeText={setQ} icon="search-outline" clearable />
+      {activeGeoSites >= osLimit - 5 ? (
+        <ScreenStatusBanner status="degraded" message={t("sites.osLimitHint", { active: activeGeoSites, limit: osLimit })} />
+      ) : null}
       <FlatList
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -100,7 +105,7 @@ export default function SitesIndexScreen() {
           );
         }}
       />
-      <Button label={t("sites.newSite")} iconName="add" onPress={() => router.push("/sites/new")} />
+      <Button label={t("sites.newSite")} iconName="add" style={styles.newButton} onPress={() => router.push("/sites/new")} />
     </ScreenContainer>
   );
 }
@@ -113,4 +118,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   alias: { ...FONT.bodyStrong },
   meta: { ...FONT.caption, marginTop: TOKENS.spacing.xxs },
+  newButton: { marginTop: TOKENS.spacing.sm },
 });

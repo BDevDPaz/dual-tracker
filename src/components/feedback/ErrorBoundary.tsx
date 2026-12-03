@@ -7,8 +7,9 @@
  * Solo envuelve el Stack: FeedbackBridge queda fuera, así sus diálogos
  * de dominio siguen visibles encima de la pantalla de reintento.
  */
-import React from "react";
+import React, { useState } from "react";
 import { Text, StyleSheet } from "react-native";
+import * as Clipboard from "expo-clipboard";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AppBrandTitle, Button } from "../ui";
 import { TOKENS, FONT } from "../../constants/theme";
@@ -18,26 +19,45 @@ import { LoggingService } from "../../services/persistence/LoggingService";
 import { serializeError } from "../../utils/serializeError";
 import { t } from "../../i18n";
 
-function ErrorFallback({ onRetry }: { onRetry: () => void }) {
+function ErrorFallback({ onRetry, errorDetail }: { onRetry: () => void; errorDetail: string | null }) {
   const { colors } = useTheme();
+  const [copied, setCopied] = useState(false);
+
+  const copyDetail = async () => {
+    if (!errorDetail) return;
+    await Clipboard.setStringAsync(errorDetail);
+    setCopied(true);
+  };
+
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]} edges={["top", "bottom", "left", "right"]}>
       <AppBrandTitle />
-      <Text style={[styles.status, { color: colors.statusText.danger }]}>{t("boot.error")}</Text>
+      <Text accessibilityRole="alert" style={[styles.status, { color: colors.statusText.danger }]}>
+        {t("boot.error")}
+      </Text>
       <Button label={t("common.retry")} variant="secondary" onPress={onRetry} />
+      {errorDetail ? (
+        <Button
+          label={copied ? t("boot.errorCopied") : t("boot.copyError")}
+          variant="ghost"
+          size="sm"
+          onPress={() => void copyDetail()}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }
 
 interface ErrorBoundaryState {
   hasError: boolean;
+  errorDetail: string | null;
 }
 
 export class ErrorBoundary extends React.Component<{ children: React.ReactNode }, ErrorBoundaryState> {
-  state: ErrorBoundaryState = { hasError: false };
+  state: ErrorBoundaryState = { hasError: false, errorDetail: null };
 
-  static getDerivedStateFromError(): ErrorBoundaryState {
-    return { hasError: true };
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return { hasError: true, errorDetail: serializeError(error) };
   }
 
   componentDidCatch(error: unknown, info: React.ErrorInfo): void {
@@ -45,12 +65,12 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   }
 
   private handleRetry = (): void => {
-    this.setState({ hasError: false });
+    this.setState({ hasError: false, errorDetail: null });
     void boot();
   };
 
   render(): React.ReactNode {
-    if (this.state.hasError) return <ErrorFallback onRetry={this.handleRetry} />;
+    if (this.state.hasError) return <ErrorFallback onRetry={this.handleRetry} errorDetail={this.state.errorDetail} />;
     return this.props.children;
   }
 }

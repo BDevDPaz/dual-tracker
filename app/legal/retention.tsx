@@ -14,7 +14,7 @@ export default function LegalRetentionScreen() {
   const { state, queries } = useWorkTracker();
   return (
     <ScreenScroll edges={SAFE_EDGES.stack} keyboard={false}>
-      <DisclosureContent content={queries.retention(getLanguage(), state.settings.company.traceRetentionDays)} />
+      <DisclosureContent content={queries.retention(getLanguage(), state.settings.company.traceRetentionDays)} hideTitle />
     </ScreenScroll>
   );
 }

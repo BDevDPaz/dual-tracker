@@ -26,7 +26,7 @@ interface OperationalHeroCardProps {
   earnings: string;
   uncertified?: boolean;
   busy?: boolean;
-  onPrimaryAction: () => void;
+  onPrimaryAction?: () => void;
   onSecondaryAction?: () => void;
   /**
    * Línea compacta de "siguiente acción" cuando no hay temporizador (ESPERANDO:
@@ -50,6 +50,8 @@ interface OperationalHeroCardProps {
   systemHealth?: { label: string; status: string } | null;
   /** Progreso diario (P6). fraction se clampa 0–1 dentro. */
   progress?: { fraction: number; label: string } | null;
+  /** Tiempo transcurrido de la pausa activa. */
+  pauseElapsed?: string | null;
 }
 
 export const OperationalHeroCard = React.memo(function OperationalHeroCard({
@@ -69,6 +71,7 @@ export const OperationalHeroCard = React.memo(function OperationalHeroCard({
   counter = null,
   systemHealth = null,
   progress = null,
+  pauseElapsed = null,
 }: OperationalHeroCardProps) {
   const { colors } = useTheme();
   const language = useLanguage();
@@ -102,7 +105,7 @@ export const OperationalHeroCard = React.memo(function OperationalHeroCard({
         {/* P4: Nivel 1 — estado como título principal */}
         <View style={styles.stateRow}>
           <View style={[styles.goldDot, { backgroundColor: colors.goldText }]} />
-          <Text style={[styles.heroState, { color: colors.text.primary }]} testID="hero-state" numberOfLines={2}>
+          <Text accessibilityRole="header" style={[styles.heroState, { color: colors.text.primary }]} testID="hero-state" numberOfLines={2}>
             {t(ui.labelKey)}
           </Text>
           {counter ? (
@@ -155,6 +158,11 @@ export const OperationalHeroCard = React.memo(function OperationalHeroCard({
                 testID="hero-earnings"
               >
                 {earnings}
+              </Text>
+            ) : null}
+            {pauseElapsed ? (
+              <Text style={[styles.pauseElapsed, { color: colors.statusText.warning }]} testID="hero-pause-elapsed">
+                {pauseElapsed}
               </Text>
             ) : null}
           </View>
@@ -223,7 +231,7 @@ export const OperationalHeroCard = React.memo(function OperationalHeroCard({
         {!pinPrimary || (ui.secondary && onSecondaryAction) ? (
         <View style={[styles.actionRow, narrow && styles.actionColumn]} testID="hero-actions">
           {pinPrimary ? null : (
-            <Button label={t(ui.primary.labelKey)} variant={primaryVariant} onPress={onPrimaryAction} isLoading={busy} style={narrow ? styles.fullButton : styles.flexButton} />
+            <Button label={t(ui.primary.labelKey)} variant={primaryVariant} onPress={onPrimaryAction ?? (() => undefined)} isLoading={busy} style={narrow ? styles.fullButton : styles.flexButton} />
           )}
           {ui.secondary && onSecondaryAction ? (
             <Button testID="hero-secondary" label={t(ui.secondary.labelKey)} variant="secondary" onPress={onSecondaryAction} disabled={busy} style={narrow ? styles.fullButton : styles.flexButton} />
@@ -259,6 +267,7 @@ const styles = StyleSheet.create({
   timerValue: { ...FONT.timer },
   metricBigValueNarrow: { ...FONT.metricCompact },
   earningsLine: { ...FONT.bodyStrong },
+  pauseElapsed: { ...FONT.caption, marginTop: TOKENS.spacing.xxs },
   progressBlock: { marginTop: TOKENS.spacing.md, gap: TOKENS.spacing.xs },
   progressTrack: { height: 6, borderRadius: TOKENS.radius.sm, overflow: "hidden" },
   progressFill: { height: "100%", borderRadius: TOKENS.radius.sm },

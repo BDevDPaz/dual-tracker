@@ -62,6 +62,7 @@ export default function HealthScreen() {
   const lastBackup = backup.data?.lastCreatedAtMs ?? null;
   const admin = selectAdmin(state);
   const [pin, setPin] = useState("");
+  const [diagExpanded, setDiagExpanded] = useState(false);
   const { busy, run } = useBusyAction();
   const acknowledge = () =>
     run(async () => {
@@ -96,7 +97,12 @@ export default function HealthScreen() {
       value: locationValue,
       ok: foreground.ok,
       blocksValid: foreground.blocksValid,
-      repair: permRepair("locationForeground", h.locationForeground, "LOCATION"),
+      repair:
+        h.locationServicesEnabled === false
+          ? { type: "OPEN_OS_SETTINGS", target: "LOCATION_SOURCE" }
+          : foreground.approximate
+            ? { type: "OPEN_OS_SETTINGS", target: "LOCATION" }
+            : permRepair("locationForeground", h.locationForeground, "LOCATION"),
     },
     { sensor: "locationBackground", value: t(`permission.${h.locationBackground}`), ok: h.locationBackground === "granted", blocksValid: sensorBlocksValid("locationBackground"), repair: permRepair("locationBackground", h.locationBackground, "LOCATION") },
     { sensor: "notifications", value: t(`permission.${h.notifications}`), ok: h.notifications === "granted", blocksValid: sensorBlocksValid("notifications"), repair: permRepair("notifications", h.notifications, "NOTIFICATIONS") },
@@ -250,7 +256,8 @@ export default function HealthScreen() {
           {diag.length === 0 ? (
             <Text style={[styles.hint, { color: colors.text.muted }]}>{t("health.diag.empty")}</Text>
           ) : (
-            diag.map((event, index) => {
+            <>
+              {(diagExpanded ? diag : diag.slice(0, 5)).map((event, index) => {
               const reason = diagReason(event.reason);
               return (
                 <View key={`${event.atMs}-${index}`} style={styles.diagRow}>
@@ -268,7 +275,16 @@ export default function HealthScreen() {
                   </Text>
                 </View>
               );
-            })
+            })}
+              {diag.length > 5 ? (
+                <Button
+                  label={diagExpanded ? t("common.showLess") : t("health.diag.showMore", { count: diag.length - 5 })}
+                  variant="ghost"
+                  size="sm"
+                  onPress={() => setDiagExpanded((v) => !v)}
+                />
+              ) : null}
+            </>
           )}
         </Card>
       </Section>
@@ -314,7 +330,7 @@ export default function HealthScreen() {
       <Section title={t("settings.backup.title")}>
         <Card style={styles.card}>
           <Pressable
-            onPress={() => router.push("/(tabs)/settings")}
+            onPress={() => router.navigate("/(tabs)/settings")}
             accessibilityRole="link"
             accessibilityLabel={t("settings.backup.title")}
             accessibilityHint={t("a11y.linkHint")}

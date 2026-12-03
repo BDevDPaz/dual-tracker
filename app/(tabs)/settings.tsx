@@ -22,6 +22,7 @@ import { LanguageSwitch } from "../../src/components/support/LanguageSwitch";
 import { TOKENS, FONT, ICON } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { PIN_MIN_LENGTH } from "../../src/constants/security";
+import { isWeakAdminPin } from "../../src/utils/adminPin";
 import type { PayrollLegalFlags, SettingsPatch, TraceMode } from "../../src/core/contracts";
 import { useAutoRefresh, useBusyAction, useClock, usePullToRefresh, useQuery, useWorkTracker } from "../../src/core/hooks";
 import {
@@ -128,7 +129,9 @@ export default function SettingsScreen() {
   const [pin, setPin] = useState("");
   const [code, setCode] = useState("");
   const [fingerprint, setFingerprint] = useState("");
+  const [showTimezones, setShowTimezones] = useState(false);
   const { busy, run } = useBusyAction();
+  const { busy: provisioning, run: runProvision } = useBusyAction();
   const queue = useQuery(() => queries.listOfflineQueue(), [settings.company.employerPortalUrl ?? "", settings.company.employerPortalEnabled === true], ["packs", "settings"]);
   // El idioma no vive en el borrador: lo pinta LanguageSwitch y se guarda al
   // pulsar. Un SET_LANGUAGE no debe borrar el resto si aún no se pulsó Guardar.
@@ -152,7 +155,7 @@ export default function SettingsScreen() {
   );
   const codeFingerprint = provisionPreview.data?.fingerprint ?? null;
   const showFingerprint = provisionPreview.data?.needsFingerprint === true;
-  const canProvision = code.trim().length > 0 && !busy && provisionPreview.data?.confirmed === true;
+  const canProvision = code.trim().length > 0 && !busy && !provisioning && provisionPreview.data?.confirmed === true;
   const provisionFields = useMemo(
     () => (showFingerprint ? FORM_FIELDS.settingsProvision : FORM_FIELDS.settingsProvision.filter((field) => field.id === "code")),
     [showFingerprint],
@@ -170,16 +173,17 @@ export default function SettingsScreen() {
   // Mismos rangos que el repositorio (policyValidation): el error sale en su campo.
   const adminErrors = adminDraftErrors(draft);
   const adminNumbersOk = rateOk && Object.keys(adminErrors).length === 0;
+  // Cambios de la zona admin que siguen en el borrador. Si la zona se cerró
+  // (10 min), Guardar avisa sin guardar (ADMIN_CHANGES_UNSAVED) y conserva el borrador.
+  const adminDirty = ADMIN_DRAFT_KEYS.some((k) => draft[k] !== initial[k]);
+  const adminUnsaved = adminDirty && !unlocked;
   const canSave = dirty && !busy && (!unlocked || adminNumbersOk);
   const fieldError = (k: keyof typeof adminErrors) => {
     const e = adminErrors[k];
     if (!e) return undefined;
     return e === "number" ? t("settings.numberInvalid") : t(`settings.validation.${e}`);
   };
-  // Cambios de la zona admin que siguen en el borrador. Si la zona se cerró
-  // (10 min), Guardar no los descarta ni anuncia «Ajustes guardados».
-  const adminDirty = ADMIN_DRAFT_KEYS.some((k) => draft[k] !== initial[k]);
-  const adminUnsaved = adminDirty && !unlocked;
+
   const onSave = async () => {
     if (!canSave) return { ok: false as const, code: "INVALID_VALUE" as const };
     if (adminUnsaved) return run(async () => ({ ok: false as const, code: "ADMIN_CHANGES_UNSAVED" as const }));
@@ -214,7 +218,7 @@ export default function SettingsScreen() {
     });
 
   const onProvision = () =>
-    run(async () => {
+    runProvision(async () => {
       const res = await emit({
         type: "PROVISION_ADMIN_PIN",
         code: code.trim(),
@@ -246,39 +250,52 @@ export default function SettingsScreen() {
     <ScreenScroll
       edges={SAFE_EDGES.tab}
       refreshControl={refreshControl}
-      footer={dirty ? <PrimaryButton label={t("common.save")} disabled={!canSave} isLoading={busy} onPress={() => void onSave()} /> : null}
+      footer={
+        dirty ? (
+          <>
+            {adminUnsaved ? (
+              <Text style={[styles.hint, { color: colors.statusText.warning }]} testID="settings-footer-admin-unsaved">
+                {t("settings.adminUnsaved")}
+              </Text>
+            ) : null}
+            <PrimaryButton label={t("common.save")} disabled={!canSave} isLoading={busy} onPress={() => void onSave()} />
+          </>
+        ) : null
+      }
     >
         <PageHeader title={t("settings.title")} helpScreen="settings" showHealth />
 
         <Section title={t("settings.profile")}>
-          <Input {...profileChain.props("name")} label={t("onboarding.employeeName")} value={draft.employeeName} onChangeText={(v) => set("employeeName", v)} />
-          <LanguageSwitch />
-          <Pressable
-            onPress={() => void emit({ type: "SAVE_SETTINGS", patch: { profile: { highContrast: settings.profile.highContrast !== true } } })}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: settings.profile.highContrast === true }}
-            accessibilityLabel={t("settings.highContrast")}
-            style={styles.statusRow}
-          >
-            <Text style={{ color: colors.text.primary }}>{t("settings.highContrast")}</Text>
-            <StatusPill tone={settings.profile.highContrast ? "success" : "neutral"} label={t(settings.profile.highContrast ? "settings.highContrastOn" : "settings.highContrastOff")} />
-          </Pressable>
-          <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("settings.highContrastHint")}</Text>
-          <Text style={[styles.label, { color: colors.text.secondary }]}>{t("settings.comprobanteTheme")}</Text>
-          <View style={styles.row}>
-            <Chip
-              label={t("settings.comprobanteLight")}
-              selected={settings.profile.comprobanteTheme !== "dark"}
-              onPress={() => void emit({ type: "SAVE_SETTINGS", patch: { profile: { comprobanteTheme: "light" } } })}
-            />
-            <Chip
-              label={t("settings.comprobanteDark")}
-              selected={settings.profile.comprobanteTheme === "dark"}
-              onPress={() => void emit({ type: "SAVE_SETTINGS", patch: { profile: { comprobanteTheme: "dark" } } })}
-            />
-          </View>
-          <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("settings.comprobanteThemeHint")}</Text>
-          <Input {...profileChain.props("reminder")} label={t("onboarding.reminderTime")} value={draft.dailyReminderTime} onChangeText={(v) => set("dailyReminderTime", v)} mask="HH:mm" />
+          <Card style={styles.card}>
+            <Input {...profileChain.props("name")} label={t("onboarding.employeeName")} value={draft.employeeName} onChangeText={(v) => set("employeeName", v)} />
+            <LanguageSwitch />
+            <Pressable
+              onPress={() => void emit({ type: "SAVE_SETTINGS", patch: { profile: { highContrast: settings.profile.highContrast !== true } } })}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: settings.profile.highContrast === true }}
+              accessibilityLabel={t("settings.highContrast")}
+              style={styles.statusRow}
+            >
+              <Text style={{ color: colors.text.primary }}>{t("settings.highContrast")}</Text>
+              <StatusPill tone={settings.profile.highContrast ? "success" : "neutral"} label={t(settings.profile.highContrast ? "settings.highContrastOn" : "settings.highContrastOff")} />
+            </Pressable>
+            <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("settings.highContrastHint")}</Text>
+            <Text style={[styles.label, { color: colors.text.secondary }]}>{t("settings.comprobanteTheme")}</Text>
+            <View style={styles.row}>
+              <Chip
+                label={t("settings.comprobanteLight")}
+                selected={settings.profile.comprobanteTheme !== "dark"}
+                onPress={() => void emit({ type: "SAVE_SETTINGS", patch: { profile: { comprobanteTheme: "light" } } })}
+              />
+              <Chip
+                label={t("settings.comprobanteDark")}
+                selected={settings.profile.comprobanteTheme === "dark"}
+                onPress={() => void emit({ type: "SAVE_SETTINGS", patch: { profile: { comprobanteTheme: "dark" } } })}
+              />
+            </View>
+            <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("settings.comprobanteThemeHint")}</Text>
+            <Input {...profileChain.props("reminder")} containerStyle={styles.reminderField} label={t("onboarding.reminderTime")} value={draft.dailyReminderTime} onChangeText={(v) => set("dailyReminderTime", v)} mask="HH:mm" />
+          </Card>
         </Section>
 
         <Section title={t("settings.monitoring")}>
@@ -329,9 +346,17 @@ export default function SettingsScreen() {
                   {admin.hasPin ? t("settings.adminLocked") : t("settings.adminSetup", { min: PIN_MIN_LENGTH })}
                 </Text>
               </View>
-              <Input {...pinChain.props("pin")} label={t("settings.pin")} value={pin} onChangeText={setPin} secureToggle />
+              <Input
+                {...pinChain.props("pin")}
+                label={t("settings.pin")}
+                value={pin}
+                onChangeText={setPin}
+                secureToggle
+                hint={!admin.hasPin && isWeakAdminPin(pin) ? t("settings.weakPinWarning") : undefined}
+              />
               <Button
                 label={admin.hasPin ? t("settings.unlock") : t("settings.setPin")}
+                variant={pin.length >= PIN_MIN_LENGTH ? "primary" : "secondary"}
                 disabled={pin.length < PIN_MIN_LENGTH || busy || admin.status === "locked_out"}
                 isLoading={busy && admin.status === "validating"}
                 onPress={() => void onAdminPin()}
@@ -362,7 +387,7 @@ export default function SettingsScreen() {
               </View>
               <Text style={[styles.label, { color: colors.text.secondary }]}>{t("settings.timezone")}</Text>
               <View style={styles.row}>
-                {PAYROLL_TIMEZONES.map((zone) => (
+                {(showTimezones ? PAYROLL_TIMEZONES : PAYROLL_TIMEZONES.filter((z) => z === draft.timezone)).map((zone) => (
                   <Chip
                     key={zone}
                     label={t(`settings.timezones.${TIMEZONE_LABEL[zone]}`)}
@@ -371,6 +396,12 @@ export default function SettingsScreen() {
                   />
                 ))}
               </View>
+              <Button
+                label={t(showTimezones ? "settings.hideTimezones" : "settings.changeTimezone")}
+                variant="ghost"
+                size="sm"
+                onPress={() => setShowTimezones((v) => !v)}
+              />
               <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("settings.timezoneHint")}</Text>
               <Input {...adminChain.props("retention")} label={t("settings.retention")} value={draft.traceRetentionDays} onChangeText={(v) => set("traceRetentionDays", v)} error={fieldError("traceRetentionDays")} />
               <Input {...adminChain.props("radius")} label={t("settings.defaultRadius")} value={draft.defaultRadiusM} onChangeText={(v) => set("defaultRadiusM", v)} error={fieldError("defaultRadiusM")} />
@@ -403,7 +434,7 @@ export default function SettingsScreen() {
                 <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("settings.provisionFingerprintHint")}</Text>
               </>
             ) : null}
-            <Button label={t("settings.provisionSubmit")} disabled={!canProvision} isLoading={busy} onPress={() => void onProvision()} />
+            <Button label={t("settings.provisionSubmit")} variant={canProvision ? "primary" : "secondary"} disabled={!canProvision} isLoading={provisioning} onPress={() => void onProvision()} />
           </Card>
           <Card style={styles.card}>
             <Text style={[styles.hint, { color: colors.text.primary }]}>{portalLabel}</Text>
@@ -472,6 +503,18 @@ function WorkCalendarBlock() {
   const flags = legalFlags(selectSettings(state).company);
   const [start, setStart] = useState(hhmm(current.workdayStartMinutes));
   const [day, setDay] = useState<number>(current.workweekStartDay);
+  const seenCal = useRef({ start: hhmm(current.workdayStartMinutes), day: current.workweekStartDay });
+  useEffect(() => {
+    const nextStart = hhmm(current.workdayStartMinutes);
+    const nextDay = current.workweekStartDay;
+    if (seenCal.current.start !== nextStart) {
+      setStart((prev) => (prev === seenCal.current.start ? nextStart : prev));
+    }
+    if (seenCal.current.day !== nextDay) {
+      setDay((prev) => (prev === seenCal.current.day ? nextDay : prev));
+    }
+    seenCal.current = { start: nextStart, day: nextDay };
+  }, [current.workdayStartMinutes, current.workweekStartDay]);
   const { busy, run: guard } = useBusyAction();
   const [pendingFlag, setPendingFlag] = useState<LegalFlagDraft | null>(null);
   const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(start.trim());
@@ -609,4 +652,5 @@ const styles = StyleSheet.create({
   linkHit: { minHeight: TOKENS.layout.minTouchTarget },
   hint: { ...FONT.caption, flex: 1 },
   calendar: { gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
+  reminderField: { marginTop: TOKENS.spacing.sm },
 });

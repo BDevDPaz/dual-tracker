@@ -12,6 +12,8 @@ import {
 } from "../../onboarding/flow";
 import { ANDROID_11_API, showBatteryCard, type BatteryOptimizationState } from "../../utils/permissionGuidance";
 import { Button } from "../ui/Button";
+import { SAFE_EDGES } from "../ui/ScreenContainer";
+import { ScreenScroll } from "../ui/ScreenScroll";
 import { Card } from "../ui/Card";
 import { ModalShell } from "../ui/ModalShell";
 import { StatusPill } from "../ui/StatusPill";
@@ -36,6 +38,7 @@ interface Props {
   /** Sale de este subpaso. No vuelve a exigir la ubicación precisa. */
   onAdvance: () => void;
   titleAccessory?: React.ReactNode;
+  useFixedFooter?: boolean;
 }
 
 function StateBadge({ label, ok, unknown }: { label: string; ok: boolean; unknown: boolean }) {
@@ -61,6 +64,7 @@ export function PermissionsStep({
   onOpenSettings,
   onAdvance,
   titleAccessory,
+  useFixedFooter = false,
 }: Props) {
   useLanguage();
   const { colors } = useTheme();
@@ -91,7 +95,74 @@ export function PermissionsStep({
         ? t("onboarding.permNotifScreenBody")
         : null;
 
-  return (
+  const footerAction =
+    step === "fine" ? (
+      <Button
+        testID="onboarding-continue"
+        label={t("common.continue")}
+        disabled={!precise || busy}
+        onPress={() => {
+          if (!precise || busy) return;
+          onAdvance();
+        }}
+      />
+    ) : (
+      // H-2: «Ahora no» y «Continuar» hacían lo mismo. Un solo botón: «Continuar»
+      // si el subpaso ya está activado; si no, «Ahora no», que abre la hoja que
+      // explica qué se pierde (skip / later) antes de seguir.
+      <View style={styles.actions}>
+        <Button
+          testID="onboarding-continue"
+          label={(step === "background" ? bundleOn : notifGranted) ? t("common.continue") : t("onboarding.permNotNow")}
+          variant={(step === "background" ? bundleOn : notifGranted) ? "primary" : "secondary"}
+          disabled={busy}
+          onPress={step === "background" ? leaveBackground : leaveNotifications}
+        />
+      </View>
+    );
+
+  const modals = (
+    <>
+      {sheet === "skip" ? (
+        <ModalShell
+          visible
+          title={t("onboarding.permSkipTitle")}
+          description={t("onboarding.permSkipBody")}
+          onClose={() => setSheet(null)}
+          showCloseButton={false}
+          testID="perm-skip-sheet"
+          secondaryAction={{ label: t("common.back"), onPress: () => setSheet(null) }}
+          primaryAction={{
+            label: t("onboarding.permSkipConfirm"),
+            onPress: () => {
+              setSheet(null);
+              onAdvance();
+            },
+          }}
+        />
+      ) : null}
+      {sheet === "later" ? (
+        <ModalShell
+          visible
+          title={t("onboarding.permNotifLaterTitle")}
+          description={t("onboarding.permNotifLaterBody")}
+          onClose={() => setSheet(null)}
+          showCloseButton={false}
+          testID="perm-later-sheet"
+          secondaryAction={{ label: t("common.back"), onPress: () => setSheet(null) }}
+          primaryAction={{
+            label: t("common.continue"),
+            onPress: () => {
+              setSheet(null);
+              onAdvance();
+            },
+          }}
+        />
+      ) : null}
+    </>
+  );
+
+  const body = (
     <View style={styles.stack}>
       <Text style={[styles.counter, { color: colors.text.secondary }]}>{t("onboarding.permCounter", { n: index, total })}</Text>
       <View style={styles.titleRow}>
@@ -103,7 +174,7 @@ export function PermissionsStep({
       {step === "fine" ? (
         <Card testID="permission-fine" style={styles.card}>
           <View style={styles.cardHead}>
-            <Text style={[styles.cardTitle, { color: colors.text.primary }]}>{t("onboarding.permFineTitle")}</Text>
+            <Text style={[styles.cardTitle, { color: colors.text.primary }]}>{t("onboarding.permCardStatus")}</Text>
             <StateBadge
               label={approximate ? t("health.approximateValue") : t(`permission.${foreground}`)}
               ok={precise}
@@ -153,7 +224,7 @@ export function PermissionsStep({
                 <StateBadge label={tHealthValue(battery)} ok={battery === "unrestricted"} unknown={battery === "unknown"} />
               </View>
               <Text style={[styles.body, { color: colors.text.secondary }]}>{t("onboarding.permBatteryBody")}</Text>
-              <Button label={t("onboarding.permActivate")} disabled={busy} onPress={() => onOpenSettings("BATTERY")} />
+              <Button label={t("onboarding.permActivate")} variant={battery === "unrestricted" ? "secondary" : "primary"} disabled={busy} onPress={() => onOpenSettings("BATTERY")} />
               <Pressable onPress={() => setOemOpen((open) => !open)} accessibilityRole="button">
                 <Text style={[styles.link, { color: colors.goldText }]}>{t("onboarding.permOemLink")}</Text>
               </Pressable>
@@ -173,7 +244,7 @@ export function PermissionsStep({
       {step === "notifications" ? (
         <Card testID="permission-notifications" style={styles.card}>
           <View style={styles.cardHead}>
-            <Text style={[styles.cardTitle, { color: colors.text.primary }]}>{t("onboarding.permNotifTitle")}</Text>
+            <Text style={[styles.cardTitle, { color: colors.text.primary }]}>{t("onboarding.permCardStatus")}</Text>
             <StateBadge label={t(`permission.${notifications}`)} ok={notifGranted} unknown={notifications === "unknown"} />
           </View>
           <Text style={[styles.body, { color: colors.text.secondary }]}>{t("onboarding.permNotifAround", { time: reminderLabel })}</Text>
@@ -185,67 +256,19 @@ export function PermissionsStep({
         </Card>
       ) : null}
 
-      {step === "fine" ? (
-        <Button
-          testID="onboarding-continue"
-          label={t("common.continue")}
-          disabled={!precise || busy}
-          onPress={() => {
-            if (!precise || busy) return;
-            onAdvance();
-          }}
-        />
-      ) : (
-        // H-2: «Ahora no» y «Continuar» hacían lo mismo. Un solo botón: «Continuar»
-        // si el subpaso ya está activado; si no, «Ahora no», que abre la hoja que
-        // explica qué se pierde (skip / later) antes de seguir.
-        <View style={styles.actions}>
-          <Button
-            testID="onboarding-continue"
-            label={(step === "background" ? bundleOn : notifGranted) ? t("common.continue") : t("onboarding.permNotNow")}
-            disabled={busy}
-            onPress={step === "background" ? leaveBackground : leaveNotifications}
-          />
-        </View>
-      )}
-
-      {sheet === "skip" ? (
-        <ModalShell
-          visible
-          title={t("onboarding.permSkipTitle")}
-          description={t("onboarding.permSkipBody")}
-          onClose={() => setSheet(null)}
-          showCloseButton={false}
-          testID="perm-skip-sheet"
-          secondaryAction={{ label: t("common.back"), onPress: () => setSheet(null) }}
-          primaryAction={{
-            label: t("onboarding.permSkipConfirm"),
-            onPress: () => {
-              setSheet(null);
-              onAdvance();
-            },
-          }}
-        />
-      ) : null}
-      {sheet === "later" ? (
-        <ModalShell
-          visible
-          title={t("onboarding.permNotifLaterTitle")}
-          description={t("onboarding.permNotifLaterBody")}
-          onClose={() => setSheet(null)}
-          showCloseButton={false}
-          testID="perm-later-sheet"
-          secondaryAction={{ label: t("common.back"), onPress: () => setSheet(null) }}
-          primaryAction={{
-            label: t("common.continue"),
-            onPress: () => {
-              setSheet(null);
-              onAdvance();
-            },
-          }}
-        />
-      ) : null}
+      {useFixedFooter ? null : footerAction}
+      {useFixedFooter ? null : modals}
     </View>
+  );
+
+  if (!useFixedFooter) return body;
+  return (
+    <>
+      <ScreenScroll edges={SAFE_EDGES.none} keyboard={false} footer={footerAction}>
+        {body}
+      </ScreenScroll>
+      {modals}
+    </>
   );
 }
 

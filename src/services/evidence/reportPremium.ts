@@ -635,7 +635,7 @@ function trustBlock(input: ReportInput, lang: Language): string {
   const body = rows
     .map(
       (row) =>
-        `<tr data-location-trust="${row.sessionId}"><td class="fig">#${row.sessionId}</td><td class="fig">${row.score}</td><td>${escapeHtml(t(`health.trust.labels.${row.label}`, {}, lang))}</td></tr>`,
+        `<tr data-location-trust="${row.sessionId}"><td>#${row.sessionId}</td><td class="fig">${row.score}</td><td>${escapeHtml(t(`health.trust.labels.${row.label}`, {}, lang))}</td></tr>`,
     )
     .join("");
   return `<div class="section-title">${escapeHtml(t("comprobante.trustTitle", {}, lang))}</div><p class="muted">${escapeHtml(t("comprobante.trustHint", {}, lang))}</p><table data-location-trust="1"><tbody>${body}</tbody></table>`;

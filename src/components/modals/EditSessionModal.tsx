@@ -135,10 +135,10 @@ export function EditSessionModal({ visible, session, busy = false, onCancel, onS
       primaryAction={{
         label: t("common.save"),
         onPress: () => start !== null && onSave({ declaredStartAtMs: start, endAtMs: end, note: note.trim() }),
-        disabled: !canSave,
+        disabled: !canSave || busy,
         loading: busy,
       }}
-      secondaryAction={{ label: t("common.cancel"), onPress: onCancel }}
+      secondaryAction={{ label: t("common.cancel"), onPress: onCancel, disabled: busy }}
     >
       {overlap ? (
         <View style={[styles.banner, { borderColor: colors.statusBorder.warning }]}>

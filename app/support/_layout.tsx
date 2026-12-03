@@ -21,7 +21,7 @@ export default function SupportLayout() {
           headerRight: () => <HelpButton screen="support" />,
         }}
       />
-      <Stack.Screen name="guide/[id]" options={{ title: t("support.guideTitle"), headerRight: () => <HelpButton screen="support" /> }} />
+      <Stack.Screen name="guide/[id]" options={{ title: t("support.guideTitle") }} />
       <Stack.Screen name="practice" options={{ title: t("support.practice.title"), headerRight: () => <HelpButton screen="practice" /> }} />
     </Stack>
   );

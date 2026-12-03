@@ -181,7 +181,7 @@ export function ModalShell({
               />
             </View>
             <View style={styles.titleContainer}>
-              <Text style={[isCompact ? styles.titleCompact : styles.title, { color: colors.text.primary }]}>
+              <Text accessibilityRole="header" style={[isCompact ? styles.titleCompact : styles.title, { color: colors.text.primary }]}>
                 {title}
               </Text>
             </View>
@@ -250,7 +250,7 @@ export function ModalShell({
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.scrollContent, Platform.OS !== "ios" && keyboardInset > 0 && { paddingBottom: keyboardInset }]}
+        contentContainerStyle={[styles.scrollContent, Platform.OS !== "ios" && keyboardInset > 0 && { paddingBottom: keyboardInset + TOKENS.spacing.xl }]}
       >
         {content}
       </ScrollView>
@@ -301,7 +301,7 @@ export function ModalShell({
         ) : null}
 
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
           keyboardVerticalOffset={TOKENS.spacing.xl}
           style={styles.keyboardAvoider}
           pointerEvents="box-none"

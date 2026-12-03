@@ -133,6 +133,7 @@ dual-tracker/
 │   │   │                        useScreenRefresh (useAutoRefresh, usePullToRefresh), useBusyAction
 │   │   ├── refresh/             dataRevision, weekCursor
 │   │   ├── boot.ts              ensureRuntimeReady(), boot(), registerBackgroundTasks()
+│   │   ├── conflictDefer.ts     aplazamiento controlado del bloqueo por conflicto
 │   │   ├── healthPolicy.ts      qué sensor bloquea VALIDADA
 │   │   ├── monitoringState.ts   estado derivado de monitoreo
 │   │   ├── monitoringCoverage.ts  cobertura informativa de la jornada
@@ -159,7 +160,7 @@ dual-tracker/
 │   │   │                        provisionAdminPin, exportSupportDiagnostic, fieldCryptoHealth)
 │   ├── support/                 catalog, practice, tips, memory, diagnostic, contentVersion, types, buildLabel, versionLine
 │   ├── components/
-│   │   ├── ui/                  design system: OperationalHeroCard, SystemHealthBlock,
+│   │   ├── ui/                  design system: OperationalHeroCard,
 │   │   │                        SessionTimeline, IntegrityBadge, StatusPill, ModalShell, PageHeader, Button, Input,
 │   │   │                        Card, Chip, Banner, GlassSurface, VmacSheet, SealAnimation, PracticeWatermark,
 │   │   │                        DocumentPreviewWidget, EmptyState, LiveShiftPanel, DailySummaryBlock,
@@ -170,7 +171,7 @@ dual-tracker/
 │   │   ├── trace/               TracePlane (plano local, sin teselas)
 │   │   ├── modals/              DailySetupModal, ExitDetectionModal, LunchModal, PauseKindModal, EditSessionModal,
 │   │   │                        DeleteSessionModal, AddNoteModal (Producto §7), ConfirmActionModal
-│   │   ├── blocks/              ScreenStatusBanner, PermissionCard, PermissionGuidancePanel, PermissionsStep,
+│   │   ├── blocks/              ScreenStatusBanner, PermissionGuidancePanel, PermissionsStep,
 │   │   │                        HealthRow, KeyValueRow, SessionListItem, BackupAdviceCard, OrphanReviewCard
 │   │   ├── feedback/            FeedbackBridge (FeedbackService → toast / diálogo)
 │   │   └── legal/               DisclosureContent (compartido por onboarding y legal/)

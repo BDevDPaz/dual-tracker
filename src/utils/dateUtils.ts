@@ -772,9 +772,12 @@ export const resolveSessionEditTimes = (
   } else if (outText === "") {
     end = null;
     invalidEnd = false;
-  } else if (start === null || atTimeOfDay(storedStartMs, outText) === null) {
+  } else if (atTimeOfDay(storedStartMs, outText) === null) {
     end = null;
     invalidEnd = true;
+  } else if (start === null) {
+    end = null;
+    invalidEnd = false;
   } else if (!endDirty && storedEndMs !== null && storedEndMs > start) {
     end = storedEndMs;
     invalidEnd = false;
@@ -790,3 +793,11 @@ export const resolveSessionEditTimes = (
 
   return { start: invalidStart ? null : start, end, invalidStart, invalidEnd, timesChanged, nextDay };
 };
+
+/** Máscara asistida YYYY-MM-DD para rangos personalizados de reportes. */
+export function maskYyyyMmDd(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 4) return digits;
+  if (digits.length <= 6) return `${digits.slice(0, 4)}-${digits.slice(4)}`;
+  return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
+}
