@@ -97,32 +97,6 @@ export function isFarOutside(distM: number, radiusM: number, accuracyM: number |
   return distM - accuracyM >= radiusM + FAR_DEPARTURE_M;
 }
 
-export type ExitGate = "clear" | "wait" | "confirm";
-
-/**
- * Qué hacer con una salida pendiente (D-01, D-26).
- * Dentro del radio, o rebote en los primeros 90 s: se tira.
- * Tres lecturas fuera confirman. El tiempo transcurrido no confirma.
- * `debounceMs` se conserva en la firma y ya no abre la salida.
- */
-export function confirmExitDecision(opts: {
-  zone: PresenceZone;
-  far: boolean;
-  dwellMs: number;
-  elapsedMs: number;
-  debounceMs: number;
-  strikes: number;
-  pendingReliable: boolean;
-}): ExitGate {
-  void opts.debounceMs;
-  void opts.pendingReliable;
-  void opts.elapsedMs;
-  if (opts.zone === "inside") return "clear";
-  if (opts.dwellMs < MIN_DWELL_BEFORE_EXIT_MS && !opts.far) return "clear";
-  if (opts.strikes >= EXIT_CONFIRM_STRIKES && opts.zone === "outside") return "confirm";
-  return "wait";
-}
-
 /**
  * ¿Se guarda la primera salida, a la espera del debounce?
  * La banda de histéresis no arma: rozar el borde no es una salida.
