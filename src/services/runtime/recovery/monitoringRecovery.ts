@@ -20,7 +20,8 @@ import { recordAnomaly, reviewMonitoringAnomaliesSafely } from "../health/anomal
 import { ForegroundWorkService } from "../monitoring/ForegroundWorkService";
 import { buildForegroundNotice } from "../health/monitoringSnapshot";
 import { GeofenceRuntimeService } from "../monitoring/GeofenceRuntimeService";
-import { readHeartbeat } from "../health/heartbeat";
+import { HEARTBEAT_GAP_MS, readHeartbeat } from "../health/heartbeat";
+import { SnapshotRepository } from "../../persistence/SnapshotRepository";
 import { NOTIFICATION_CATEGORIES } from "../../../constants/notifications";
 import { NotificationService } from "../monitoring/NotificationService";
 
@@ -66,15 +67,22 @@ async function noteMonitoringGap(sessionId: number): Promise<void> {
   await PersistenceService.setKv(KV_KEYS.MONITORING_GAP_NOTE, { lastHeartbeatMs: last, gapSeconds });
 }
 
-async function ensureGeofences(session: SessionRecord): Promise<void> {
+async function ensureGeofences(session: SessionRecord, siteIdHint: number | null): Promise<void> {
   if (await GeofenceRuntimeService.isMonitoring()) return;
-  const siteId = monitoredSiteId(session);
+  const siteId = siteIdHint ?? monitoredSiteId(session);
   if (siteId === null) return;
   await GeofenceRuntimeService.startMonitoring(session.id, siteId).catch(() => {});
 }
 
 async function recoverBody(origin: "background" | "foreground"): Promise<void> {
   const session = await PersistenceService.getOpenSession();
+  const realSiteId = session ? monitoredSiteId(session) : null;
+  const hint = await SnapshotRepository.readValidated({
+    nowMs: TimeAuthorityService.now(),
+    maxAgeMs: HEARTBEAT_GAP_MS,
+    session,
+    watchedSiteId: realSiteId,
+  }).catch(() => null);
   if (!session) return;
   await noteMonitoringGap(session.id);
   if (!(await ForegroundWorkService.isRunning()) && ForegroundWorkService.shouldRun(session.domainStatus)) {
@@ -162,7 +170,7 @@ async function recoverBody(origin: "background" | "foreground"): Promise<void> {
       }
     }
   }
-  await ensureGeofences(session);
+  await ensureGeofences(session, hint?.watchedSiteId ?? realSiteId);
   await reviewMonitoringAnomaliesSafely(session);
 }
 

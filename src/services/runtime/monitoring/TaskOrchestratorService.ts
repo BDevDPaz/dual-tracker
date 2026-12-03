@@ -26,7 +26,11 @@ import { ConcurrencyGuardService, MutexBusyError } from "../../domain/Concurrenc
 import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
 import { LoggingService } from "../../persistence/LoggingService";
 import { PersistenceService } from "../../persistence/PersistenceService";
+import { SnapshotRepository } from "../../persistence/SnapshotRepository";
 import { KV_KEYS } from "../../persistence/schema";
+import { deriveMonitoringState } from "../../../core/monitoringState";
+import { monitoredSiteId } from "../../domain/siteVisits";
+import { loadMonitoringObservation } from "../health/monitoringSnapshot";
 import { readHeartbeat, touchHeartbeat } from "../health/heartbeat";
 import { touchServiceHealth } from "../health/serviceHealth";
 import { noteBootResume } from "../recovery/bootResume";
@@ -148,6 +152,21 @@ export const TaskOrchestratorService = {
 
   async heartbeat(): Promise<void> {
     await touchHeartbeat();
+    try {
+      const nowMs = TimeAuthorityService.now();
+      const session = await PersistenceService.getOpenSession();
+      const obs = await loadMonitoringObservation(session, nowMs);
+      await SnapshotRepository.write({
+        version: 1,
+        activeSessionId: session?.id ?? null,
+        domainStatus: session?.domainStatus ?? null,
+        watchedSiteId: session ? monitoredSiteId(session) : null,
+        monitoringState: deriveMonitoringState(obs),
+        updatedAtMs: nowMs,
+      });
+    } catch {
+      /* El snapshot es caché best-effort; nunca bloquea el latido. */
+    }
   },
 
   async lastHeartbeat(): Promise<number | null> {
