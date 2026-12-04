@@ -10,6 +10,7 @@ import {
   type LocationAccuracy,
   type PermissionSubstep,
 } from "../../onboarding/flow";
+import { canPromptPermission } from "../../utils/permissionChain";
 import { ANDROID_11_API, showBatteryCard, type BatteryOptimizationState } from "../../utils/permissionGuidance";
 import { Button } from "../ui/Button";
 import { SAFE_EDGES } from "../ui/ScreenContainer";
@@ -38,6 +39,7 @@ interface Props {
   /** Sale de este subpaso. No vuelve a exigir la ubicación precisa. */
   onAdvance: () => void;
   titleAccessory?: React.ReactNode;
+  promptCounts?: Partial<Record<PermissionKey, number>>;
   useFixedFooter?: boolean;
 }
 
@@ -64,6 +66,7 @@ export function PermissionsStep({
   onOpenSettings,
   onAdvance,
   titleAccessory,
+  promptCounts,
   useFixedFooter = false,
 }: Props) {
   useLanguage();
@@ -76,6 +79,9 @@ export function PermissionsStep({
   const batteryVisible = showBatteryCard({ platform, battery });
   const androidAlways = platform === "android" && (apiLevel == null || apiLevel >= ANDROID_11_API);
   const notifGranted = notifications === "granted";
+  const fineCanPrompt = canPromptPermission("locationForeground", foreground, promptCounts);
+  const bgCanPrompt = canPromptPermission("locationBackground", background, promptCounts);
+  const notifCanPrompt = canPromptPermission("notifications", notifications, promptCounts);
 
   const leaveBackground = () => {
     if (bundleOn) onAdvance();
@@ -183,7 +189,7 @@ export function PermissionsStep({
           </View>
           <Text style={[styles.body, { color: colors.text.secondary }]}>{t("onboarding.permFineBody")}</Text>
           {approximate ? <Text style={[styles.body, { color: colors.text.secondary }]}>{t("health.approximateWarning")}</Text> : null}
-          {precise ? null : foreground === "blocked" || approximate ? (
+          {precise ? null : !fineCanPrompt || approximate ? (
             <Button label={t("onboarding.permOpenSettings")} variant="secondary" disabled={busy} onPress={() => onOpenSettings("LOCATION")} />
           ) : (
             <Button label={t("onboarding.permRequest")} disabled={busy} onPress={() => onRequest("locationForeground")} />
@@ -211,10 +217,10 @@ export function PermissionsStep({
               </Text>
             ) : null}
             <Button
-              label={androidAlways || background === "blocked" ? t("onboarding.permGoSettings") : t("onboarding.permRequest")}
+              label={androidAlways || !bgCanPrompt ? t("onboarding.permGoSettings") : t("onboarding.permRequest")}
               variant="secondary"
               disabled={busy}
-              onPress={() => (androidAlways || background === "blocked" ? onOpenSettings("LOCATION") : onRequest("locationBackground"))}
+              onPress={() => (androidAlways || !bgCanPrompt ? onOpenSettings("LOCATION") : onRequest("locationBackground"))}
             />
           </Card>
           {batteryVisible ? (
@@ -248,7 +254,7 @@ export function PermissionsStep({
             <StateBadge label={t(`permission.${notifications}`)} ok={notifGranted} unknown={notifications === "unknown"} />
           </View>
           <Text style={[styles.body, { color: colors.text.secondary }]}>{t("onboarding.permNotifAround", { time: reminderLabel })}</Text>
-          {notifGranted ? null : notifications === "blocked" ? (
+          {notifGranted ? null : !notifCanPrompt ? (
             <Button label={t("onboarding.permOpenSettings")} variant="secondary" disabled={busy} onPress={() => onOpenSettings("NOTIFICATIONS")} />
           ) : (
             <Button label={t("onboarding.permNotifAllow")} disabled={busy} onPress={() => onRequest("notifications")} />

@@ -1,6 +1,7 @@
 /** Permisos del alta: un subpaso, ubicación precisa obligatoria, el resto se puede saltar. */
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { MAX_PERMISSION_PROMPTS } from "../../../config/provisional";
 import { en, es, t } from "../../../i18n";
 import { PermissionsStep } from "../PermissionsStep";
 
@@ -257,5 +258,18 @@ describe("PermissionsStep · B1/B3 tarjeta de segundo plano", () => {
       />,
     );
     expect(screen.queryByText(DISCLOSURE_ES)).toBeNull();
+  });
+
+  test("DT-01: al alcanzar MAX_PERMISSION_PROMPTS oculta Conceder y deja solo Ir a Ajustes", () => {
+    renderStep({
+      step: "notifications",
+      index: 3,
+      total: 3,
+      notifications: "denied",
+      promptCounts: { notifications: MAX_PERMISSION_PROMPTS },
+    });
+    expect(screen.queryByRole("button", { name: t("onboarding.permNotifAllow") })).toBeNull();
+    fireEvent.press(screen.getByRole("button", { name: t("onboarding.permOpenSettings") }));
+    expect(handlers.onOpenSettings).toHaveBeenCalledWith("NOTIFICATIONS");
   });
 });

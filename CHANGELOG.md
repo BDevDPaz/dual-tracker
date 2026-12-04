@@ -18,6 +18,10 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Deuda técnica DT-01 (`PR-O1A`) — Tope de re-preguntas de permisos en el alta** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama).
+  - Nueva constante `MAX_PERMISSION_PROMPTS = 2` (`src/config/provisional.ts`) y campo `permissionPromptCounts` en `DevicePreferences` (`KV_KEYS.DEVICE`).
+  - `REQUEST_PERMISSION` (`intentRouter.ts`) incrementa el contador por permiso en `SettingsService` y `PermissionsStep` oculta el diálogo del sistema al alcanzar el tope, dejando solo el acceso directo a Ajustes del SO.
+  - Plan técnico completo registrado en `docs/DEUDA_TECNICA.md`.
 - **Formalización arquitectónica, PR 4 — `SnapshotRepository` como caché de recuperación (D2)** (2026-12-03). Sin cambios en el libro, sellado ni reconstrucción.
   - Nuevo repositorio de caché `src/services/persistence/SnapshotRepository.ts` sobre `KV_KEYS.RUNTIME_SNAPSHOT` (`src/services/persistence/schema.ts`): guarda sesión activa, estado, sitio vigilado, estado de monitoreo y marca de tiempo junto al latido (`TaskOrchestratorService.heartbeat()`).
   - Validación obligatoria antes de uso en `monitoringRecovery.ts`: caducidad acotada a `HEARTBEAT_GAP_MS` y consistencia estricta contra SQLite; si falta, caducó o contradice a SQLite, se ignora sin efectos.

@@ -23,7 +23,8 @@ export default function PermissionsScreen() {
   const focus = typeof params.focus === "string" ? params.focus : undefined;
   const { state, emit } = useWorkTracker();
   const health = selectHealth(state);
-  const reminder = selectSettings(state).profile.dailyReminderTime;
+  const settings = selectSettings(state);
+  const reminder = settings.profile.dailyReminderTime;
   const { busy, run } = useBusyAction();
   const platform = Platform.OS;
   const apiLevel = androidApiLevel(platform, Platform.Version);
@@ -70,6 +71,7 @@ export default function PermissionsScreen() {
       platform={platform}
       apiLevel={apiLevel}
       busy={busy}
+      promptCounts={settings.device.permissionPromptCounts}
       reminderLabel={formatReminderClock(reminder, readDeviceHour24())}
       onRequest={(key) => void request(key)}
       onOpenSettings={(target) => void openSettings(target)}

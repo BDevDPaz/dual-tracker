@@ -40,6 +40,7 @@ const NAMES = [
   "PORTAL_BACKOFF_CAP_MS",
   "PORTAL_MAX_ATTEMPTS",
   "PORTAL_TIMEOUT_MS",
+  "MAX_PERMISSION_PROMPTS",
 ] as const;
 
 function walk(dir: string, out: string[] = []): string[] {
