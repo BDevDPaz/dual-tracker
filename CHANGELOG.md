@@ -18,6 +18,11 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Deuda técnica DT-05 (`PR-O2A`) — Asincronía GPS explícita** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama).
+  - Nuevo estado persistido `SessionRecord.bookkeeping.gpsAsync` (`ARRIVAL_PENDING` / `EXIT_PENDING` con `sinceMs` y `lastAccuracyM`, columna `gps_async_json` en esquema v10) e intenciones/asientos `GPS_ASYNC_ENTERED` y `GPS_ASYNC_RESOLVED` sin alterar `SessionState`, `integrityClass` ni `PayrollEngineService`.
+  - `GeofenceRuntimeService` deduplica el episodio al descartar fixes imprecisos y lo limpia al recibir un fix confiable; `sessionMachine` lo limpia automáticamente en `ARRIVAL_CONFIRMED`, `EXIT_DETECTED`, `STAY_WORKING`, `CANCEL_DAY` y cierres; `sessionReplay` reconstruye ambos asientos como `MATCH`.
+  - `LiveShiftPanel`, `gpsException.ts`, `GpsExceptionCard` y `app/(tabs)/index.tsx` priorizan `bookkeeping.gpsAsync` con hora real y confirmación manual directa.
+  - Pruebas nuevas en `src/services/domain/__tests__/gpsAsyncState.test.ts` y cobertura añadida en `gpsException.test.ts` y `GpsExceptionCard.test.tsx`.
 - **Deuda técnica DT-03 (`PR-O1C`) — Biometría opcional en zona administrativa** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama). Requiere `expo-local-authentication` y nuevo dev build para dispositivo.
   - Puerto `BiometricAuthPort` y `SecurityService.unlockWithBiometrics()` (*fail-secure*, exige PIN configurado, respeta `ADMIN_LOCKOUT` y caducidad por TTL).
   - `DevicePreferences.biometricAdminEnabled`, intent `UNLOCK_ADMIN_BIOMETRIC` (`intentRouter.ts`), controles en `app/(tabs)/settings.tsx`, doble de Jest `test/mocks/expo-local-authentication.ts` y 3 tests en `biometricAdmin.test.ts`.

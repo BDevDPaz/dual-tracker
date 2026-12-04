@@ -272,6 +272,11 @@ export const es = {
     noShowBody: "Si ya estás en el sitio, toca Ya llegué.",
     zoneExitTitle: "Saliste del sitio",
     zoneExitBody: "Tu jornada sigue abierta. Dinos si terminaste o sigues trabajando.",
+    pendingSignalTitle: "Esperando señal confiable",
+    pendingArrivalBody: "Lectura imprecisa desde las {time}{accuracy}. Puedes confirmar tu llegada manualmente si ya estás en el sitio.",
+    pendingExitBody: "Lectura imprecisa al salir desde las {time}{accuracy}. Puedes seguir trabajando o confirmar tu salida.",
+    pendingBadgeArrival: "Esperando señal de llegada · {time}{accuracy}",
+    pendingBadgeExit: "Esperando señal de salida · {time}{accuracy}",
     openGuidance: "Ver guía",
   },
   health: {

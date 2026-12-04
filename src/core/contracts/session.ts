@@ -192,6 +192,15 @@ export interface OriginalTimes {
 /** FieldCrypto v1.3 §10/§12: bloqueo de certificación (sessions.cert_blockers_json). */
 export type CertificationBlocker = "FIELD_CRYPTO_UNAVAILABLE";
 
+/** Asincronía GPS explícita (DT-05): espera de fix confiable sin alterar estado ni nómina. */
+export type GpsAsyncKind = "ARRIVAL_PENDING" | "EXIT_PENDING";
+
+export interface GpsAsyncState {
+  kind: GpsAsyncKind;
+  sinceMs: number;
+  lastAccuracyM: number | null;
+}
+
 export interface SessionRecord {
   // ---- Contrato mínimo (§9) ----
   id: number;
@@ -266,6 +275,8 @@ export interface SessionRecord {
     certificationBlockers?: CertificationBlocker[];
     /** Comida, renuncias y descanso. Solo presente si el operario contestó algo. */
     compliance?: PayrollCompliance;
+    /** Espera explícita de señal GPS fiable (DT-05). No altera estado ni pago. */
+    gpsAsync?: GpsAsyncState | null;
   };
 }
 

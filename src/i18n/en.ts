@@ -274,6 +274,11 @@ export const en: Dictionary = {
     noShowBody: "If you're already at the site, tap I'm here.",
     zoneExitTitle: "You left the site",
     zoneExitBody: "Your shift is still open. Let us know if you're done or still working.",
+    pendingSignalTitle: "Waiting for reliable signal",
+    pendingArrivalBody: "Imprecise reading since {time}{accuracy}. You can confirm your arrival manually if you're already on site.",
+    pendingExitBody: "Imprecise exit reading since {time}{accuracy}. You can keep working or confirm your exit.",
+    pendingBadgeArrival: "Waiting for arrival signal · {time}{accuracy}",
+    pendingBadgeExit: "Waiting for exit signal · {time}{accuracy}",
     openGuidance: "View guidance",
   },
   health: {

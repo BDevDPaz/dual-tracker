@@ -261,7 +261,9 @@ function ok(
     reason !== "ORPHAN_END_CONFIRMED" &&
     reason !== "RESOLVE_MANUAL" &&
     reason !== "SHIFT_EXTENDED" &&
-    reason !== "ACK_DAY_SUMMARY"
+    reason !== "ACK_DAY_SUMMARY" &&
+    reason !== "GPS_ASYNC_ENTERED" &&
+    reason !== "GPS_ASYNC_RESOLVED"
   ) {
     next = withIntegrity(next, "CONFLICT", ctx.degradedReason);
   }
@@ -319,7 +321,7 @@ function closeRecord(s: SessionRecord, endMs: number, company: CompanyPolicy): S
     lunch,
     totalPausedMs: s.totalPausedMs + pauseExtra,
     transitSegments: closeOpenSegment(s, endMs, company),
-    bookkeeping: { ...s.bookkeeping, lastPauseStartMs: null, pauses: closeOpenPause(s, endMs) },
+    bookkeeping: { ...s.bookkeeping, lastPauseStartMs: null, pauses: closeOpenPause(s, endMs), gpsAsync: null },
   };
 }
 
@@ -628,7 +630,7 @@ export function transition(
         ...open,
         domainStatus: "CERRADA",
         endAtMs: now,
-        bookkeeping: { ...open.bookkeeping, cancelled: true },
+        bookkeeping: { ...open.bookkeeping, cancelled: true, gpsAsync: null },
       };
       return ok(open, next, ctx, "CANCELLED_BEFORE_ARRIVAL", [sync(next, null)], "DAY_CANCELLED");
     }
@@ -656,6 +658,7 @@ export function transition(
           ...open.bookkeeping,
           firstExitAtMs: null,
           firstExitReliable: null,
+          gpsAsync: null,
           ...(manualArrival ? { compliance: { ...open.bookkeeping.compliance, manualArrival: true } } : {}),
         },
       };
@@ -809,6 +812,7 @@ export function transition(
           ...open.bookkeeping,
           firstExitAtMs: firstExit,
           firstExitReliable: open.bookkeeping.firstExitReliable ?? intent.fact.reliable,
+          gpsAsync: null,
         },
       };
       return ok(
@@ -830,7 +834,7 @@ export function transition(
       const next: SessionRecord = {
         ...open,
         domainStatus: "ACTIVA",
-        bookkeeping: { ...open.bookkeeping, firstExitAtMs: null, firstExitReliable: null },
+        bookkeeping: { ...open.bookkeeping, firstExitAtMs: null, firstExitReliable: null, gpsAsync: null },
       };
       return ok(open, next, ctx, "USER_CONFIRMED_CONTINUE", [sync(next, next.siteId), { type: "CANCEL_EXIT_DECISION", sessionId: open.id }], "STAY_WORKING");
     }
@@ -1063,6 +1067,41 @@ export function transition(
         },
       };
       return ok(open, next, ctx, "SHIFT_EXTENDED", [], null);
+    }
+
+    // ------------------------------------------------------------ GPS_ASYNC_*
+    case "GPS_ASYNC_ENTERED": {
+      if (!open) return reject("NO_OPEN_SESSION");
+      if (open.bookkeeping.gpsAsync?.kind === intent.kind) {
+        return reject("ILLEGAL_TRANSITION", "ALREADY_GPS_ASYNC");
+      }
+      const next: SessionRecord = {
+        ...open,
+        bookkeeping: {
+          ...open.bookkeeping,
+          gpsAsync: {
+            kind: intent.kind,
+            sinceMs: now,
+            lastAccuracyM: intent.accuracyM,
+          },
+        },
+      };
+      return ok(open, next, ctx, "GPS_ASYNC_ENTERED", [], null);
+    }
+
+    case "GPS_ASYNC_RESOLVED": {
+      if (!open) return reject("NO_OPEN_SESSION");
+      if (!open.bookkeeping.gpsAsync) {
+        return reject("ILLEGAL_TRANSITION", "NO_GPS_ASYNC");
+      }
+      const next: SessionRecord = {
+        ...open,
+        bookkeeping: {
+          ...open.bookkeeping,
+          gpsAsync: null,
+        },
+      };
+      return ok(open, next, ctx, "GPS_ASYNC_RESOLVED", [], null);
     }
 
     // ------------------------------------------------------------ ACK_DAY_SUMMARY

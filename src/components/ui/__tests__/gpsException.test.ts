@@ -28,4 +28,23 @@ describe("selectGpsExceptionKind", () => {
     expect(selectGpsExceptionKind({ ...base, sessionState: "ESPERANDO", monitoring: "FAILED" })).toBe("no_show");
     expect(selectGpsExceptionKind({ ...base, sessionState: "ESPERANDO", gps: "ok", monitoring: "MONITORING" })).toBeNull();
   });
+
+  test("bookkeeping.gpsAsync activo prioriza gps_async sobre no_show y signal_delay", () => {
+    expect(
+      selectGpsExceptionKind({
+        ...base,
+        sessionState: "ESPERANDO",
+        monitoring: "FAILED",
+        gpsAsync: { kind: "ARRIVAL_PENDING", sinceMs: 1_700_000_000_000, lastAccuracyM: 180 },
+      }),
+    ).toBe("gps_async");
+    expect(
+      selectGpsExceptionKind({
+        ...base,
+        sessionState: "ACTIVA",
+        gps: "lost",
+        gpsAsync: { kind: "EXIT_PENDING", sinceMs: 1_700_000_000_000, lastAccuracyM: 120 },
+      }),
+    ).toBe("gps_async");
+  });
 });

@@ -188,10 +188,12 @@ export default function TodayScreen() {
   const visited = summary.visitedSiteIds.map((id) => selectSiteById(state, id)).filter((x) => !!x);
   const visitedCount = visited.length;
   const uncertified = health.degraded || (!!active && active.integrityClass !== "VALID") || !summary.certified;
+  const activeGpsAsync = active?.bookkeeping.gpsAsync ?? null;
   const gpsKind = selectGpsExceptionKind({
     sessionState,
     clockDrift: healthRaw.clockDriftExceeded,
     integrityReason: active?.bookkeeping.integrityReason ?? null,
+    gpsAsync: activeGpsAsync,
     gps: gpsNoticeState({
       servicesEnabled: healthRaw.locationServicesEnabled,
       mocked: healthRaw.mockLocation,
@@ -216,10 +218,20 @@ export default function TodayScreen() {
   const onGpsPrimary = (kind: GpsExceptionKind) => {
     if (kind === "no_show") return onHeroAction("CONFIRM_ARRIVAL");
     if (kind === "zone_exit") return onHeroAction("STAY_WORKING");
+    if (kind === "gps_async" && activeGpsAsync) {
+      if (activeGpsAsync.kind === "ARRIVAL_PENDING") return onHeroAction("CONFIRM_ARRIVAL");
+      setDismissedGps(kind);
+      return;
+    }
     setDismissedGps(kind);
   };
   const onGpsSecondary = (kind: GpsExceptionKind) => {
     if (kind === "zone_exit") return setModal("EXIT");
+    if (kind === "gps_async" && activeGpsAsync) {
+      if (activeGpsAsync.kind === "EXIT_PENDING") return setModal("EXIT");
+      setDismissedGps(kind);
+      return;
+    }
     if (kind === "no_show") {
       setDismissedGps(kind);
       return;
@@ -339,6 +351,7 @@ export default function TodayScreen() {
         {gpsKind && gpsKind !== dismissedGps ? (
           <GpsExceptionCard
             kind={gpsKind}
+            gpsAsync={activeGpsAsync}
             busy={busy}
             onPrimary={() => onGpsPrimary(gpsKind)}
             onSecondary={() => onGpsSecondary(gpsKind)}

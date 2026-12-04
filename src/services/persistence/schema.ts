@@ -21,7 +21,8 @@ export const DB_NAME = "dual_tracker_v1.db";
 // v8: sessions.hourly_rate_snapshot (tarifa vigente al iniciar la jornada). NULL en jornadas
 //     anteriores: la nómina usa la tarifa actual como respaldo y lo marca (RATE_FALLBACK_CURRENT).
 // v9: sessions.compliance_json (renuncias de comida y respuesta de descanso). NULL si no hay.
-export const SCHEMA_VERSION = 9;
+// v10: sessions.gps_async_json (asincronía GPS explícita, DT-05). NULL si no hay espera activa.
+export const SCHEMA_VERSION = 10;
 
 /**
  * Época de instalación (PR2, D18). Si la base de prueba ya tiene jornadas o
@@ -52,6 +53,9 @@ export const SESSION_V8_COLUMNS: [string, string][] = [["hourly_rate_snapshot", 
  * conoce esta columna; se añade cuando el esquema ya está reconstruido.
  */
 export const SESSION_V9_COLUMNS: [string, string][] = [["compliance_json", "TEXT"]];
+
+/** v10 (DT-05): espera de señal GPS fiable. */
+export const SESSION_V10_COLUMNS: [string, string][] = [["gps_async_json", "TEXT"]];
 
 /** Columnas aditivas de sites (spec v1.3 §7): coordenadas cifradas; las REAL quedan en NULL. v7: espera de llegada. */
 export const SITE_ADDED_COLUMNS: [string, string][] = [
@@ -116,7 +120,8 @@ export const CREATE_TABLES_SQL = `
     cert_blockers_json TEXT NOT NULL DEFAULT '[]',
     recorded_timezone TEXT,
     hourly_rate_snapshot REAL,
-    compliance_json TEXT
+    compliance_json TEXT,
+    gps_async_json TEXT
   );
   CREATE INDEX IF NOT EXISTS idx_sessions_start ON sessions(declared_start_ms);
   CREATE INDEX IF NOT EXISTS idx_sessions_status ON sessions(domain_status);
