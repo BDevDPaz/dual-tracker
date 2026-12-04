@@ -612,8 +612,18 @@ export async function routeIntent(intent: ViewIntent): Promise<IntentResult<unkn
         return { ok: true };
 
       // ---- Salud ----
-      case "REQUEST_PERMISSION":
-        return { ok: true, data: await PermissionsHealthService.request(intent.permission) };
+      case "REQUEST_PERMISSION": {
+        const result = await PermissionsHealthService.request(intent.permission);
+        const prevCounts = state.settings.device.permissionPromptCounts ?? {};
+        const nextCount = (prevCounts[intent.permission] ?? 0) + 1;
+        const device = {
+          ...state.settings.device,
+          permissionPromptCounts: { ...prevCounts, [intent.permission]: nextCount },
+        };
+        await SettingsService.saveDevice(device).catch(() => {});
+        StoreActions.settingsReplaced({ ...state.settings, device });
+        return { ok: true, data: result };
+      }
       case "OPEN_OS_SETTINGS": {
         const opened = await PermissionsHealthService.openOsSettings(intent.target);
         if (!opened) {

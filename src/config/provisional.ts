@@ -276,6 +276,14 @@ const portalTimeoutMs = spec(
 );
 
 /** Catálogo. La prueba de guardia recorre `id` y los nombres planos de abajo. */
+const maxPermissionPrompts: ProvisionalSpec<number> = {
+  id: "permissions.maxPrompts",
+  value: 2,
+  unit: "intentos",
+  rationale: "Evita bucles de diálogo del SO tras rechazos repetidos en el alta; al alcanzarlo deriva a Ajustes.",
+  source: "Deuda técnica DT-01 (PR-O1A)",
+};
+
 export const PROVISIONAL = {
   pin: {
     attemptDelayMs: pinAttemptDelayMs,
@@ -309,6 +317,7 @@ export const PROVISIONAL = {
   },
   retention: { days: traceRetentionDays },
   reports: { maxRangeMs: reportMaxRangeMs },
+  permissions: { maxPrompts: maxPermissionPrompts },
   portal: {
     backoffBaseMs: portalBackoffBaseMs,
     backoffCapMs: portalBackoffCapMs,
@@ -349,6 +358,7 @@ export const PROVISIONAL_SPECS: readonly ProvisionalSpec<unknown>[] = [
   portalBackoffCapMs,
   portalMaxAttempts,
   portalTimeoutMs,
+  maxPermissionPrompts,
 ];
 
 /** Nombres planos. Definidos solo en este archivo. */
@@ -383,6 +393,7 @@ export const PORTAL_BACKOFF_BASE_MS = portalBackoffBaseMs.value;
 export const PORTAL_BACKOFF_CAP_MS = portalBackoffCapMs.value;
 export const PORTAL_MAX_ATTEMPTS = portalMaxAttempts.value;
 export const PORTAL_TIMEOUT_MS = portalTimeoutMs.value;
+export const MAX_PERMISSION_PROMPTS = maxPermissionPrompts.value;
 
 /**
  * Expresiones que solo pueden aparecer en este archivo (fuera de pruebas).

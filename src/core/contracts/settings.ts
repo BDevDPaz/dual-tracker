@@ -3,6 +3,7 @@
  * perfil de persona, política de empresa y preferencias de dispositivo.
  */
 import type { TraceMode } from "./spatial";
+import type { PermissionKey } from "./permissions";
 
 /** Perfil laboral — siempre editable (Propuesta de Producto §5.14). */
 export interface PersonProfile {
@@ -132,6 +133,8 @@ export interface DevicePreferences {
   disclosureAcceptedAtMs: number | null;
   /** H-1: paso del alta en curso; null sin alta empezada o con el alta completa. Ausente en datos antiguos = null. */
   onboardingStep?: OnboardingStep | null;
+  /** DT-01: intentos de diálogo de permiso mostrados en el dispositivo. */
+  permissionPromptCounts?: Partial<Record<PermissionKey, number>>;
 }
 
 export interface SettingsSnapshot {

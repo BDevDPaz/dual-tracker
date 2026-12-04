@@ -101,6 +101,9 @@ Verificado por tests y código el 2026-11-25. **Ningún punto de esta lista est�
   - Medido por Byron en Termux sobre `9c90e2b` (cabeza de la rama del #74, fusionada como `10a48cac`): `test:domain` 553/553 tests en 68 suites; suite completa 1329/1329 tests en 182 suites; 2/2 snapshots; `tsc` limpio; `disclosureB2` 16/16; `npm run audit:theme` 0 hallazgos en 156 archivos; `npm run check:dates` 119/119 (`git diff 9c90e2b 10a48cac` vacío; 7/7 archivos). Pendiente: revisión legal del texto y prueba en teléfono.
 
 ### En progreso
+- **Deuda técnica Ola 1 — `PR-O1A` (`DT-01`: Tope de re-preguntas de permisos)** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama):
+  - `docs/DEUDA_TECNICA.md` incorporado con el plan técnico completo (Olas 1–4).
+  - `MAX_PERMISSION_PROMPTS = 2`, `DevicePreferences.permissionPromptCounts`, `canPromptPermission` (`src/utils/permissionChain.ts`) y derivación directa a Ajustes en `PermissionsStep`.
 - **Solicitud de Formalización Arquitectónica — PR 4 de 4 (`SnapshotRepository` como caché de recuperación, D2)** (2026-12-03; verificado por Helpy en box sobre la cabeza de la rama `feat/formalizacion-pr4-snapshot-cache`, base `main` en `4382e8d3`: `npm run gm` limpio — `tsc` 0, `eslint` 0/0, dominio 69/69 y 556/556, doctor 18/18 — y `npm test` **183/183 suites, 1332/1332 tests, 2/2 snapshots**; con este PR la solicitud queda completa, PRs 1–4 en #78, #79, #80 y este):
   - `src/services/persistence/SnapshotRepository.ts` (`KV_KEYS.RUNTIME_SNAPSHOT`) almacena pista mínima operativa escrita junto al latido (`TaskOrchestratorService.heartbeat()`).
   - `monitoringRecovery.ts` valida caducidad (`HEARTBEAT_GAP_MS`) y consistencia contra SQLite; si no valida, se ignora y se reconstruye igual que antes.
