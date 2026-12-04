@@ -122,6 +122,7 @@ const queries = {
    * servicios: aquí se decide si hay que teclear la huella y si lo tecleado
    * coincide. La fijación sigue en PROVISION_ADMIN_PIN.
    */
+  isBiometricAvailable: () => SecurityService.isBiometricAvailable(),
   previewEmployerCode: async (code: string, typedFingerprint: string) => {
     const decoded = decodeProvisionCode(code.trim());
     const fingerprint = decoded ? fingerprintFromB64url(decoded.pub) : null;

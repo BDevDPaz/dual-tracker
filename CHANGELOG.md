@@ -18,6 +18,9 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Deuda técnica DT-03 (`PR-O1C`) — Biometría opcional en zona administrativa** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama). Requiere `expo-local-authentication` y nuevo dev build para dispositivo.
+  - Puerto `BiometricAuthPort` y `SecurityService.unlockWithBiometrics()` (*fail-secure*, exige PIN configurado, respeta `ADMIN_LOCKOUT` y caducidad por TTL).
+  - `DevicePreferences.biometricAdminEnabled`, intent `UNLOCK_ADMIN_BIOMETRIC` (`intentRouter.ts`), controles en `app/(tabs)/settings.tsx`, doble de Jest `test/mocks/expo-local-authentication.ts` y 3 tests en `biometricAdmin.test.ts`.
 - **Deuda técnica DT-02 (`PR-O1B`) — Exportación CSV compatible con Excel ES/EN** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama). Sin cambios en sellos ni hashes.
   - Nuevo generador puro `src/services/evidence/reportCsv.ts` (BOM UTF-8, delimitador `;` en ES / `,` en EN, escape RFC 4180 y defensa contra inyección de fórmulas).
   - Nuevo caso de uso `exportRangeCsv` (`generateWeeklyPayroll.ts`), `ReportService.writeCsv`/`shareCsv`, intent `EXPORT_RANGE_CSV` (`intentRouter.ts`) y botón secundario «Exportar CSV» en Reportes (`app/(tabs)/reports.tsx`).

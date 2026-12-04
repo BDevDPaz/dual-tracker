@@ -146,7 +146,7 @@ export const SettingsService = {
     patch: SettingsPatch,
     ctx: { adminUnlocked: boolean },
   ): Promise<{ ok: true; next: SettingsSnapshot } | { ok: false; code: "ADMIN_LOCKED" | "INVALID_VALUE" | "PORTAL_URL_INVALID" }> {
-    if (patch.company && !ctx.adminUnlocked) return { ok: false, code: "ADMIN_LOCKED" };
+    if ((patch.company || patch.device?.biometricAdminEnabled !== undefined) && !ctx.adminUnlocked) return { ok: false, code: "ADMIN_LOCKED" };
     // El historial de calendario solo cambia por el caso de uso de §5.1 (prospectivo + ledger).
     if (patch.company && "calendarHistory" in patch.company) return { ok: false, code: "INVALID_VALUE" };
 
@@ -154,6 +154,7 @@ export const SettingsService = {
       ...current,
       profile: { ...current.profile, ...(patch.profile ?? {}) },
       company: { ...current.company, ...(patch.company ?? {}) },
+      device: patch.device ? { ...current.device, ...patch.device } : current.device,
     };
 
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(next.profile.dailyReminderTime)) {
@@ -178,6 +179,7 @@ export const SettingsService = {
 
     if (patch.profile) await SettingsService.saveProfile(next.profile);
     if (patch.company) await SettingsService.saveCompany(next.company);
+    if (patch.device) await SettingsService.saveDevice(next.device);
     return { ok: true, next };
   },
 };
