@@ -18,35 +18,35 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
-- **Deuda técnica DT-09 (`PR-O3B`) — Historial y poda de copias `.dtbackup`** (2026-12-04, pendiente de medición en Termux sobre la cabeza de rama).
+- **Deuda técnica DT-09 (`PR-O3B`, PR #89, `0f3d40e`) — Historial y poda de copias `.dtbackup`** (2026-12-04; verificado en Termux sobre la cabeza de rama: `npm run gm` limpio con `test:domain` 73/73 suites, 571/571 tests y `expo-doctor` 18/18; `npm test` **188/188 suites, 1355/1355 tests, 2/2 snapshots**).
   - Nueva clave `KV_KEYS.BACKUP_HISTORY` (`backup.history`, máx. `BACKUP_HISTORY_MAX = 5`) y opción `DevicePreferences.backupRetentionCount` (`settings.ts`).
   - `confirmBackupSaved` registra `{ createdAtMs, schemaVersion, sessions, packs, filename }` sin secretos ni rutas absolutas; `exportAppBackup` invoca `pruneCachedBackups` conservando siempre la copia recién creada.
   - `BackupSection.tsx` y `app/system/health.tsx` muestran las copias recientes confirmadas; pruebas nuevas en `appBackup.test.ts` y `settings.backup.flow.test.tsx`.
-- **Deuda técnica DT-08 (`PR-O3A`) — Tramos homogéneos en nómina (`WorkSegment`)** (2026-12-04, pendiente de medición en Termux sobre la cabeza de rama).
+- **Deuda técnica DT-08 (`PR-O3A`, PR #88, `84cd395`) — Tramos homogéneos en nómina (`WorkSegment`)** (2026-12-04; verificado en Termux: `npm run gm` 73/73 suites, 570/570 tests; `npm test` **188/188 suites, 1354/1354 tests, 2/2 snapshots**).
   - Contrato `WorkSegment` (`SITE_WORK` | `TRANSIT` | `TRANSIT_CANCELLED`) y campo aditivo opcional `SessionRecord.segments` (`src/core/contracts/session.ts`).
   - Nuevo adaptador puro `src/services/domain/workSegments.ts` (`deriveWorkSegments` y `validateWorkSegments`): garantiza orden cronológico sin solape y como máximo un tramo abierto al final manteniendo compatibilidad 1:1 con `transitSegments[]` y packs v1–v6.
   - `PayrollEngineService.ts`, `siteMinutes.ts` y `periodSlice.ts` consumen `deriveWorkSegments` como fuente estructural única; pruebas nuevas en `src/services/domain/__tests__/workSegments.test.ts`.
-- **Deuda técnica DT-07 (`PR-O2C`) — Umbral de salida inequívoca ampliado (listo para calibrar tras RC1)** (2026-12-04, pendiente de medición en Termux sobre la cabeza de rama).
+- **Deuda técnica DT-07 (`PR-O2C`, PR #87, `cb6136a`) — Umbral de salida inequívoca ampliado (listo para calibrar tras RC1)** (2026-12-04; verificado en Termux: `npm run gm` 72/72 suites, 566/566 tests; `npm test` **187/187 suites, 1350/1350 tests, 2/2 snapshots**).
   - Nueva constante `EXTREME_DEPARTURE_M = 1_500` y función pura `isExtremeDeparture` en `geofencePolicy.ts` (exige precisión `<= EXIT_ACCURACY_MAX_M` y `!mocked`).
   - `ExitPolicy.confirmExitDecision` acepta señal opcional `extremeDeparture` para confirmar salida en `zone: "outside"` desde el primer strike; `GeofenceRuntimeService.checkPendingExit` la calcula y la anota en `geofenceDiag` como `EXTREME_DEPARTURE`.
   - Cobertura añadida en `geofencePolicy.test.ts` y `ExitPolicy.test.ts` sin alterar las pruebas existentes de 3 strikes (`geofenceH5.task.test.ts`).
-- **Deuda técnica DT-06 (`PR-O2B`) — Confirmación de inicio tras llegada temprana (optativa)** (2026-12-04, pendiente de medición en Termux sobre la cabeza de rama).
+- **Deuda técnica DT-06 (`PR-O2B`, PR #86, `1e262b2`) — Confirmación de inicio tras llegada temprana (optativa)** (2026-12-04; verificado en Termux: `npm run gm` 72/72 suites, 565/565 tests; `npm test` **187/187 suites, 1348/1348 tests, 2/2 snapshots**).
   - Banderas opcionales en `CompanyPolicy` (`requireStartConfirmationOnArrival?: boolean`, `false` por defecto; `scheduledShiftStartHHmm?: string | null`), `bookkeeping.arrivedAtMs` (columna `arrived_at_ms` en esquema v11) e intent `CONFIRM_WORK_START`.
   - Con la bandera apagada, el flujo de llegada es idéntico al actual. Con la bandera encendida, `ARRIVAL_CONFIRMED` en `ESPERANDO` registra `arrivedAtMs` sin activar el reloj laboral ni sumar minutos hasta `CONFIRM_WORK_START`, y `NotificationService.scheduleEarlyArrivalStartPrompt` programa el aviso «¿Ya empezaste?» a la hora configurada.
   - Controles en zona admin de `app/(tabs)/settings.tsx`, tarjeta «Iniciar trabajo ahora» en `app/(tabs)/index.tsx` y pruebas nuevas en `src/services/domain/__tests__/earlyArrivalConfirmation.test.ts`.
-- **Deuda técnica DT-05 (`PR-O2A`) — Asincronía GPS explícita** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama).
+- **Deuda técnica DT-05 (`PR-O2A`, PR #85, `2d40b02`) — Asincronía GPS explícita** (2026-12-04; verificado en Termux: `npm run gm` 71/71 suites, 563/563 tests; `npm test` 185/186 + re-corrida aislada `payrollReport.flow.test.tsx` 8/8 = **186/186 suites, 1351/1351 tests, 2/2 snapshots**).
   - Nuevo estado persistido `SessionRecord.bookkeeping.gpsAsync` (`ARRIVAL_PENDING` / `EXIT_PENDING` con `sinceMs` y `lastAccuracyM`, columna `gps_async_json` en esquema v10) e intenciones/asientos `GPS_ASYNC_ENTERED` y `GPS_ASYNC_RESOLVED` sin alterar `SessionState`, `integrityClass` ni `PayrollEngineService`.
   - `GeofenceRuntimeService` deduplica el episodio al descartar fixes imprecisos y lo limpia al recibir un fix confiable; `sessionMachine` lo limpia automáticamente en `ARRIVAL_CONFIRMED`, `EXIT_DETECTED`, `STAY_WORKING`, `CANCEL_DAY` y cierres; `sessionReplay` reconstruye ambos asientos como `MATCH`.
   - `LiveShiftPanel`, `gpsException.ts`, `GpsExceptionCard` y `app/(tabs)/index.tsx` priorizan `bookkeeping.gpsAsync` con hora real y confirmación manual directa.
   - Pruebas nuevas en `src/services/domain/__tests__/gpsAsyncState.test.ts` y cobertura añadida en `gpsException.test.ts` y `GpsExceptionCard.test.tsx`.
-- **Deuda técnica DT-03 (`PR-O1C`) — Biometría opcional en zona administrativa** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama). Requiere `expo-local-authentication` y nuevo dev build para dispositivo.
+- **Deuda técnica DT-03 (`PR-O1C`, PR #84, `18a5dd6`) — Biometría opcional en zona administrativa** (2026-12-03; verificado en Termux). Requiere `expo-local-authentication` y nuevo dev build para dispositivo.
   - Puerto `BiometricAuthPort` y `SecurityService.unlockWithBiometrics()` (*fail-secure*, exige PIN configurado, respeta `ADMIN_LOCKOUT` y caducidad por TTL).
   - `DevicePreferences.biometricAdminEnabled`, intent `UNLOCK_ADMIN_BIOMETRIC` (`intentRouter.ts`), controles en `app/(tabs)/settings.tsx`, doble de Jest `test/mocks/expo-local-authentication.ts` y 3 tests en `biometricAdmin.test.ts`.
-- **Deuda técnica DT-02 (`PR-O1B`) — Exportación CSV compatible con Excel ES/EN** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama). Sin cambios en sellos ni hashes.
+- **Deuda técnica DT-02 (`PR-O1B`, PR #83, `2719bb9`) — Exportación CSV compatible con Excel ES/EN** (2026-12-03; verificado en Termux). Sin cambios en sellos ni hashes.
   - Nuevo generador puro `src/services/evidence/reportCsv.ts` (BOM UTF-8, delimitador `;` en ES / `,` en EN, escape RFC 4180 y defensa contra inyección de fórmulas).
   - Nuevo caso de uso `exportRangeCsv` (`generateWeeklyPayroll.ts`), `ReportService.writeCsv`/`shareCsv`, intent `EXPORT_RANGE_CSV` (`intentRouter.ts`) y botón secundario «Exportar CSV» en Reportes (`app/(tabs)/reports.tsx`).
   - Pruebas nuevas en `src/services/evidence/__tests__/reportCsv.test.ts` (4 tests).
-- **Deuda técnica DT-01 (`PR-O1A`) — Tope de re-preguntas de permisos en el alta** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama).
+- **Deuda técnica DT-01 (`PR-O1A`, PR #82, `c52957c`) — Tope de re-preguntas de permisos en el alta** (2026-12-03; verificado en Termux).
   - Nueva constante `MAX_PERMISSION_PROMPTS = 2` (`src/config/provisional.ts`) y campo `permissionPromptCounts` en `DevicePreferences` (`KV_KEYS.DEVICE`).
   - `REQUEST_PERMISSION` (`intentRouter.ts`) incrementa el contador por permiso en `SettingsService` y `PermissionsStep` oculta el diálogo del sistema al alcanzar el tope, dejando solo el acceso directo a Ajustes del SO.
   - Plan técnico completo registrado en `docs/DEUDA_TECNICA.md`.

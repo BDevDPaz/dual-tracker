@@ -11,15 +11,15 @@
 
 | ID | Ola | Ítem | Severidad / Impacto | Riesgo | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **DT-01** | Ola 1 | Tope de re-preguntas de permisos en el alta | Media — UX en Android | Bajo | Pendiente (PR-O1A) |
-| **DT-02** | Ola 1 | Exportación CSV compatible con Excel ES/EN | Media — Usabilidad en nómina | Bajo | Pendiente (PR-O1B) |
-| **DT-03** | Ola 1 | Biometría opcional en zona administrativa | Baja — Comodidad con PIN de respaldo | Bajo-Medio (nativo) | Pendiente (PR-O1C) |
+| **DT-01** | Ola 1 | Tope de re-preguntas de permisos en el alta | Media — UX en Android | Bajo | Hecho (PR #82, `c52957c`) |
+| **DT-02** | Ola 1 | Exportación CSV compatible con Excel ES/EN | Media — Usabilidad en nómina | Bajo | Hecho (PR #83, `2719bb9`) |
+| **DT-03** | Ola 1 | Biometría opcional en zona administrativa | Baja — Comodidad con PIN de respaldo | Bajo-Medio (nativo) | Hecho (PR #84, `18a5dd6`; requiere dev build EAS) |
 | **DT-04** | Ola 1 | Cierre legal (`TODO(legal)` y publicación en tiendas) | Alta — Bloqueante para release público | Bajo (contenido) | Bloqueado por asesoría legal (PR-O1D) |
-| **DT-05** | Ola 2 | Asincronía GPS explícita (`bookkeeping` + `LiveShiftPanel`) | Media — Trazabilidad de señal dudosa | Medio | Pendiente de pruebas RC1 (PR-O2A) |
-| **DT-06** | Ola 2 | Confirmación de inicio tras llegada temprana (optativa) | Media — Flexibilidad de turno | Medio | Pendiente de decisión de producto (PR-O2B) |
-| **DT-07** | Ola 2 | Umbral de salida inequívoca ampliado (`geofencePolicy`) | Media — Rapidez anti-rebote | Medio | Pendiente de medición en calle (PR-O2C) |
-| **DT-08** | Ola 3 | Tramos homogéneos en nómina (`PayrollEngineService` + `sessionMachine`) | Media — Modelo de datos y auditoría | Medio-Alto | Pendiente (PR-O3A) |
-| **DT-09** | Ola 3 | Historial y poda de copias `.dtbackup` (`BackupSection`) | Baja — Higiene de almacenamiento | Bajo | Pendiente (PR-O3B) |
+| **DT-05** | Ola 2 | Asincronía GPS explícita (`bookkeeping` + `LiveShiftPanel`) | Media — Trazabilidad de señal dudosa | Medio | Hecho (PR #85, `2d40b02`; validar en RC1) |
+| **DT-06** | Ola 2 | Confirmación de inicio tras llegada temprana (optativa) | Media — Flexibilidad de turno | Medio | Hecho (PR #86, `1e262b2`; validar en RC1) |
+| **DT-07** | Ola 2 | Umbral de salida inequívoca ampliado (`geofencePolicy`) | Media — Rapidez anti-rebote | Medio | Hecho (PR #87, `cb6136a`; calibrar `EXTREME_DEPARTURE_M` tras RC1) |
+| **DT-08** | Ola 3 | Tramos homogéneos en nómina (`PayrollEngineService` + `sessionMachine`) | Media — Modelo de datos y auditoría | Medio-Alto | Hecho (PR #88, `84cd395`) |
+| **DT-09** | Ola 3 | Historial y poda de copias `.dtbackup` (`BackupSection`) | Baja — Higiene de almacenamiento | Bajo | Hecho (PR #89, `0f3d40e`) |
 | **DT-10** | Ola 4 | *Outbox* idempotente, auth rotativa y corrección admin remota (v2.0) | Alta — Solo si hay backend multi-rol | Alto | Planificado para v2.0 (PR-O4A–C) |
 
 ---
