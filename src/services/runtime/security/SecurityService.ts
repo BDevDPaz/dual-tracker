@@ -21,6 +21,7 @@
  * Los escalones de bloqueo no cambian.
  */
 import * as Crypto from "expo-crypto";
+import * as LocalAuthentication from "expo-local-authentication";
 import * as SecureStore from "expo-secure-store";
 import { ADMIN_UNLOCK_TTL_MS, PIN_ATTEMPT_DELAY_MS, PIN_HASH_ITERATIONS, PIN_LOCKOUT_STEPS, PIN_MAX_LENGTH, PIN_MIN_LENGTH, PIN_SCRYPT_DK_LEN, PIN_SCRYPT_N, PIN_SCRYPT_P, PIN_SCRYPT_R } from "../../../config/provisional";
 import { Store, StoreActions } from "../../../core/store";
@@ -34,6 +35,38 @@ import { employerKeyFingerprint, fingerprintsMatch } from "./keyFingerprint";
 import { assessProvisionCode, employerKeyId, type PinProvisionPayload } from "./pinProvision";
 
 export const ADMIN_PIN_STORE_KEY = "dualtracker.admin.pin.v1";
+
+export interface BiometricAuthPort {
+  isAvailable(): Promise<boolean>;
+  authenticate(reason: string): Promise<{ ok: boolean }>;
+}
+
+const defaultBiometricPort: BiometricAuthPort = {
+  async isAvailable(): Promise<boolean> {
+    try {
+      const [hw, enrolled] = await Promise.all([
+        LocalAuthentication.hasHardwareAsync(),
+        LocalAuthentication.isEnrolledAsync(),
+      ]);
+      return hw && enrolled;
+    } catch {
+      return false;
+    }
+  },
+  async authenticate(reason: string): Promise<{ ok: boolean }> {
+    try {
+      const res = await LocalAuthentication.authenticateAsync({
+        promptMessage: reason,
+        disableDeviceFallback: true,
+      });
+      return { ok: res.success === true };
+    } catch {
+      return { ok: false };
+    }
+  },
+};
+
+let biometricPort: BiometricAuthPort = defaultBiometricPort;
 export const EMPLOYER_KEY_STORE_KEY = "dualtracker.admin.employer.key.v1";
 const PIN_KEY = ADMIN_PIN_STORE_KEY;
 const LOCKOUT_KEY = "dualtracker.admin.lockout.v1";
@@ -385,6 +418,54 @@ export const SecurityService = {
     } catch (error) {
       // Fail-secure.
       LoggingService.log("ROJO", "SEGURIDAD", "ERROR", "Fallo criptográfico validando PIN", serializeError(error));
+      StoreActions.adminUpdated({ status: "error", isUnlocked: false, unlockedUntilMs: null });
+      return { ok: false, code: "ERROR" };
+    }
+  },
+
+  setBiometricPort(port: BiometricAuthPort | null): void {
+    biometricPort = port ?? defaultBiometricPort;
+  },
+
+  async isBiometricAvailable(): Promise<boolean> {
+    return biometricPort.isAvailable().catch(() => false);
+  },
+
+  /** DT-03: desbloqueo biométrico opcional (fail-secure; PIN scrypt sigue siendo respaldo). */
+  async unlockWithBiometrics(opts: { enabled: boolean; reason: string; ttlMs?: number }): Promise<UnlockResult> {
+    StoreActions.adminUpdated({ status: "validating" });
+    try {
+      if (!opts.enabled) {
+        StoreActions.adminUpdated({ status: "IDLE" });
+        return { ok: false, code: "ADMIN_DENIED" };
+      }
+      const raw = await SecureStore.getItemAsync(PIN_KEY);
+      if (!raw) {
+        StoreActions.adminUpdated({ status: "IDLE", hasPin: false });
+        return { ok: false, code: "PIN_NOT_SET" };
+      }
+      const now = TimeAuthorityService.now();
+      const lock = await readLockout();
+      if (lock.lockedUntilMs && lock.lockedUntilMs > now) {
+        StoreActions.adminUpdated({ status: "locked_out", lockedUntilMs: lock.lockedUntilMs });
+        return { ok: false, code: "ADMIN_LOCKOUT", lockedUntilMs: lock.lockedUntilMs };
+      }
+      if (!(await biometricPort.isAvailable())) {
+        StoreActions.adminUpdated({ status: "IDLE" });
+        return { ok: false, code: "ADMIN_DENIED" };
+      }
+      const auth = await biometricPort.authenticate(opts.reason);
+      if (!auth.ok) {
+        StoreActions.adminUpdated({ status: "IDLE" });
+        return { ok: false, code: "ADMIN_DENIED" };
+      }
+      await SecureStore.deleteItemAsync(LOCKOUT_KEY);
+      const ttl = opts.ttlMs && opts.ttlMs > 0 ? opts.ttlMs : ADMIN_UNLOCK_TTL_MS;
+      const until = now + ttl;
+      StoreActions.adminUpdated({ status: "granted", isUnlocked: true, unlockedUntilMs: until, lockedUntilMs: null });
+      return { ok: true, unlockedUntilMs: until };
+    } catch (error) {
+      LoggingService.log("ROJO", "SEGURIDAD", "ERROR", "Fallo en desbloqueo biométrico", serializeError(error));
       StoreActions.adminUpdated({ status: "error", isUnlocked: false, unlockedUntilMs: null });
       return { ok: false, code: "ERROR" };
     }

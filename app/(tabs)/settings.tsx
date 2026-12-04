@@ -149,6 +149,7 @@ export default function SettingsScreen() {
   }, [initial]);
 
   // El primer dep es estable: teclear el código no vacía la vista previa.
+  const biometricAvailable = useQuery(() => queries.isBiometricAvailable(), [admin.hasPin]);
   const provisionPreview = useQuery(
     () => queries.previewEmployerCode(code, fingerprint),
     ["employer-code", code, fingerprint, admin.pinOrigin, admin.hasPin],
@@ -346,6 +347,15 @@ export default function SettingsScreen() {
                   {admin.hasPin ? t("settings.adminLocked") : t("settings.adminSetup", { min: PIN_MIN_LENGTH })}
                 </Text>
               </View>
+              {admin.hasPin && settings.device.biometricAdminEnabled === true && biometricAvailable.data === true ? (
+                <Button
+                  label={t("settings.biometricUnlock")}
+                  variant="secondary"
+                  iconName="finger-print-outline"
+                  disabled={busy || admin.status === "locked_out"}
+                  onPress={() => void run(() => emit({ type: "UNLOCK_ADMIN_BIOMETRIC" }))}
+                />
+              ) : null}
               <Input
                 {...pinChain.props("pin")}
                 label={t("settings.pin")}
@@ -414,6 +424,21 @@ export default function SettingsScreen() {
                 <Chip label={t("settings.portalOn")} selected={draft.portalEnabled} onPress={() => set("portalEnabled", true)} />
               </View>
               <WorkCalendarBlock />
+              {biometricAvailable.data === true ? (
+                <>
+                  <Pressable
+                    onPress={() => void emit({ type: "SAVE_SETTINGS", patch: { device: { biometricAdminEnabled: settings.device.biometricAdminEnabled !== true } } })}
+                    accessibilityRole="switch"
+                    accessibilityState={{ checked: settings.device.biometricAdminEnabled === true }}
+                    accessibilityLabel={t("settings.biometricToggle")}
+                    style={styles.statusRow}
+                  >
+                    <Text style={{ color: colors.text.primary }}>{t("settings.biometricToggle")}</Text>
+                    <StatusPill tone={settings.device.biometricAdminEnabled === true ? "success" : "neutral"} label={t(settings.device.biometricAdminEnabled === true ? "settings.highContrastOn" : "settings.highContrastOff")} />
+                  </Pressable>
+                  <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("settings.biometricHint")}</Text>
+                </>
+              ) : null}
               <Button label={t("settings.lock")} variant="ghost" size="sm" iconName="lock-closed-outline" onPress={() => void emit({ type: "LOCK_ADMIN" })} />
             </Card>
           )}

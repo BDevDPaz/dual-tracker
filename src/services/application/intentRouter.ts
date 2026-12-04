@@ -17,7 +17,7 @@ import type { EvidencePack, IntentResult, OnboardingStep, SessionIntent, Setting
 import { selectActiveSession } from "../../core/selectors";
 import type { Language } from "../../i18n";
 import { Store, StoreActions } from "../../core/store";
-import { setLanguage } from "../../i18n";
+import { setLanguage, t } from "../../i18n";
 import { legalFlags } from "../../utils/companyPolicy";
 import { serializeError } from "../../utils/serializeError";
 import { DualDisclosureService } from "../domain/DualDisclosureService";
@@ -481,6 +481,19 @@ export async function routeIntent(intent: ViewIntent): Promise<IntentResult<unkn
         if (!r.ok) return report(r);
         FeedbackService.emit("SETTINGS_SAVED");
         return { ok: true };
+      }
+      case "UNLOCK_ADMIN_BIOMETRIC": {
+        const r = await SecurityService.unlockWithBiometrics({
+          enabled: state.settings.device.biometricAdminEnabled === true,
+          reason: t("settings.biometricPrompt"),
+        });
+        if (r.ok) FeedbackService.emit("ADMIN_UNLOCKED");
+        else if (r.code === "ADMIN_LOCKOUT") {
+          const minutes = r.lockedUntilMs ? Math.max(1, Math.ceil((r.lockedUntilMs - TimeAuthorityService.now()) / 60000)) : 1;
+          FeedbackService.emit("ADMIN_LOCKOUT", { minutes });
+        } else if (r.code === "ADMIN_DENIED") FeedbackService.emit("ADMIN_DENIED");
+        else FeedbackService.rejected(r.code);
+        return r.ok ? { ok: true } : { ok: false, code: r.code };
       }
       case "UNLOCK_ADMIN": {
         const r = await SecurityService.unlock(intent.pin);

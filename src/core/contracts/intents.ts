@@ -236,6 +236,7 @@ export type ViewIntent =
   /** Cambia el idioma al momento y lo persiste, sin el resto del formulario de Ajustes. */
   | { type: "SET_LANGUAGE"; language: "es" | "en" }
   | { type: "UNLOCK_ADMIN"; pin: string }
+  | { type: "UNLOCK_ADMIN_BIOMETRIC" }
   /** Anula un cambio de calendario pendiente (antes de su entrada en vigor; admin). */
   | { type: "CANCEL_CALENDAR_CHANGE" }
   | { type: "LOCK_ADMIN" }

@@ -135,6 +135,8 @@ export interface DevicePreferences {
   onboardingStep?: OnboardingStep | null;
   /** DT-01: intentos de diálogo de permiso mostrados en el dispositivo. */
   permissionPromptCounts?: Partial<Record<PermissionKey, number>>;
+  /** DT-03: desbloqueo biométrico opcional para zona administrativa (PIN sigue como respaldo). */
+  biometricAdminEnabled?: boolean;
 }
 
 export interface SettingsSnapshot {
@@ -147,6 +149,8 @@ export interface SettingsPatch {
   profile?: Partial<PersonProfile>;
   /** Requiere zona admin desbloqueada. */
   company?: Partial<CompanyPolicy>;
+  /** DT-03: requiere zona admin desbloqueada. */
+  device?: { biometricAdminEnabled?: boolean };
   /**
    * Cambio de calendario laboral (spec v1.3 §5.1). Requiere zona admin; entra
    * en vigor al final de la semana laboral en curso.
