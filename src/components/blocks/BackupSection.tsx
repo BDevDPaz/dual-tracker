@@ -67,6 +67,7 @@ export function BackupSection() {
   const canCreate = !open && !busy && longEnough && repeat === pass;
   const canPick = !open && !busy && !restoreLocked && [...restorePass].length >= BACKUP_PASSPHRASE_MIN_UI;
   const last = status.data?.lastCreatedAtMs ?? null;
+  const history = status.data?.history ?? [];
 
   const create = () =>
     void run(async () => {
@@ -131,6 +132,20 @@ export function BackupSection() {
       <Text style={[styles.status, { color: last ? colors.text.primary : colors.statusText.warning }]} testID="backup-last">
         {last ? t("settings.backup.lastCreated", { date: formatDateTime(last) }) : t("settings.backup.never")}
       </Text>
+      {history.length > 0 ? (
+        <View style={styles.historyList} testID="backup-history">
+          <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("settings.backup.historyTitle")}</Text>
+          {history.map((item, idx) => (
+            <Text key={`${item.createdAtMs}-${idx}`} style={[styles.hint, { color: colors.text.muted }]}>
+              {t("settings.backup.historyItem", {
+                date: formatDateTime(item.createdAtMs),
+                sessions: item.sessions,
+                packs: item.packs,
+              })}
+            </Text>
+          ))}
+        </View>
+      ) : null}
       <Text style={[styles.hint, { color: colors.text.muted }]}>{t("settings.backup.contents", { sessions, sites, packs })}</Text>
       {open ? (
         <Text style={[styles.hint, { color: colors.statusText.warning }]} testID="backup-open-session">
@@ -237,6 +252,7 @@ export function BackupSection() {
 
 const styles = StyleSheet.create({
   wrap: { gap: TOKENS.spacing.sm },
+  historyList: { gap: TOKENS.spacing.xxs },
   label: { ...FONT.label, marginTop: TOKENS.spacing.md },
   status: { ...FONT.bodyStrong },
   hint: { ...FONT.caption },

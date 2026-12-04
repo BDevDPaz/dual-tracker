@@ -17,12 +17,14 @@ import { SecurityService } from "../../../runtime/security/SecurityService";
 import { routeIntent } from "../../intentRouter";
 import { generateWeeklyPayroll } from "../generateWeeklyPayroll";
 import {
+  BACKUP_HISTORY_MAX,
   BackupPayload,
   __resetBackupImportForTests,
   confirmBackupSaved,
   exportAppBackup,
   importAppBackup,
   previewBackupImport,
+  pruneCachedBackups,
   readBackupStatus,
   validateBackupPayload,
 } from "../appBackup";
@@ -116,6 +118,44 @@ describe("copia de seguridad: exportar", () => {
     expect((await readBackupStatus()).lastCreatedAtMs).toBe(at);
     // El token es de un solo uso.
     expect(await confirmBackupSaved(token)).toEqual({ ok: false, code: "BACKUP_SAVE_EXPIRED" });
+    const status = await readBackupStatus();
+    expect(status.history).toHaveLength(1);
+    expect(status.history[0]).toMatchObject({ createdAtMs: at, schemaVersion: SCHEMA_VERSION, sessions: 1, packs: 1 });
+    expect(JSON.stringify(status.history)).not.toContain(PASS);
+    expect(JSON.stringify(status.history)).not.toContain("file://");
+  });
+
+  test("DT-09: el historial se recorta al máximo y la poda conserva la copia reciente y tolera directorio vacío", async () => {
+    await seedPhone();
+    for (let i = 0; i < BACKUP_HISTORY_MAX + 2; i++) {
+      time.travel(60_000);
+      const res = await exportAppBackup(PASS);
+      expect(res.ok).toBe(true);
+      if (res.ok) expect(await confirmBackupSaved(res.data!.token)).toEqual({ ok: true });
+    }
+    const status = await readBackupStatus();
+    expect(status.history).toHaveLength(BACKUP_HISTORY_MAX);
+    expect(status.history[0].createdAtMs).toBeGreaterThan(status.history[1].createdAtMs);
+
+    const emptyDir = new FileSystem.Directory(FileSystem.Paths.cache, "backups-empty");
+    expect(pruneCachedBackups(emptyDir, "DualTracker_copia_2026-12-04.dtbackup", 3)).toBe(0);
+
+    const cacheDir = new FileSystem.Directory(FileSystem.Paths.cache, "backups-prune");
+    cacheDir.create();
+    for (const name of [
+      "DualTracker_copia_2026-12-01.dtbackup",
+      "DualTracker_copia_2026-12-02.dtbackup",
+      "DualTracker_copia_2026-12-03.dtbackup",
+      "DualTracker_copia_2026-12-04.dtbackup",
+    ]) {
+      const f = new FileSystem.File(cacheDir, name);
+      f.create();
+      f.write("payload");
+    }
+    expect(pruneCachedBackups(cacheDir, "DualTracker_copia_2026-12-04.dtbackup", 2)).toBe(2);
+    expect(new FileSystem.File(cacheDir, "DualTracker_copia_2026-12-04.dtbackup").exists).toBe(true);
+    expect(new FileSystem.File(cacheDir, "DualTracker_copia_2026-12-03.dtbackup").exists).toBe(true);
+    expect(new FileSystem.File(cacheDir, "DualTracker_copia_2026-12-01.dtbackup").exists).toBe(false);
   });
 
   test("TP-8: si dice que no la guardó, o la hoja no se puede abrir, no se anota nada", async () => {

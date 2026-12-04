@@ -145,6 +145,8 @@ export interface DevicePreferences {
   permissionPromptCounts?: Partial<Record<PermissionKey, number>>;
   /** DT-03: desbloqueo biométrico opcional para zona administrativa (PIN sigue como respaldo). */
   biometricAdminEnabled?: boolean;
+  /** DT-09: máximo de archivos .dtbackup retenidos en caché tras exportar (default 5). */
+  backupRetentionCount?: number;
 }
 
 export interface SettingsSnapshot {

@@ -70,8 +70,19 @@ export interface BackupSummary {
   unreadable: number;
 }
 
+export const BACKUP_HISTORY_MAX = 5;
+
+export interface BackupHistoryEntry {
+  createdAtMs: number;
+  schemaVersion: number;
+  sessions: number;
+  packs: number;
+  filename: string;
+}
+
 export interface BackupStatus {
   lastCreatedAtMs: number | null;
+  history: BackupHistoryEntry[];
 }
 
 type Scrypt = { N: number; r: number; p: number };
@@ -79,7 +90,7 @@ type Scrypt = { N: number; r: number; p: number };
 const PREVIEW_TTL_MS = 10 * 60_000;
 let pending: { token: string; payload: BackupPayload; summary: BackupSummary; expiresAtMs: number } | null = null;
 /** Copia compartida a la espera de que la persona confirme que la guardó. */
-let pendingExport: { token: string; atMs: number; sessions: number; packs: number; expiresAtMs: number } | null = null;
+let pendingExport: { token: string; atMs: number; sessions: number; packs: number; filename: string; expiresAtMs: number } | null = null;
 
 function summarize(payload: BackupPayload): BackupSummary {
   const sessions = payload.data.tables.sessions.filter((s) => !Number(s.is_deleted));
@@ -106,9 +117,66 @@ async function adminAllowed(): Promise<boolean> {
   return !(await SecurityService.hasPin()) || SecurityService.isUnlocked();
 }
 
+function sanitizeHistory(raw: unknown, max = BACKUP_HISTORY_MAX): BackupHistoryEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is BackupHistoryEntry => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+      const e = item as Partial<BackupHistoryEntry>;
+      return (
+        typeof e.createdAtMs === "number" &&
+        typeof e.schemaVersion === "number" &&
+        typeof e.sessions === "number" &&
+        typeof e.packs === "number" &&
+        typeof e.filename === "string" &&
+        e.filename.length > 0
+      );
+    })
+    .slice(0, Math.max(1, max));
+}
+
+/**
+ * DT-09: poda archivos .dtbackup antiguos en caché conservando hasta `retentionCount`
+ * y sin borrar nunca `keepFilename` (la copia recién creada). No falla si el
+ * directorio está vacío.
+ */
+export function pruneCachedBackups(
+  dir: Directory,
+  keepFilename: string,
+  retentionCount = BACKUP_HISTORY_MAX,
+): number {
+  const keep = Math.max(1, retentionCount);
+  try {
+    const entries = typeof dir.list === "function" ? dir.list() : [];
+    const backups = entries.filter(
+      (entry): entry is File =>
+        entry instanceof File && entry.name.endsWith(`.${BACKUP_FILE_EXTENSION}`),
+    );
+    if (backups.length <= keep) return 0;
+    const sorted = backups.slice().sort((a, b) => {
+      if (a.name === keepFilename) return -1;
+      if (b.name === keepFilename) return 1;
+      return b.name.localeCompare(a.name);
+    });
+    let deleted = 0;
+    for (const file of sorted.slice(keep)) {
+      if (file.name === keepFilename) continue;
+      file.delete();
+      deleted += 1;
+    }
+    return deleted;
+  } catch {
+    return 0;
+  }
+}
+
 export async function readBackupStatus(): Promise<BackupStatus> {
   const last = await PersistenceService.getKv<{ atMs?: unknown }>(KV_KEYS.BACKUP_LAST).catch(() => null);
-  return { lastCreatedAtMs: typeof last?.atMs === "number" ? last.atMs : null };
+  const rawHist = await PersistenceService.getKv<unknown>(KV_KEYS.BACKUP_HISTORY).catch(() => null);
+  return {
+    lastCreatedAtMs: typeof last?.atMs === "number" ? last.atMs : null,
+    history: sanitizeHistory(rawHist),
+  };
 }
 
 export async function exportAppBackup(passphrase: string, opts: { scrypt?: Scrypt } = {}): Promise<IntentResult<{ uri: string; name: string; token: string }>> {
@@ -140,20 +208,33 @@ export async function exportAppBackup(passphrase: string, opts: { scrypt?: Scryp
     LoggingService.log("ROJO", "ERROR_CRITICO", "ERROR", "Fallo al compartir la copia de seguridad", serializeError(error));
   }
   if (!shared) return { ok: false, code: "SHARE_UNAVAILABLE" };
+  const settings = await SettingsService.load().catch(() => null);
+  const retention = Math.max(1, settings?.device.backupRetentionCount ?? BACKUP_HISTORY_MAX);
+  pruneCachedBackups(dir, name, retention);
   const summary = summarize(payload);
   const token = Crypto.randomUUID();
-  pendingExport = { token, atMs: nowMs, sessions: summary.sessions, packs: summary.packs, expiresAtMs: TimeAuthorityService.now() + PREVIEW_TTL_MS };
+  pendingExport = { token, atMs: nowMs, sessions: summary.sessions, packs: summary.packs, filename: name, expiresAtMs: TimeAuthorityService.now() + PREVIEW_TTL_MS };
   LoggingService.log("VERDE", "OPERACION_EXITOSA", "INFO", "Copia de seguridad compartida; falta confirmar que se guardó", { sessions: summary.sessions, packs: summary.packs });
   return { ok: true, data: { uri: file.uri, name, token } };
 }
 
-/** La persona confirma que guardó la copia: solo entonces se anota «Última copia». */
+/** La persona confirma que guardó la copia: solo entonces se anota «Última copia» e historial. */
 export async function confirmBackupSaved(token: string): Promise<IntentResult> {
   const p = pendingExport;
   if (!p || p.token !== token) return { ok: false, code: "BACKUP_SAVE_EXPIRED" };
   pendingExport = null;
   if (p.expiresAtMs < TimeAuthorityService.now()) return { ok: false, code: "BACKUP_SAVE_EXPIRED" };
   await PersistenceService.setKv(KV_KEYS.BACKUP_LAST, { atMs: p.atMs, sessions: p.sessions, packs: p.packs });
+  const prevRaw = await PersistenceService.getKv<unknown>(KV_KEYS.BACKUP_HISTORY).catch(() => null);
+  const prev = sanitizeHistory(prevRaw);
+  const nextEntry: BackupHistoryEntry = {
+    createdAtMs: p.atMs,
+    schemaVersion: SCHEMA_VERSION,
+    sessions: p.sessions,
+    packs: p.packs,
+    filename: p.filename,
+  };
+  await PersistenceService.setKv(KV_KEYS.BACKUP_HISTORY, [nextEntry, ...prev].slice(0, BACKUP_HISTORY_MAX));
   markPersisted("settings");
   LoggingService.log("VERDE", "OPERACION_EXITOSA", "INFO", "Copia de seguridad guardada (confirmado)", { sessions: p.sessions, packs: p.packs });
   return { ok: true };

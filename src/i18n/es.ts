@@ -938,6 +938,8 @@ export const es = {
       title: "Copia de seguridad",
       body: "Guarda todos tus datos de Dual Tracker en un archivo cifrado con contraseña. Sirve para recuperarlos en este u otro teléfono.",
       lastCreated: "Última copia creada: {date}",
+      historyTitle: "Copias recientes confirmadas",
+      historyItem: "{date} · {sessions} jornadas · {packs} expedientes",
       never: "Aún no has creado ninguna copia.",
       contents: "En este teléfono hay {sessions} jornadas, {sites} destinos y {packs} expedientes.",
       passphrase: "Contraseña de la copia",

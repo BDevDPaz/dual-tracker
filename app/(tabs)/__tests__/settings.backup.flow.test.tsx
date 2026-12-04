@@ -68,6 +68,7 @@ describe("Ajustes · copia de seguridad", () => {
       fireEvent.press(screen.getByText(t("settings.backup.savedYes")));
     });
     await waitFor(() => expect(screen.getByTestId("backup-last").props.children).toMatch(/^Última copia creada: /));
+    expect(await screen.findByTestId("backup-history")).toBeTruthy();
     expect((await PersistenceService.getKv<{ atMs: number }>("backup.last_created"))?.atMs).toBe(time.now());
     expect(Store.getState().feedback.pending.some((f) => f.code === "BACKUP_CREATED")).toBe(true);
   });
