@@ -582,6 +582,8 @@ export const en: Dictionary = {
     generating: "Generating evidence pack…",
     generatePdf: "Generate PDF",
     generatePdfHint: "For the range on screen. It does not seal the week.",
+    exportCsv: "Export CSV",
+    exportCsvHint: "Excel-compatible spreadsheet (UTF-8). It does not seal the week.",
     shareEmployee: "Share employee receipt",
     shareEmployer: "Share employer pack",
     notLatestTitle: "There is a newer pack",

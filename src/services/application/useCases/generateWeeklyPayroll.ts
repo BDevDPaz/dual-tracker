@@ -15,6 +15,7 @@ import { PayrollEngineService } from "../../domain/PayrollEngineService";
 import { companyWithTerms, termsFromPack } from "../../domain/payrollTerms";
 import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
 import { EvidencePackService } from "../../evidence/EvidencePackService";
+import { buildPayrollRangeCsv } from "../../evidence/reportCsv";
 import { ReportService } from "../../evidence/ReportService";
 import type { ReportInput } from "../../evidence/reportTemplates";
 import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
@@ -154,4 +155,34 @@ export async function exportRangePdf(
   const shared = await ReportService.share(rendered.uri);
   if (!shared) return { ok: false, code: "SHARE_UNAVAILABLE" };
   return { ok: true, uri: rendered.uri, name: rendered.name };
+}
+
+export async function exportRangeCsv(
+  start: number,
+  end: number,
+): Promise<{ ok: true; uri: string; name: string } | { ok: false; code: RangeError | "EMPTY_PERIOD" | "SHARE_UNAVAILABLE" }> {
+  const preview = await previewPayrollRange(start, end);
+  if (!preview.ok) return preview;
+  const weeks = preview.data.weeks;
+  const combined = combineWeekStatements(weeks.map((week) => week.statement));
+  if (!combined || combined.sessionIds.length === 0) return { ok: false, code: "EMPTY_PERIOD" };
+
+  const settings = await SettingsService.load();
+  const from = weeks[0].start;
+  const to = weeks[weeks.length - 1].end;
+  const sessions = await PersistenceService.listSessions({ from, to, overlapping: true });
+  const ids = new Set(combined.sessionIds);
+  const included = sessions.filter((session) => ids.has(session.id));
+  const sites = await PersistenceService.listSites({ includeArchived: true });
+  const lang = settings.profile.language === "en" ? "en" : "es";
+  const csv = buildPayrollRangeCsv({
+    statement: { ...combined, packHash: null },
+    sessions: included,
+    sites,
+    locale: lang,
+  });
+  const written = ReportService.writeCsv(`DualTracker_${rangeFileId(start, end)}_export`, csv);
+  const shared = await ReportService.shareCsv(written.uri);
+  if (!shared) return { ok: false, code: "SHARE_UNAVAILABLE" };
+  return { ok: true, uri: written.uri, name: written.name };
 }

@@ -108,6 +108,29 @@ export const ReportService = {
   },
 
   /** Comparte un JSON (informe de incidente del ledger, spec v1.3 §5.5). */
+  /** Escribe un CSV temporal en caché para compartir (no sella ni entra al expediente). */
+  writeCsv(fileName: string, csvContent: string): { uri: string; name: string } {
+    const name = safeFileName(fileName, "csv");
+    const dir = new Directory(Paths.cache, "exports");
+    if (!dir.exists) dir.create({ intermediates: true });
+    const f = new File(dir, name);
+    if (f.exists) f.delete();
+    f.create();
+    f.write(csvContent);
+    return { uri: f.uri, name };
+  },
+
+  async shareCsv(uri: string): Promise<boolean> {
+    try {
+      if (!(await Sharing.isAvailableAsync())) return false;
+      await Sharing.shareAsync(uri, { UTI: "public.comma-separated-values-text", mimeType: "text/csv" });
+      return true;
+    } catch (error) {
+      LoggingService.log("ROJO", "ERROR_CRITICO", "ERROR", "Fallo al compartir CSV", serializeError(error));
+      return false;
+    }
+  },
+
   async shareJson(uri: string): Promise<boolean> {
     try {
       if (!(await Sharing.isAvailableAsync())) return false;

@@ -53,7 +53,7 @@ import {
   exportSupportDiagnostic,
   importAppBackup,
   previewBackupImport,
-  exportRangePdf,
+  exportRangeCsv, exportRangePdf,
   generateWeeklyPayroll,
   provisionAdminPin,
   requestCalendarChange,
@@ -405,6 +405,11 @@ export async function routeIntent(intent: ViewIntent): Promise<IntentResult<unkn
       case "EXPORT_RANGE_PDF": {
         const r = await exportRangePdf(intent.periodStart, intent.periodEnd);
         if (r.ok) FeedbackService.emit("RANGE_PDF_SHARED");
+        return r.ok ? { ok: true, data: { uri: r.uri, name: r.name } } : report(r);
+      }
+      case "EXPORT_RANGE_CSV": {
+        const r = await exportRangeCsv(intent.periodStart, intent.periodEnd);
+        if (r.ok) FeedbackService.emit("RANGE_CSV_SHARED");
         return r.ok ? { ok: true, data: { uri: r.uri, name: r.name } } : report(r);
       }
       case "EXPORT_PACK": {
