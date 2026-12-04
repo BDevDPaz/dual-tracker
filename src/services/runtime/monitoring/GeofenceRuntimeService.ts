@@ -47,6 +47,7 @@ import {
   clampSampleTimestamp,
   classifyExitReading,
   effectiveJumpMeters,
+  isExtremeDeparture,
   isFarOutside,
   movementIssue,
   osGeofenceRadius,
@@ -1086,9 +1087,11 @@ export const GeofenceRuntimeService = {
       strikes += 1;
       await PersistenceService.setKv(KV_KEYS.PENDING_EXIT, { ...pending, strikes, lastReadingAtMs: nowMs });
     }
+    const extreme = reading === "outside" && !!fix && isExtremeDeparture(dist, ctx.target.radiusM, fix.accuracyM, fix.mocked);
     const gate = confirmExitDecision({
       zone: reading === "outside" ? "outside" : "unknown",
       far: reading === "outside" && far,
+      extremeDeparture: extreme,
       dwellMs: dwell,
       elapsedMs: nowMs - pending.firstExitAtMs,
       debounceMs: 0,
@@ -1135,7 +1138,7 @@ export const GeofenceRuntimeService = {
       siteId: pending.siteId,
       accuracyM: fix?.accuracyM ?? null,
       accepted: r.ok,
-      reason: r.ok ? null : String(r.code),
+      reason: r.ok ? (extreme ? "EXTREME_DEPARTURE" : null) : String(r.code),
       atMs: nowMs,
     });
     return r.ok;

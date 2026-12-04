@@ -25,6 +25,7 @@ const DEFAULT_EXIT_CONFIRM_STRIKES = 3;
 export function confirmExitDecision(opts: {
   zone: ExitZone;
   far: boolean;
+  extremeDeparture?: boolean;
   dwellMs: number;
   elapsedMs: number;
   debounceMs: number;
@@ -39,7 +40,8 @@ export function confirmExitDecision(opts: {
   const minDwellMs = opts.minDwellMs ?? DEFAULT_MIN_DWELL_BEFORE_EXIT_MS;
   const confirmStrikes = opts.confirmStrikes ?? DEFAULT_EXIT_CONFIRM_STRIKES;
   if (opts.zone === "inside") return "clear";
-  if (opts.dwellMs < minDwellMs && !opts.far) return "clear";
+  if (opts.dwellMs < minDwellMs && !opts.far && !opts.extremeDeparture) return "clear";
+  if (opts.zone === "outside" && opts.extremeDeparture && opts.strikes >= 1) return "confirm";
   if (opts.strikes >= confirmStrikes && opts.zone === "outside") return "confirm";
   return "wait";
 }

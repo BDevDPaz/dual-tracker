@@ -11,6 +11,12 @@ describe("ExitPolicy", () => {
     expect(confirmExitDecision({ zone: "outside", far: false, dwellMs: 120_000, elapsedMs: 0, debounceMs: 0, strikes: 3, pendingReliable: true })).toBe("confirm");
   });
 
+  test("DT-07: extremeDeparture confirma con 1 strike fuera, nunca en unknown ni inside", () => {
+    expect(confirmExitDecision({ zone: "outside", far: true, extremeDeparture: true, dwellMs: 10_000, elapsedMs: 0, debounceMs: 0, strikes: 1, pendingReliable: true })).toBe("confirm");
+    expect(confirmExitDecision({ zone: "unknown", far: false, extremeDeparture: true, dwellMs: 120_000, elapsedMs: 0, debounceMs: 0, strikes: 1, pendingReliable: true })).toBe("wait");
+    expect(confirmExitDecision({ zone: "inside", far: false, extremeDeparture: true, dwellMs: 120_000, elapsedMs: 0, debounceMs: 0, strikes: 1, pendingReliable: true })).toBe("clear");
+  });
+
   test("evaluateExpiredExit: distingue stay_working, keep_open y auto_close", () => {
     expect(evaluateExpiredExit({ dwellMs: 30_000, minDwellMs: 90_000, outside: null })).toBe("stay_working");
     expect(evaluateExpiredExit({ dwellMs: 300_000, minDwellMs: 90_000, outside: false })).toBe("stay_working");
