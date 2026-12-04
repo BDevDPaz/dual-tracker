@@ -15,6 +15,11 @@ export const EXIT_HYSTERESIS_M = 50;
 /** Salida inequívoca: se acepta aunque la llegada sea de hace unos segundos. */
 export const FAR_DEPARTURE_M = 150;
 /**
+ * DT-07: salida a distancia extrema (listo para calibrar tras pruebas de calle RC1).
+ * Con precisión ≤ EXIT_ACCURACY_MAX_M y sin ubicación simulada confirma sin esperar 3 strikes.
+ */
+export const EXTREME_DEPARTURE_M = 1_500;
+/**
  * Los primeros 90 s tras la llegada se ignoran las salidas que no son
  * inequívocas. Android dispara EXIT justo después de ENTER al registrar la
  * geocerca estando ya dentro.
@@ -95,6 +100,20 @@ export function isFarOutside(distM: number, radiusM: number, accuracyM: number |
   if (accuracyM === null || !Number.isFinite(accuracyM) || accuracyM < 0) return false;
   if (accuracyM > radiusM) return false;
   return distM - accuracyM >= radiusM + FAR_DEPARTURE_M;
+}
+
+export function isExtremeDeparture(
+  distM: number,
+  radiusM: number,
+  accuracyM: number | null,
+  mocked = false,
+): boolean {
+  if (mocked) return false;
+  if (!Number.isFinite(distM) || radiusM <= 0) return false;
+  if (accuracyM === null || !Number.isFinite(accuracyM) || accuracyM < 0 || accuracyM > EXIT_ACCURACY_MAX_M) {
+    return false;
+  }
+  return distM - accuracyM >= radiusM + EXTREME_DEPARTURE_M;
 }
 
 /**

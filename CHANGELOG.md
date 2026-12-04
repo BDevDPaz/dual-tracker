@@ -18,6 +18,10 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Deuda técnica DT-07 (`PR-O2C`) — Umbral de salida inequívoca ampliado (listo para calibrar tras RC1)** (2026-12-04, pendiente de medición en Termux sobre la cabeza de rama).
+  - Nueva constante `EXTREME_DEPARTURE_M = 1_500` y función pura `isExtremeDeparture` en `geofencePolicy.ts` (exige precisión `<= EXIT_ACCURACY_MAX_M` y `!mocked`).
+  - `ExitPolicy.confirmExitDecision` acepta señal opcional `extremeDeparture` para confirmar salida en `zone: "outside"` desde el primer strike; `GeofenceRuntimeService.checkPendingExit` la calcula y la anota en `geofenceDiag` como `EXTREME_DEPARTURE`.
+  - Cobertura añadida en `geofencePolicy.test.ts` y `ExitPolicy.test.ts` sin alterar las pruebas existentes de 3 strikes (`geofenceH5.task.test.ts`).
 - **Deuda técnica DT-06 (`PR-O2B`) — Confirmación de inicio tras llegada temprana (optativa)** (2026-12-04, pendiente de medición en Termux sobre la cabeza de rama).
   - Banderas opcionales en `CompanyPolicy` (`requireStartConfirmationOnArrival?: boolean`, `false` por defecto; `scheduledShiftStartHHmm?: string | null`), `bookkeeping.arrivedAtMs` (columna `arrived_at_ms` en esquema v11) e intent `CONFIRM_WORK_START`.
   - Con la bandera apagada, el flujo de llegada es idéntico al actual. Con la bandera encendida, `ARRIVAL_CONFIRMED` en `ESPERANDO` registra `arrivedAtMs` sin activar el reloj laboral ni sumar minutos hasta `CONFIRM_WORK_START`, y `NotificationService.scheduleEarlyArrivalStartPrompt` programa el aviso «¿Ya empezaste?» a la hora configurada.

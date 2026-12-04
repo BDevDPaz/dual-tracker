@@ -1,6 +1,6 @@
 import { confirmExitDecision } from "../../domain/ExitPolicy";
 /** Histéresis y radio mínimo del SO: sin geocerca nativa. */
-import { ANDROID_MIN_OS_RADIUS_M, effectiveJumpMeters, isFarOutside, movementIssue, osGeofenceRadius, presenceZone, shouldArmExit } from "../monitoring/geofencePolicy";
+import { ANDROID_MIN_OS_RADIUS_M, EXTREME_DEPARTURE_M, effectiveJumpMeters, isExtremeDeparture, isFarOutside, movementIssue, osGeofenceRadius, presenceZone, shouldArmExit } from "../monitoring/geofencePolicy";
 
 describe("geofencePolicy", () => {
   test("Android no registra por debajo de 100 m; iOS conserva el radio lógico", () => {
@@ -59,5 +59,14 @@ describe("geofencePolicy", () => {
     expect(movementIssue({ speedMps: null, jumpM: 10_000, jumpDtMs: 5_000 })).toBe("LOCATION_JUMP_DETECTED");
     expect(movementIssue({ speedMps: null, jumpM: 119_980, jumpDtMs: 5 * 60_000 })).toBe("LOCATION_JUMP_DETECTED");
     expect(movementIssue({ speedMps: null, jumpM: 300, jumpDtMs: 5_000 })).toBe("LOCATION_JUMP_DETECTED");
+  });
+
+  test("DT-07: isExtremeDeparture exige precisión <= 50 m, distancia >= radio + EXTREME_DEPARTURE_M y no mocked", () => {
+    expect(EXTREME_DEPARTURE_M).toBe(1_500);
+    expect(isExtremeDeparture(1_650, 100, 20)).toBe(true);
+    expect(isExtremeDeparture(1_550, 100, 20)).toBe(false);
+    expect(isExtremeDeparture(2_000, 100, 51)).toBe(false);
+    expect(isExtremeDeparture(2_000, 100, null)).toBe(false);
+    expect(isExtremeDeparture(2_000, 100, 15, true)).toBe(false);
   });
 });
