@@ -33,6 +33,7 @@ export type FeedbackCode =
   | "PACK_SEALED"
   | "PACK_REUSED"
   | "RANGE_PDF_SHARED"
+  | "RANGE_CSV_SHARED"
   | "BACKUP_CREATED"
   | "BACKUP_RESTORED"
   | "SETTINGS_SAVED"

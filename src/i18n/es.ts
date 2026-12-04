@@ -580,6 +580,8 @@ export const es = {
     generating: "Generando expediente…",
     generatePdf: "Generar PDF",
     generatePdfHint: "Del rango en pantalla. No sella la semana.",
+    exportCsv: "Exportar CSV",
+    exportCsvHint: "Hoja de cálculo compatible con Excel (UTF-8). No sella la semana.",
     shareEmployee: "Compartir comprobante empleado",
     shareEmployer: "Compartir expediente empleador",
     notLatestTitle: "Hay un expediente más nuevo",

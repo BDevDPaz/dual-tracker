@@ -52,6 +52,7 @@ export const MICROCOPY: Record<FeedbackCode, MicrocopyEntry> = {
   BACKUP_CREATED: { kind: "toast", tone: "success", es: { title: "Copia creada", message: "Recuerda la contraseña: sin ella no se puede restaurar." }, en: { title: "Backup created", message: "Remember the password: without it the backup cannot be restored." } },
   BACKUP_RESTORED: { kind: "toast", tone: "success", es: { title: "Datos restaurados", message: "Los datos de este teléfono ahora son los de la copia." }, en: { title: "Data restored", message: "The data on this phone now comes from the backup." } },
   RANGE_PDF_SHARED: { kind: "toast", tone: "success", es: { title: "PDF listo", message: "Se abrió compartir. Esta copia no sella la semana." }, en: { title: "PDF ready", message: "Share is open. This copy does not seal the week." } },
+  RANGE_CSV_SHARED: { kind: "toast", tone: "success", es: { title: "CSV listo", message: "Se abrió compartir. Esta copia no sella la semana." }, en: { title: "CSV ready", message: "Share is open. This copy does not seal the week." } },
   SETTINGS_SAVED: { kind: "toast", tone: "success", es: { title: "Ajustes guardados", message: "" }, en: { title: "Settings saved", message: "" } },
   ADMIN_UNLOCKED: { kind: "toast", tone: "success", es: { title: "Modo administrador", message: "Desbloqueado temporalmente." }, en: { title: "Admin mode", message: "Temporarily unlocked." } },
   ADMIN_LOCKED: { kind: "toast", tone: "info", es: { title: "Modo administrador cerrado", message: "" }, en: { title: "Admin mode locked", message: "" } },

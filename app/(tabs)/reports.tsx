@@ -78,6 +78,7 @@ export default function ReportsScreen() {
   const { busy: exporting, run: runExport } = useBusyAction();
   const { busy: sharing, run: runShare } = useBusyAction();
   const { busy: printing, run: runPdf } = useBusyAction();
+  const { busy: exportingCsv, run: runCsv } = useBusyAction();
   const calendar = selectCalendarHistory(state);
   const settings = selectSettings(state);
 
@@ -321,11 +322,21 @@ export default function ReportsScreen() {
               iconName="document-outline"
               variant="secondary"
               isLoading={printing}
-              disabled={printing || sealing}
+              disabled={printing || exportingCsv || sealing}
               accessibilityHint={t("reports.generatePdfHint")}
               onPress={() => void runPdf(() => emit({ type: "EXPORT_RANGE_PDF", periodStart: requested.start, periodEnd: requested.end }))}
             />
             <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("reports.generatePdfHint")}</Text>
+            <Button
+              label={t("reports.exportCsv")}
+              iconName="grid-outline"
+              variant="secondary"
+              isLoading={exportingCsv}
+              disabled={printing || exportingCsv || sealing}
+              accessibilityHint={t("reports.exportCsvHint")}
+              onPress={() => void runCsv(() => emit({ type: "EXPORT_RANGE_CSV", periodStart: requested.start, periodEnd: requested.end }))}
+            />
+            <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("reports.exportCsvHint")}</Text>
           </View>
         ) : null}
 

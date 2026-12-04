@@ -18,6 +18,10 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Deuda técnica DT-02 (`PR-O1B`) — Exportación CSV compatible con Excel ES/EN** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama). Sin cambios en sellos ni hashes.
+  - Nuevo generador puro `src/services/evidence/reportCsv.ts` (BOM UTF-8, delimitador `;` en ES / `,` en EN, escape RFC 4180 y defensa contra inyección de fórmulas).
+  - Nuevo caso de uso `exportRangeCsv` (`generateWeeklyPayroll.ts`), `ReportService.writeCsv`/`shareCsv`, intent `EXPORT_RANGE_CSV` (`intentRouter.ts`) y botón secundario «Exportar CSV» en Reportes (`app/(tabs)/reports.tsx`).
+  - Pruebas nuevas en `src/services/evidence/__tests__/reportCsv.test.ts` (4 tests).
 - **Deuda técnica DT-01 (`PR-O1A`) — Tope de re-preguntas de permisos en el alta** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama).
   - Nueva constante `MAX_PERMISSION_PROMPTS = 2` (`src/config/provisional.ts`) y campo `permissionPromptCounts` en `DevicePreferences` (`KV_KEYS.DEVICE`).
   - `REQUEST_PERMISSION` (`intentRouter.ts`) incrementa el contador por permiso en `SettingsService` y `PermissionsStep` oculta el diálogo del sistema al alcanzar el tope, dejando solo el acceso directo a Ajustes del SO.

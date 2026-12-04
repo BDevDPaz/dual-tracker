@@ -101,6 +101,9 @@ Verificado por tests y código el 2026-11-25. **Ningún punto de esta lista est�
   - Medido por Byron en Termux sobre `9c90e2b` (cabeza de la rama del #74, fusionada como `10a48cac`): `test:domain` 553/553 tests en 68 suites; suite completa 1329/1329 tests en 182 suites; 2/2 snapshots; `tsc` limpio; `disclosureB2` 16/16; `npm run audit:theme` 0 hallazgos en 156 archivos; `npm run check:dates` 119/119 (`git diff 9c90e2b 10a48cac` vacío; 7/7 archivos). Pendiente: revisión legal del texto y prueba en teléfono.
 
 ### En progreso
+- **Deuda técnica Ola 1 — `PR-O1B` (`DT-02`: Exportación CSV compatible con Excel ES/EN)** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama):
+  - `src/services/evidence/reportCsv.ts`, `ReportService.writeCsv`/`shareCsv`, `exportRangeCsv`, `EXPORT_RANGE_CSV` y botón secundario «Exportar CSV» en `app/(tabs)/reports.tsx`.
+  - Tests nuevos en `src/services/evidence/__tests__/reportCsv.test.ts` (4 tests).
 - **Deuda técnica Ola 1 — `PR-O1A` (`DT-01`: Tope de re-preguntas de permisos)** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama):
   - `docs/DEUDA_TECNICA.md` incorporado con el plan técnico completo (Olas 1–4).
   - `MAX_PERMISSION_PROMPTS = 2`, `DevicePreferences.permissionPromptCounts`, `canPromptPermission` (`src/utils/permissionChain.ts`) y derivación directa a Ajustes en `PermissionsStep`.

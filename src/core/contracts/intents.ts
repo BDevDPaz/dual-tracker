@@ -230,6 +230,7 @@ export type ViewIntent =
   | { type: "EXPORT_PACK"; periodStart: number; periodEnd: number }
   /** PDF del rango en pantalla. No sella la semana ni escribe un expediente. */
   | { type: "EXPORT_RANGE_PDF"; periodStart: number; periodEnd: number }
+  | { type: "EXPORT_RANGE_CSV"; periodStart: number; periodEnd: number }
   // Ajustes
   | { type: "SAVE_SETTINGS"; patch: import("./settings").SettingsPatch }
   /** Cambia el idioma al momento y lo persiste, sin el resto del formulario de Ajustes. */
