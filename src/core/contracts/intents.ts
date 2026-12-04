@@ -27,6 +27,7 @@ export type SessionIntent =
   | { type: "START_DAY"; siteId: number; clientId?: string | null; note?: string | null }
   | { type: "CANCEL_DAY" }
   | { type: "ARRIVAL_CONFIRMED"; fact?: SpatialFact; manualArrival?: boolean }
+  | { type: "CONFIRM_WORK_START" }
   | { type: "LUNCH_START"; kind?: "LUNCH" | "REST" }
   | { type: "RESUME" }
   | { type: "TRANSFER_START"; toSiteId: number; purpose?: "ERRAND" }
@@ -168,6 +169,7 @@ export type ViewIntent =
   | { type: "START_DAY"; siteId: number; clientId?: string | null; note?: string | null }
   | { type: "CANCEL_DAY" }
   | { type: "CONFIRM_ARRIVAL" }
+  | { type: "CONFIRM_WORK_START" }
   | { type: "START_LUNCH" }
   | { type: "START_REST" }
   | { type: "RESUME" }
@@ -326,6 +328,7 @@ export const VIEW_TO_SESSION_INTENT: Partial<Record<ViewIntentType, SessionInten
   START_DAY: "START_DAY",
   CANCEL_DAY: "CANCEL_DAY",
   CONFIRM_ARRIVAL: "ARRIVAL_CONFIRMED",
+  CONFIRM_WORK_START: "CONFIRM_WORK_START",
   START_LUNCH: "LUNCH_START",
   START_REST: "LUNCH_START",
   RESUME: "RESUME",

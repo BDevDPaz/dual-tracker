@@ -18,6 +18,10 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Deuda técnica DT-06 (`PR-O2B`) — Confirmación de inicio tras llegada temprana (optativa)** (2026-12-04, pendiente de medición en Termux sobre la cabeza de rama).
+  - Banderas opcionales en `CompanyPolicy` (`requireStartConfirmationOnArrival?: boolean`, `false` por defecto; `scheduledShiftStartHHmm?: string | null`), `bookkeeping.arrivedAtMs` (columna `arrived_at_ms` en esquema v11) e intent `CONFIRM_WORK_START`.
+  - Con la bandera apagada, el flujo de llegada es idéntico al actual. Con la bandera encendida, `ARRIVAL_CONFIRMED` en `ESPERANDO` registra `arrivedAtMs` sin activar el reloj laboral ni sumar minutos hasta `CONFIRM_WORK_START`, y `NotificationService.scheduleEarlyArrivalStartPrompt` programa el aviso «¿Ya empezaste?» a la hora configurada.
+  - Controles en zona admin de `app/(tabs)/settings.tsx`, tarjeta «Iniciar trabajo ahora» en `app/(tabs)/index.tsx` y pruebas nuevas en `src/services/domain/__tests__/earlyArrivalConfirmation.test.ts`.
 - **Deuda técnica DT-05 (`PR-O2A`) — Asincronía GPS explícita** (2026-12-03, pendiente de medición en Termux sobre la cabeza de rama).
   - Nuevo estado persistido `SessionRecord.bookkeeping.gpsAsync` (`ARRIVAL_PENDING` / `EXIT_PENDING` con `sinceMs` y `lastAccuracyM`, columna `gps_async_json` en esquema v10) e intenciones/asientos `GPS_ASYNC_ENTERED` y `GPS_ASYNC_RESOLVED` sin alterar `SessionState`, `integrityClass` ni `PayrollEngineService`.
   - `GeofenceRuntimeService` deduplica el episodio al descartar fixes imprecisos y lo limpia al recibir un fix confiable; `sessionMachine` lo limpia automáticamente en `ARRIVAL_CONFIRMED`, `EXIT_DETECTED`, `STAY_WORKING`, `CANCEL_DAY` y cierres; `sessionReplay` reconstruye ambos asientos como `MATCH`.

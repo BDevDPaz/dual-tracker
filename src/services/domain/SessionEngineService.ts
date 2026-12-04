@@ -453,6 +453,20 @@ export const SessionEngineService = {
           nowMs,
           periodPolicy,
         );
+        if (
+          intent.type === "ARRIVAL_CONFIRMED" &&
+          saved.domainStatus === "ESPERANDO" &&
+          saved.bookkeeping.arrivedAtMs != null &&
+          saved.actualStartAtMs === null
+        ) {
+          await NotificationService.scheduleEarlyArrivalStartPrompt(
+            saved.id,
+            settings.company.scheduledShiftStartHHmm,
+            nowMs,
+          ).catch((error) => {
+            LoggingService.log("NARANJA", "NOTIFICACION", "WARN", "No se pudo programar aviso de inicio temprano", serializeError(error));
+          });
+        }
         if (intent.type === "LUNCH_START" && out.reason === "LUNCH_STARTED" && saved.lunch.startAtMs) {
           await NotificationService.scheduleLunchResume(saved.id, saved.lunch.startAtMs).catch((error) => {
             LoggingService.log("NARANJA", "NOTIFICACION", "WARN", "No se pudo programar N12", serializeError(error));

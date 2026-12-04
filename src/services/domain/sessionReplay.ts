@@ -30,6 +30,7 @@ const REPLAYABLE = new Set<string>([
   "START_DAY",
   "CANCEL_DAY",
   "ARRIVAL_CONFIRMED",
+  "CONFIRM_WORK_START",
   "LUNCH_START",
   "RESUME",
   "TRANSFER_START",
@@ -99,6 +100,8 @@ function intentOf(entry: LedgerEntry, data: Record<string, unknown>): SessionInt
         ...(data.fact ? { fact: factOf(data, sessionId, "ENTER") } : {}),
         ...(data.manualArrival === true ? { manualArrival: true as const } : {}),
       };
+    case "CONFIRM_WORK_START":
+      return { type: "CONFIRM_WORK_START" };
     case "LUNCH_START":
       return { type: "LUNCH_START", ...(data.kind === "REST" ? { kind: "REST" as const } : {}) };
     case "RESUME":
