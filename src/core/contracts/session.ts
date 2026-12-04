@@ -135,6 +135,20 @@ export interface PayrollCompliance {
   shiftExtended?: boolean;
 }
 
+/** DT-08: tramo homogéneo de jornada (trabajo en sitio o traslado). */
+export type WorkSegmentKind = "SITE_WORK" | "TRANSIT" | "TRANSIT_CANCELLED";
+
+export interface WorkSegment {
+  id: string;
+  kind: WorkSegmentKind;
+  siteId: number | null;
+  startAtMs: number;
+  endAtMs: number | null;
+  paid: boolean;
+  rateMultiplier: number;
+  countsTowardOvertime: boolean;
+}
+
 /** Tramo de traslado entre sitios (TransitPolicy, Propuesta §5.6). */
 export interface TransitSegment {
   id: string;
@@ -213,6 +227,8 @@ export interface SessionRecord {
   lunch: LunchRecord;
   totalPausedMs: number;
   transitSegments: TransitSegment[];
+  /** DT-08: proyección homogénea opcional de tramos sin solape (ver deriveWorkSegments). */
+  segments?: WorkSegment[];
   integrityClass: IntegrityClass;
   policyId: string;
 

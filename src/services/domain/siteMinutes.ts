@@ -4,7 +4,7 @@
  * migas atribuían el traslado al sitio de salida (83 en vez de 73).
  */
 import type { SessionRecord } from "../../core/contracts";
-import { originSiteId } from "./siteVisits";
+import { deriveWorkSegments } from "./workSegments";
 
 export interface SiteMinutes {
   siteId: number;
@@ -55,25 +55,10 @@ export function siteMinutesFromSession(session: SessionRecord, nowMs: number): S
     if (net > 0) acc.set(siteId, (acc.get(siteId) ?? 0) + net);
   };
 
-  const segs = session.transitSegments
-    .filter((t) => !t.suppressed)
-    .slice()
-    .sort((a, b) => a.startAtMs - b.startAtMs);
-  let cursor = start;
-  let site: number | null = originSiteId(session);
-  for (const t of segs) {
-    const legStart = Math.min(Math.max(t.startAtMs, cursor), end);
-    if (legStart > cursor) add(site, cursor, legStart);
-    const legEnd = t.endAtMs === null ? end : Math.min(Math.max(t.endAtMs, cursor), end);
-    cursor = Math.max(cursor, legEnd);
-    if (t.endAtMs === null) {
-      cursor = end;
-      site = null;
-      break;
-    }
-    site = t.cancelled ? (t.fromSiteId ?? site) : t.toSiteId;
+  for (const seg of deriveWorkSegments(session, undefined, end)) {
+    if (seg.kind !== "SITE_WORK") continue;
+    add(seg.siteId, seg.startAtMs, seg.endAtMs ?? end);
   }
-  if (cursor < end && site !== null && session.domainStatus !== "TRASLADO") add(site, cursor, end);
 
   return [...acc.entries()]
     .map(([siteId, ms]) => ({ siteId, minutes: Math.round(ms / 60_000) }))
