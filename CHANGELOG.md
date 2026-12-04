@@ -18,6 +18,10 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Deuda técnica DT-08 (`PR-O3A`) — Tramos homogéneos en nómina (`WorkSegment`)** (2026-12-04, pendiente de medición en Termux sobre la cabeza de rama).
+  - Contrato `WorkSegment` (`SITE_WORK` | `TRANSIT` | `TRANSIT_CANCELLED`) y campo aditivo opcional `SessionRecord.segments` (`src/core/contracts/session.ts`).
+  - Nuevo adaptador puro `src/services/domain/workSegments.ts` (`deriveWorkSegments` y `validateWorkSegments`): garantiza orden cronológico sin solape y como máximo un tramo abierto al final manteniendo compatibilidad 1:1 con `transitSegments[]` y packs v1–v6.
+  - `PayrollEngineService.ts`, `siteMinutes.ts` y `periodSlice.ts` consumen `deriveWorkSegments` como fuente estructural única; pruebas nuevas en `src/services/domain/__tests__/workSegments.test.ts`.
 - **Deuda técnica DT-07 (`PR-O2C`) — Umbral de salida inequívoca ampliado (listo para calibrar tras RC1)** (2026-12-04, pendiente de medición en Termux sobre la cabeza de rama).
   - Nueva constante `EXTREME_DEPARTURE_M = 1_500` y función pura `isExtremeDeparture` en `geofencePolicy.ts` (exige precisión `<= EXIT_ACCURACY_MAX_M` y `!mocked`).
   - `ExitPolicy.confirmExitDecision` acepta señal opcional `extremeDeparture` para confirmar salida en `zone: "outside"` desde el primer strike; `GeofenceRuntimeService.checkPendingExit` la calcula y la anota en `geofenceDiag` como `EXTREME_DEPARTURE`.

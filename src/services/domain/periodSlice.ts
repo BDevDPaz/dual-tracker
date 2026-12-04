@@ -6,6 +6,7 @@
 import type { SessionRecord } from "../../core/contracts";
 import type { CalendarHistory } from "../../utils/dateUtils";
 import { segmentInterval, sessionEndMs } from "./segmentation";
+import { deriveWorkSegments } from "./workSegments";
 
 const MIN = 60_000;
 
@@ -36,8 +37,10 @@ export function periodSliceOf(
   history: CalendarHistory,
   nowMs: number,
 ): PeriodSlice | null {
-  const startMs = session.actualStartAtMs ?? session.declaredStartAtMs;
-  const endMs = sessionEndMs(session, nowMs);
+  const workSegs = deriveWorkSegments(session, undefined, nowMs);
+  const startMs = workSegs.length ? workSegs[0].startAtMs : (session.actualStartAtMs ?? session.declaredStartAtMs);
+  const lastSeg = workSegs.length ? workSegs[workSegs.length - 1] : null;
+  const endMs = lastSeg ? (lastSeg.endAtMs ?? sessionEndMs(session, nowMs)) : sessionEndMs(session, nowMs);
   const segs = segmentInterval(startMs, endMs, history, session.bookkeeping.recordedTimeZone).filter((seg) => seg.startMs >= periodStart && seg.startMs <= periodEnd);
   if (!segs.length) return null;
   const displayStartMs = segs[0].startMs;

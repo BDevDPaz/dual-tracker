@@ -40,6 +40,7 @@ import { computeSegmentMinutes, deductibleLunchMinutes, sessionEndMs } from "./s
 import { getPayrollPolicy } from "./payrollPolicies";
 import { latestPeriodPack } from "./payrollTerms";
 import { TransitPolicyService } from "./TransitPolicyService";
+import { deriveWorkSegments } from "./workSegments";
 
 const MS_PER_MIN = 60000;
 /** Dólares de una línea: centavos enteros half-up, no `(minutos/60)*tarifa` en float. */
@@ -120,23 +121,32 @@ export function computeSessionMinutes(
     lunchMinutes += extra.minutes;
   }
 
-  // Tránsito
+  // Tránsito (DT-08: derivado desde tramos homogéneos sin solape)
   let transitPaidMinutes = 0;
   let transitOtMinutes = 0;
   let transitUnpaidMinutes = 0;
   let transitRateMultiplier = company.transitRateMultiplier;
   let transitClipped = false;
   const cancelledTransits: { minutes: number; endAtMs: number; note: string | null }[] = [];
+  const rawTransitById = new Map(session.transitSegments.map((t) => [t.id, t]));
   for (const seg of session.transitSegments) {
     if (seg.suppressed || (seg.cancelled && seg.paid !== true)) continue;
-    const minutes = TransitPolicyService.boundedMinutes(seg, startMs, endMs);
     if (seg.clipped || TransitPolicyService.overlapsOutside(seg, startMs, endMs)) transitClipped = true;
-    const decision = TransitPolicyService.decide(seg, company);
-    if (decision.paid) {
+  }
+  const workSegs = deriveWorkSegments(session, company, endMs);
+  for (const w of workSegs) {
+    if (w.kind === "SITE_WORK") continue;
+    const raw = rawTransitById.get(w.id);
+    if (w.kind === "TRANSIT_CANCELLED" && !w.paid) continue;
+    const wEnd = w.endAtMs ?? endMs;
+    const minutes = wEnd > w.startAtMs ? Math.round((wEnd - w.startAtMs) / MS_PER_MIN) : 0;
+    if (w.paid) {
       transitPaidMinutes += minutes;
-      transitRateMultiplier = decision.rateMultiplier;
-      if (decision.countsTowardOvertime) transitOtMinutes += minutes;
-      if (seg.cancelled && minutes > 0) cancelledTransits.push({ minutes, endAtMs: seg.endAtMs ?? endMs, note: seg.cancelNote ?? null });
+      transitRateMultiplier = w.rateMultiplier;
+      if (w.countsTowardOvertime) transitOtMinutes += minutes;
+      if (w.kind === "TRANSIT_CANCELLED" && minutes > 0) {
+        cancelledTransits.push({ minutes, endAtMs: wEnd, note: raw?.cancelNote ?? null });
+      }
     } else {
       transitUnpaidMinutes += minutes;
     }
