@@ -86,6 +86,7 @@ export interface DbSessionRow {
   hourly_rate_snapshot?: number | null;
   compliance_json?: string | null;
   gps_async_json?: string | null;
+  arrived_at_ms?: number | null;
 }
 
 export interface DbSiteRow {
@@ -245,6 +246,7 @@ export async function rowToSession(row: DbSessionRow): Promise<SessionRecord> {
       ...(validRate(row.hourly_rate_snapshot) ? { hourlyRateSnapshot: Number(row.hourly_rate_snapshot) } : {}),
       ...complianceField(row.compliance_json),
       ...gpsAsyncField(row.gps_async_json),
+      ...(typeof row.arrived_at_ms === "number" ? { arrivedAtMs: row.arrived_at_ms } : {}),
       isDeleted: Boolean(row.is_deleted),
       cancelled: Boolean(row.cancelled),
       lastPauseStartMs: ms(row.last_pause_start_ms),
@@ -297,6 +299,7 @@ export const SESSION_COLUMNS = [
   "hourly_rate_snapshot",
   "compliance_json",
   "gps_async_json",
+  "arrived_at_ms",
 ] as const;
 
 /**
@@ -339,6 +342,7 @@ export function sessionToParams(s: SessionRecord, noteStored: string | null): (s
     validRate(b.hourlyRateSnapshot) ? Number(b.hourlyRateSnapshot) : null,
     b.compliance && Object.keys(b.compliance).length ? JSON.stringify(b.compliance) : null,
     b.gpsAsync ? JSON.stringify(b.gpsAsync) : null,
+    typeof b.arrivedAtMs === "number" ? b.arrivedAtMs : null,
   ];
 }
 

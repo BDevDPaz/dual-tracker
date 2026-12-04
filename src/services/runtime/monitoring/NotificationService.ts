@@ -27,7 +27,7 @@ import { KV_KEYS } from "../../persistence/schema";
 import { SettingsService } from "../../persistence/SettingsService";
 import { StoreActions } from "../../../core/store";
 import { criticalKindsOf, recordCriticalNotice, type CriticalNoticeKind } from "./criticalNotices";
-import { autoCloseContent, daySummaryContent, extendShiftContent, lunchResumeContent, LUNCH_RESUME_AFTER_MS, orphanNoticeContent } from "./dayNotices";
+import { autoCloseContent, daySummaryContent, earlyArrivalStartContent, extendShiftContent, lunchResumeContent, LUNCH_RESUME_AFTER_MS, orphanNoticeContent } from "./dayNotices";
 
 const DAILY_REMINDER_ID = "dualtracker-daily-reminder";
 const exitNotificationId = (sessionId: number) => `dualtracker-exit-${sessionId}`;
@@ -175,6 +175,9 @@ async function ensureCategories(): Promise<void> {
   await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.LUNCH_RESUME, [
     { identifier: NOTIFICATION_ACTIONS.RESUME, buttonTitle: t("notifications.actionResume"), options: { opensAppToForeground: false } },
   ]);
+  await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.EARLY_ARRIVAL_START, [
+    { identifier: NOTIFICATION_ACTIONS.CONFIRM_WORK_START, buttonTitle: t("notifications.actionStartWorkNow"), options: { opensAppToForeground: false } },
+  ]);
   await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.EXIT_DETECTION, [
     button(NOTIFICATION_ACTIONS.END_SESSION, t("notifications.actionDoneToday")),
     button(NOTIFICATION_ACTIONS.OTHER_WORK, t("notifications.actionOtherWork"), true),
@@ -278,6 +281,7 @@ async function handleResponse(response: Notifications.NotificationResponse): Pro
       action === NOTIFICATION_ACTIONS.END_SESSION ||
       action === NOTIFICATION_ACTIONS.ERRAND ||
       action === NOTIFICATION_ACTIONS.RESUME ||
+      action === NOTIFICATION_ACTIONS.CONFIRM_WORK_START ||
       action === NOTIFICATION_ACTIONS.TRANSIT_BACK ||
       action === NOTIFICATION_ACTIONS.TRANSIT_ARRIVED ||
       action === NOTIFICATION_ACTIONS.FINISH_SHIFT;
@@ -367,6 +371,9 @@ async function handleResponse(response: Notifications.NotificationResponse): Pro
         break;
       case NOTIFICATION_ACTIONS.RESUME:
         if (sessionId) await intentSink?.({ type: "RESUME" }, sessionId);
+        break;
+      case NOTIFICATION_ACTIONS.CONFIRM_WORK_START:
+        if (sessionId) await intentSink?.({ type: "CONFIRM_WORK_START" }, sessionId);
         break;
       default:
         if (action === Notifications.DEFAULT_ACTION_IDENTIFIER) {
@@ -651,6 +658,40 @@ export const NotificationService = {
       identifier: `dualtracker-orphan-${sessionId}`,
       categoryIdentifier: NOTIFICATION_CATEGORIES.ORPHAN_REVIEW,
     });
+  },
+
+  /** DT-06: programa «¿Ya empezaste?» a la hora programada si sigue en el futuro. */
+  async scheduleEarlyArrivalStartPrompt(
+    sessionId: number,
+    scheduledHHmm: string | null | undefined,
+    nowMs = TimeAuthorityService.now(),
+  ): Promise<boolean> {
+    const raw = (scheduledHHmm ?? "").trim();
+    const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(raw);
+    if (!match) return false;
+    const target = new Date(nowMs);
+    target.setHours(Number(match[1]), Number(match[2]), 0, 0);
+    if (target.getTime() <= nowMs) return false;
+    if ((await NotificationService.getPermission()) !== "granted") return false;
+    await ensureCategories().catch(() => {});
+    const notice = earlyArrivalStartContent();
+    try {
+      await Notifications.scheduleNotificationAsync({
+        identifier: `dualtracker-early-start-${sessionId}`,
+        content: {
+          title: notice.title,
+          body: notice.body,
+          data: { kind: "EARLY_ARRIVAL_START", sessionId, actions: notice.actions },
+          sound: true,
+          categoryIdentifier: NOTIFICATION_CATEGORIES.EARLY_ARRIVAL_START,
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: target },
+      });
+      return true;
+    } catch (error) {
+      LoggingService.log("ROJO", "ERROR_CRITICO", "ERROR", "No se pudo programar aviso de inicio temprano", serializeError(error));
+      return false;
+    }
   },
 
   /** N12, +30 min desde el inicio del almuerzo. */

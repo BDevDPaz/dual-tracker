@@ -321,7 +321,7 @@ function closeRecord(s: SessionRecord, endMs: number, company: CompanyPolicy): S
     lunch,
     totalPausedMs: s.totalPausedMs + pauseExtra,
     transitSegments: closeOpenSegment(s, endMs, company),
-    bookkeeping: { ...s.bookkeeping, lastPauseStartMs: null, pauses: closeOpenPause(s, endMs), gpsAsync: null },
+    bookkeeping: { ...s.bookkeeping, lastPauseStartMs: null, pauses: closeOpenPause(s, endMs), gpsAsync: null, arrivedAtMs: null },
   };
 }
 
@@ -630,7 +630,7 @@ export function transition(
         ...open,
         domainStatus: "CERRADA",
         endAtMs: now,
-        bookkeeping: { ...open.bookkeeping, cancelled: true, gpsAsync: null },
+        bookkeeping: { ...open.bookkeeping, cancelled: true, gpsAsync: null, arrivedAtMs: null },
       };
       return ok(open, next, ctx, "CANCELLED_BEFORE_ARRIVAL", [sync(next, null)], "DAY_CANCELLED");
     }
@@ -648,6 +648,19 @@ export function transition(
       const at = intent.fact?.timestampMs ?? now;
       const seg = openSegment(open);
       const manualArrival = intent.manualArrival === true;
+      if (open.domainStatus === "ESPERANDO" && ctx.company.requireStartConfirmationOnArrival === true) {
+        const next: SessionRecord = {
+          ...open,
+          domainStatus: "ESPERANDO",
+          bookkeeping: {
+            ...open.bookkeeping,
+            arrivedAtMs: open.bookkeeping.arrivedAtMs ?? at,
+            gpsAsync: null,
+            ...(manualArrival ? { compliance: { ...open.bookkeeping.compliance, manualArrival: true } } : {}),
+          },
+        };
+        return ok(open, next, ctx, "ARRIVAL_RECORDED_AWAITING_START", [sync(next, next.siteId)], null);
+      }
       const next: SessionRecord = {
         ...open,
         domainStatus: "ACTIVA",
@@ -659,11 +672,33 @@ export function transition(
           firstExitAtMs: null,
           firstExitReliable: null,
           gpsAsync: null,
+          arrivedAtMs: null,
           ...(manualArrival ? { compliance: { ...open.bookkeeping.compliance, manualArrival: true } } : {}),
         },
       };
       const reason = ctx.actor === "GEOFENCE" ? "AUTO_CHECKIN_GEOFENCE_ENTRY" : "MANUAL_ARRIVAL_CONFIRMED";
       return ok(open, next, ctx, reason, [sync(next, next.siteId)], ctx.actor === "GEOFENCE" ? "AUTO_CHECKIN" : "ARRIVAL_CONFIRMED");
+    }
+
+    // ------------------------------------------------------------ CONFIRM_WORK_START
+    case "CONFIRM_WORK_START": {
+      if (!open) return reject("NO_OPEN_SESSION");
+      if (open.domainStatus !== "ESPERANDO" || open.bookkeeping.arrivedAtMs == null) {
+        return reject("ILLEGAL_TRANSITION");
+      }
+      const next: SessionRecord = {
+        ...open,
+        domainStatus: "ACTIVA",
+        actualStartAtMs: open.actualStartAtMs ?? now,
+        bookkeeping: {
+          ...open.bookkeeping,
+          arrivedAtMs: null,
+          firstExitAtMs: null,
+          firstExitReliable: null,
+          gpsAsync: null,
+        },
+      };
+      return ok(open, next, ctx, "WORK_START_CONFIRMED", [sync(next, next.siteId)], "ARRIVAL_CONFIRMED");
     }
 
     // ------------------------------------------------------------ LUNCH_START

@@ -277,6 +277,8 @@ export interface SessionRecord {
     compliance?: PayrollCompliance;
     /** Espera explícita de señal GPS fiable (DT-05). No altera estado ni pago. */
     gpsAsync?: GpsAsyncState | null;
+    /** DT-06: llegada registrada al sitio mientras espera confirmación explícita de inicio. */
+    arrivedAtMs?: number | null;
   };
 }
 

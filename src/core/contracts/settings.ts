@@ -116,6 +116,14 @@ export interface CompanyPolicy {
    * No cambia la nómina: solo el progreso visual del día.
    */
   dailyTargetMinutes?: number;
+  /**
+   * DT-06: si está activo, ARRIVAL_CONFIRMED en ESPERANDO registra
+   * `bookkeeping.arrivedAtMs` y espera `CONFIRM_WORK_START` para iniciar el
+   * tiempo trabajado. Por defecto false (arranque directo actual).
+   */
+  requireStartConfirmationOnArrival?: boolean;
+  /** DT-06: hora programada opcional ("HH:mm") para recordar el inicio tras llegada temprana. */
+  scheduledShiftStartHHmm?: string | null;
 }
 
 /**

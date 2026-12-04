@@ -13,6 +13,7 @@ import { Platform, View, Text, StyleSheet, Pressable, type ScrollView } from "re
 import { useRouter } from "expo-router";
 import {
   Banner,
+  Card,
   Chip,
   GpsExceptionCard,
   Input,
@@ -189,6 +190,11 @@ export default function TodayScreen() {
   const visitedCount = visited.length;
   const uncertified = health.degraded || (!!active && active.integrityClass !== "VALID") || !summary.certified;
   const activeGpsAsync = active?.bookkeeping.gpsAsync ?? null;
+  const awaitingWorkStart =
+    !!active &&
+    active.domainStatus === "ESPERANDO" &&
+    active.bookkeeping.arrivedAtMs != null &&
+    active.actualStartAtMs === null;
   const gpsKind = selectGpsExceptionKind({
     sessionState,
     clockDrift: healthRaw.clockDriftExceeded,
@@ -245,12 +251,21 @@ export default function TodayScreen() {
       refreshControl={refreshControl}
       scrollRef={scrollRef}
       footer={
-        <PrimaryButton
-          label={t(ui.primary.labelKey)}
-          variant="primary"
-          onPress={() => onHeroAction(ui.primary.action)}
-          isLoading={busy}
-        />
+        awaitingWorkStart ? (
+          <PrimaryButton
+            label={t("cta.startWorkNow")}
+            variant="primary"
+            onPress={() => void run({ type: "CONFIRM_WORK_START" })}
+            isLoading={busy}
+          />
+        ) : (
+          <PrimaryButton
+            label={t(ui.primary.labelKey)}
+            variant="primary"
+            onPress={() => onHeroAction(ui.primary.action)}
+            isLoading={busy}
+          />
+        )
       }
     >
         <PageHeader title={t("tabs.today")} subtitle={formatDate(nowMs)} helpScreen="today" showHealth />
@@ -333,6 +348,20 @@ export default function TodayScreen() {
             <Text style={[styles.link, { color: colors.text.secondary }]}>{t("today.trustShort")}</Text>
             <Text style={[styles.link, { color: colors.goldText }]}>{t("today.howItWorks")}</Text>
           </Pressable>
+        ) : null}
+        {awaitingWorkStart && active?.bookkeeping.arrivedAtMs != null ? (
+          <Card testID="early-arrival-card" style={{ borderColor: colors.goldText, borderWidth: TOKENS.layout.hairline }}>
+            <Text style={[styles.earlyTitle, { color: colors.text.primary }]}>
+              {t("today.earlyArrivalTitle", { time: formatTime(active.bookkeeping.arrivedAtMs) })}
+            </Text>
+            <Text style={[styles.earlyBody, { color: colors.text.secondary }]}>{t("today.earlyArrivalBody")}</Text>
+            <PrimaryButton
+              label={t("cta.startWorkNow")}
+              variant="primary"
+              onPress={() => void run({ type: "CONFIRM_WORK_START" })}
+              isLoading={busy}
+            />
+          </Card>
         ) : null}
         {active?.bookkeeping.compliance?.manualArrival ? <Banner tone="info" message={t("today.manualArrival")} /> : null}
         {targetNeedsCoordsWarning ? (
@@ -600,6 +629,8 @@ const styles = StyleSheet.create({
   sectionLabel: { ...FONT.label },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.sm },
   closedActions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: TOKENS.spacing.sm },
+  earlyTitle: { ...FONT.cardTitle, marginBottom: TOKENS.spacing.xs },
+  earlyBody: { ...FONT.bodySmall, marginBottom: TOKENS.spacing.md },
   footerLink: { alignSelf: "center", padding: TOKENS.spacing.md, minHeight: TOKENS.layout.minTouchTarget, justifyContent: "center" },
   link: { ...FONT.bodyStrong },
 });

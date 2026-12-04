@@ -44,6 +44,8 @@ export const NOTIFICATION_ACTIONS = {
   /** Tras cancelar un traslado lejos del origen. */
   RETURN_TO_SITE: "ACTION_RETURN_TO_SITE",
   FINISH_SHIFT: "ACTION_FINISH_SHIFT",
+  /** DT-06: confirma el inicio efectivo tras llegada temprana. */
+  CONFIRM_WORK_START: "ACTION_CONFIRM_WORK_START",
 } as const;
 
 export const NOTIFICATION_CATEGORIES = {
@@ -60,6 +62,7 @@ export const NOTIFICATION_CATEGORIES = {
   INTEGRITY: "CATEGORY_INTEGRITY",
   OFFSITE: "CATEGORY_OFFSITE",
   RETURN_OR_FINISH: "CATEGORY_RETURN_OR_FINISH",
+  EARLY_ARRIVAL_START: "CATEGORY_EARLY_ARRIVAL_START",
 } as const;
 
 export const NOTIFICATION_CHANNELS = {

@@ -72,6 +72,8 @@ const ADMIN_DRAFT_KEYS = [
   "portalUrl",
   "portalEnabled",
   "timezone",
+  "requireStartConfirmationOnArrival",
+  "scheduledShiftStartHHmm",
 ] as const;
 
 interface Draft {
@@ -89,6 +91,8 @@ interface Draft {
   portalUrl: string;
   portalEnabled: boolean;
   timezone: string;
+  requireStartConfirmationOnArrival: boolean;
+  scheduledShiftStartHHmm: string;
 }
 
 export default function SettingsScreen() {
@@ -122,6 +126,8 @@ export default function SettingsScreen() {
       portalUrl: settings.company.employerPortalUrl ?? "",
       portalEnabled: settings.company.employerPortalEnabled === true,
       timezone: companyTimezone(settings.company),
+      requireStartConfirmationOnArrival: settings.company.requireStartConfirmationOnArrival === true,
+      scheduledShiftStartHHmm: settings.company.scheduledShiftStartHHmm ?? "",
     }),
     [settings],
   );
@@ -173,7 +179,9 @@ export default function SettingsScreen() {
   const rateOk = finiteAtLeast(draft.hourlyRate, 0.0001);
   // Mismos rangos que el repositorio (policyValidation): el error sale en su campo.
   const adminErrors = adminDraftErrors(draft);
-  const adminNumbersOk = rateOk && Object.keys(adminErrors).length === 0;
+  const scheduledStartTrimmed = draft.scheduledShiftStartHHmm.trim();
+  const scheduledStartOk = !scheduledStartTrimmed || /^([01]\d|2[0-3]):[0-5]\d$/.test(scheduledStartTrimmed);
+  const adminNumbersOk = rateOk && scheduledStartOk && Object.keys(adminErrors).length === 0;
   // Cambios de la zona admin que siguen en el borrador. Si la zona se cerró
   // (10 min), Guardar avisa sin guardar (ADMIN_CHANGES_UNSAVED) y conserva el borrador.
   const adminDirty = ADMIN_DRAFT_KEYS.some((k) => draft[k] !== initial[k]);
@@ -206,6 +214,8 @@ export default function SettingsScreen() {
         employerPortalUrl: draft.portalUrl.trim() ? draft.portalUrl.trim() : null,
         employerPortalEnabled: draft.portalEnabled,
         timezone: draft.timezone,
+        requireStartConfirmationOnArrival: draft.requireStartConfirmationOnArrival,
+        scheduledShiftStartHHmm: scheduledStartTrimmed || null,
       };
     }
     return run(() => emit({ type: "SAVE_SETTINGS", patch }));
@@ -423,6 +433,30 @@ export default function SettingsScreen() {
                 <Chip label={t("settings.portalOff")} selected={!draft.portalEnabled} onPress={() => set("portalEnabled", false)} />
                 <Chip label={t("settings.portalOn")} selected={draft.portalEnabled} onPress={() => set("portalEnabled", true)} />
               </View>
+              <Pressable
+                onPress={() => set("requireStartConfirmationOnArrival", !draft.requireStartConfirmationOnArrival)}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: draft.requireStartConfirmationOnArrival }}
+                accessibilityLabel={t("settings.requireStartConfirm")}
+                style={styles.statusRow}
+              >
+                <Text style={{ color: colors.text.primary, flex: 1 }}>{t("settings.requireStartConfirm")}</Text>
+                <StatusPill
+                  tone={draft.requireStartConfirmationOnArrival ? "success" : "neutral"}
+                  label={t(draft.requireStartConfirmationOnArrival ? "settings.highContrastOn" : "settings.highContrastOff")}
+                />
+              </Pressable>
+              <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("settings.requireStartConfirmHint")}</Text>
+              {draft.requireStartConfirmationOnArrival ? (
+                <Input
+                  label={t("settings.scheduledShiftStart")}
+                  value={draft.scheduledShiftStartHHmm}
+                  onChangeText={(v) => set("scheduledShiftStartHHmm", v)}
+                  placeholder="08:00"
+                  mask="HH:mm"
+                  error={scheduledStartOk ? undefined : t("settings.validation.time")}
+                />
+              ) : null}
               <WorkCalendarBlock />
               {biometricAvailable.data === true ? (
                 <>

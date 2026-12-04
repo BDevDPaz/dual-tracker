@@ -78,6 +78,8 @@ function toSessionIntent(i: ViewIntent): SessionIntent | null {
       return { type: "CANCEL_DAY" };
     case "CONFIRM_ARRIVAL":
       return { type: "ARRIVAL_CONFIRMED" };
+    case "CONFIRM_WORK_START":
+      return { type: "CONFIRM_WORK_START" };
     case "START_LUNCH":
       return { type: "LUNCH_START", kind: "LUNCH" };
     case "START_REST":

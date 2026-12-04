@@ -76,3 +76,12 @@ export function lunchResumeContent(): NoticeContent {
 }
 
 export const LUNCH_RESUME_AFTER_MS = 30 * 60 * 1000;
+
+/** DT-06: aviso accionable a la hora programada tras llegada temprana. */
+export function earlyArrivalStartContent(): NoticeContent {
+  return {
+    title: t("notifications.earlyArrivalStartTitle"),
+    body: t("notifications.earlyArrivalStartBody"),
+    actions: [NOTIFICATION_ACTIONS.CONFIRM_WORK_START],
+  };
+}
