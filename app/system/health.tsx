@@ -340,6 +340,15 @@ export default function HealthScreen() {
             <Text style={[styles.hint, { color: lastBackup ? colors.text.secondary : colors.statusText.warning }]}>
               {lastBackup ? t("health.backupLast", { date: formatDateTime(lastBackup) }) : t("health.backupNever")}
             </Text>
+            {(backup.data?.history.length ?? 0) > 0 ? (
+              <Text style={[styles.hint, { color: colors.text.muted }]}>
+                {t("settings.backup.historyItem", {
+                  date: formatDateTime(backup.data!.history[0].createdAtMs),
+                  sessions: backup.data!.history[0].sessions,
+                  packs: backup.data!.history[0].packs,
+                })}
+              </Text>
+            ) : null}
           </Pressable>
         </Card>
       </Section>

@@ -23,6 +23,12 @@ export class Directory {
   create(): void {
     __dirs.add(this.uri);
   }
+  list(): File[] {
+    const prefix = this.uri.endsWith("/") ? this.uri : `${this.uri}/`;
+    return [...__files.keys()]
+      .filter((k) => k.startsWith(prefix) && !k.slice(prefix.length).includes("/"))
+      .map((k) => new File(k));
+  }
   delete(): void {
     const prefix = this.uri.endsWith("/") ? this.uri : `${this.uri}/`;
     for (const key of [...__files.keys()]) {

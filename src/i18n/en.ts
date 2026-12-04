@@ -940,6 +940,8 @@ export const en: Dictionary = {
       title: "Backup",
       body: "Save all your Dual Tracker data in a password-protected file. Use it to recover them on this or another phone.",
       lastCreated: "Last backup created: {date}",
+      historyTitle: "Recent confirmed backups",
+      historyItem: "{date} · {sessions} shifts · {packs} packs",
       never: "You have not created a backup yet.",
       contents: "This phone has {sessions} shifts, {sites} sites and {packs} records.",
       passphrase: "Backup password",

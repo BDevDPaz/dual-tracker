@@ -18,6 +18,10 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Deuda técnica DT-09 (`PR-O3B`) — Historial y poda de copias `.dtbackup`** (2026-12-04, pendiente de medición en Termux sobre la cabeza de rama).
+  - Nueva clave `KV_KEYS.BACKUP_HISTORY` (`backup.history`, máx. `BACKUP_HISTORY_MAX = 5`) y opción `DevicePreferences.backupRetentionCount` (`settings.ts`).
+  - `confirmBackupSaved` registra `{ createdAtMs, schemaVersion, sessions, packs, filename }` sin secretos ni rutas absolutas; `exportAppBackup` invoca `pruneCachedBackups` conservando siempre la copia recién creada.
+  - `BackupSection.tsx` y `app/system/health.tsx` muestran las copias recientes confirmadas; pruebas nuevas en `appBackup.test.ts` y `settings.backup.flow.test.tsx`.
 - **Deuda técnica DT-08 (`PR-O3A`) — Tramos homogéneos en nómina (`WorkSegment`)** (2026-12-04, pendiente de medición en Termux sobre la cabeza de rama).
   - Contrato `WorkSegment` (`SITE_WORK` | `TRANSIT` | `TRANSIT_CANCELLED`) y campo aditivo opcional `SessionRecord.segments` (`src/core/contracts/session.ts`).
   - Nuevo adaptador puro `src/services/domain/workSegments.ts` (`deriveWorkSegments` y `validateWorkSegments`): garantiza orden cronológico sin solape y como máximo un tramo abierto al final manteniendo compatibilidad 1:1 con `transitSegments[]` y packs v1–v6.

@@ -328,4 +328,6 @@ export const KV_KEYS = {
   CRYPTO_SWEEP: "crypto.sweep.v1",
   /** Última copia de seguridad creada en este teléfono (Ajustes). No viaja en la copia. */
   BACKUP_LAST: "backup.last_created",
+  /** DT-09: historial acotado de copias confirmadas (sin secretos ni rutas). */
+  BACKUP_HISTORY: "backup.history",
 } as const;
