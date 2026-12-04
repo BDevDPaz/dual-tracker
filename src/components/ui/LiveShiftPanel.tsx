@@ -63,6 +63,9 @@ export function LiveShiftPanel({
   const hours = `${formatHundredths(minutesToHundredths(summary.netMinutes))} ${t("common.hours")}`;
   const active = selectActiveSession(state);
   const cancelled = (active?.transitSegments ?? []).filter((seg) => seg.cancelled);
+  const gpsAsync = active?.bookkeeping.gpsAsync ?? null;
+  const gpsAsyncAccuracy =
+    gpsAsync && gpsAsync.lastAccuracyM !== null ? ` · ±${Math.round(gpsAsync.lastAccuracyM)} m` : "";
 
   // P6: progreso diario con clamp 0–1. Target desde settings.company si existe, 480 si no.
   const dailyTargetMinutes =
@@ -112,6 +115,19 @@ export function LiveShiftPanel({
         systemHealth={systemHealth}
         pauseElapsed={pauseElapsed}
       />
+      {gpsAsync ? (
+        <View
+          style={[styles.transitCard, { backgroundColor: colors.surface, borderColor: colors.statusBorder.warning }]}
+          testID="gps-async-badge"
+        >
+          <Text style={[styles.transit, { color: colors.text.secondary }]}>
+            {t(gpsAsync.kind === "ARRIVAL_PENDING" ? "gps.pendingBadgeArrival" : "gps.pendingBadgeExit", {
+              time: formatTime(gpsAsync.sinceMs),
+              accuracy: gpsAsyncAccuracy,
+            })}
+          </Text>
+        </View>
+      ) : null}
       {showSummary ? (
         <DailySummaryBlock hours={hours} earnings={arrived ? formatCurrency(summary.grossEstimate) : "—"} />
       ) : null}

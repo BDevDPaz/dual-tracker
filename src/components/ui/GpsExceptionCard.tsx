@@ -2,13 +2,16 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { FONT, TOKENS } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
+import type { GpsAsyncState } from "../../core/contracts";
 import { t, useLanguage } from "../../i18n";
+import { formatTime } from "../../utils/dateUtils";
 import { Button } from "./Button";
 import { Card } from "./Card";
 import type { GpsExceptionKind } from "./gpsException";
 
 interface GpsExceptionCardProps {
   kind: GpsExceptionKind;
+  gpsAsync?: GpsAsyncState | null;
   busy?: boolean;
   /** Acción de la derecha (oro): seguir, o confirmar llegada en no show. */
   onPrimary: () => void;
@@ -48,18 +51,36 @@ const COPY: Record<GpsExceptionKind, { title: string; body: string; primary: str
 };
 
 /** Una línea de explicación y dos acciones. No cierra la jornada. */
-export function GpsExceptionCard({ kind, busy = false, onPrimary, onSecondary }: GpsExceptionCardProps) {
+export function GpsExceptionCard({ kind, gpsAsync = null, busy = false, onPrimary, onSecondary }: GpsExceptionCardProps) {
   const { colors } = useTheme();
   useLanguage();
-  const copy = COPY[kind];
-  const tone = copy.tone === "danger" ? colors.statusBorder.danger : colors.statusBorder.warning;
+  const base = COPY[kind];
+  const pendingAsync = kind === "gps_async" && gpsAsync ? gpsAsync : null;
+  const accuracy =
+    pendingAsync && pendingAsync.lastAccuracyM !== null
+      ? ` (±${Math.round(pendingAsync.lastAccuracyM)} m)`
+      : "";
+  const titleText = pendingAsync ? t("gps.pendingSignalTitle") : t(base.title);
+  const bodyText = pendingAsync
+    ? t(
+        pendingAsync.kind === "ARRIVAL_PENDING" ? "gps.pendingArrivalBody" : "gps.pendingExitBody",
+        { time: formatTime(pendingAsync.sinceMs), accuracy },
+      )
+    : t(base.body);
+  const primaryLabel = pendingAsync
+    ? t(pendingAsync.kind === "ARRIVAL_PENDING" ? "cta.confirmArrival" : "cta.stayOperating")
+    : t(base.primary);
+  const secondaryLabel = pendingAsync
+    ? t(pendingAsync.kind === "ARRIVAL_PENDING" ? "cta.stayOperating" : "cta.confirmExit")
+    : t(base.secondary);
+  const tone = base.tone === "danger" ? colors.statusBorder.danger : colors.statusBorder.warning;
   return (
     <Card testID={`gps-exception-${kind}`} style={{ borderColor: tone, borderWidth: TOKENS.layout.hairline }}>
-      <Text style={[styles.title, { color: colors.text.primary }]}>{t(copy.title)}</Text>
-      <Text style={[styles.body, { color: colors.text.secondary }]}>{t(copy.body)}</Text>
+      <Text style={[styles.title, { color: colors.text.primary }]}>{titleText}</Text>
+      <Text style={[styles.body, { color: colors.text.secondary }]}>{bodyText}</Text>
       <View style={styles.row}>
-        <Button label={t(copy.secondary)} variant="secondary" onPress={onSecondary} disabled={busy} style={styles.flex} />
-        <Button label={t(copy.primary)} variant="primary" onPress={onPrimary} isLoading={busy} style={styles.flex} />
+        <Button label={secondaryLabel} variant="secondary" onPress={onSecondary} disabled={busy} style={styles.flex} />
+        <Button label={primaryLabel} variant="primary" onPress={onPrimary} isLoading={busy} style={styles.flex} />
       </View>
     </Card>
   );

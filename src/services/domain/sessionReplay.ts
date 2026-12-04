@@ -50,6 +50,8 @@ const REPLAYABLE = new Set<string>([
   "INTEGRITY_DEGRADE",
   "EXTEND_SHIFT",
   "ACK_DAY_SUMMARY",
+  "GPS_ASYNC_ENTERED",
+  "GPS_ASYNC_RESOLVED",
 ]);
 
 function dataOf(entry: LedgerEntry): Record<string, unknown> {
@@ -163,6 +165,21 @@ function intentOf(entry: LedgerEntry, data: Record<string, unknown>): SessionInt
       return { type: "EXTEND_SHIFT" };
     case "ACK_DAY_SUMMARY":
       return { type: "ACK_DAY_SUMMARY", sessionId };
+    case "GPS_ASYNC_ENTERED":
+      return {
+        type: "GPS_ASYNC_ENTERED",
+        kind: data.kind === "EXIT_PENDING" ? "EXIT_PENDING" : "ARRIVAL_PENDING",
+        accuracyM: typeof data.accuracyM === "number" ? data.accuracyM : null,
+        reason: typeof data.reason === "string" ? data.reason : "UNRELIABLE_FIX",
+      };
+    case "GPS_ASYNC_RESOLVED":
+      return {
+        type: "GPS_ASYNC_RESOLVED",
+        resolution:
+          data.resolution === "MANUAL_CONFIRM" || data.resolution === "SESSION_CLOSED"
+            ? data.resolution
+            : "RELIABLE_FIX",
+      };
     case "INTEGRITY_DEGRADE": {
       const cause = data.cause;
       if (

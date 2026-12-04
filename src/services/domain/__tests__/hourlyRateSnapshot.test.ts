@@ -35,8 +35,8 @@ function statement(sessions: SessionRecord[]) {
 }
 
 describe("schema v9 — migración", () => {
-  test("versión 9 y columnas en el CREATE TABLE", () => {
-    expect(SCHEMA_VERSION).toBe(9);
+  test("versión 10 y columnas en el CREATE TABLE", () => {
+    expect(SCHEMA_VERSION).toBe(10);
     expect(SESSION_V8_COLUMNS).toEqual([["hourly_rate_snapshot", "REAL"]]);
     expect(CREATE_TABLES_SQL).toMatch(/hourly_rate_snapshot REAL/);
     expect(CREATE_TABLES_SQL).toMatch(/compliance_json TEXT/);
@@ -47,7 +47,7 @@ describe("schema v9 — migración", () => {
   test("una base v7 (sin las columnas nuevas) gana hourly_rate_snapshot y compliance_json y guarda schema 9", async () => {
     await jest.isolateModulesAsync(async () => {
       const sqlite = require("expo-sqlite") as typeof import("../../../../test/mocks/expo-sqlite");
-      const legacySql = CREATE_TABLES_SQL.replace(/,\s*hourly_rate_snapshot REAL/, "").replace(/,\s*compliance_json TEXT/, "");
+      const legacySql = CREATE_TABLES_SQL.replace(/,\s*hourly_rate_snapshot REAL/, "").replace(/,\s*compliance_json TEXT/, "").replace(/,\s*gps_async_json TEXT/, "");
       expect(legacySql).not.toMatch(/hourly_rate_snapshot/);
       expect(legacySql).not.toMatch(/compliance_json/);
       const raw = await sqlite.openDatabaseAsync(DB_NAME);
@@ -61,7 +61,7 @@ describe("schema v9 — migración", () => {
       expect(await cols()).toContain("hourly_rate_snapshot");
       expect(await cols()).toContain("compliance_json");
       const kv = await raw.getFirstAsync<{ value: string }>(`SELECT value_json AS value FROM app_kv WHERE key = ?`, [KV_KEYS.SCHEMA_VERSION]);
-      expect(JSON.parse(kv!.value)).toBe(9);
+      expect(JSON.parse(kv!.value)).toBe(10);
     });
   });
 });

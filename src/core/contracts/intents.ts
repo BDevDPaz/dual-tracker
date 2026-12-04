@@ -83,6 +83,16 @@ export type SessionIntent =
    */
   | { type: "ACK_DAY_SUMMARY"; sessionId: number }
   | {
+      type: "GPS_ASYNC_ENTERED";
+      kind: import("./session").GpsAsyncKind;
+      accuracyM: number | null;
+      reason: string;
+    }
+  | {
+      type: "GPS_ASYNC_RESOLVED";
+      resolution: "RELIABLE_FIX" | "MANUAL_CONFIRM" | "SESSION_CLOSED";
+    }
+  | {
       type: "INTEGRITY_DEGRADE";
       cause:
         | "BACKGROUND_PERMISSION_MISSING"

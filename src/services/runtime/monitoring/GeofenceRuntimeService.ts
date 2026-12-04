@@ -166,6 +166,39 @@ async function jumpAgainstLast(fix: Fix, nowMs: number): Promise<{ jumpM: number
  * Llegar en vehículo es fiable: el veto de 15 km/h y el salto fijo de 500 m
  * rechazaban entradas reales entre obras.
  */
+const ASYNC_RELIABILITY_ISSUES = new Set([
+  "NO_FIX",
+  "ACCURACY_UNKNOWN",
+  "ACCURACY_GT_RADIUS",
+  "HYSTERESIS",
+  "OUTSIDE_ACCURACY",
+  "UNRELIABLE_FIX",
+]);
+
+async function enterGpsAsync(
+  session: SessionRecord,
+  kind: "ARRIVAL_PENDING" | "EXIT_PENDING",
+  accuracyM: number | null,
+  reason: string,
+): Promise<void> {
+  if (session.bookkeeping.gpsAsync?.kind === kind) return;
+  await SessionEngineService.dispatch(
+    { type: "GPS_ASYNC_ENTERED", kind, accuracyM, reason },
+    "GEOFENCE",
+  ).catch(() => {});
+}
+
+async function resolveGpsAsyncIfActive(
+  session: SessionRecord,
+  resolution: "RELIABLE_FIX" | "MANUAL_CONFIRM" = "RELIABLE_FIX",
+): Promise<void> {
+  if (!session.bookkeeping.gpsAsync) return;
+  await SessionEngineService.dispatch(
+    { type: "GPS_ASYNC_RESOLVED", resolution },
+    "GEOFENCE",
+  ).catch(() => {});
+}
+
 async function reliabilityIssue(type: "ENTER" | "EXIT", fix: Fix | null, target: Target, nowMs: number): Promise<string | null> {
   if (!fix) return "NO_FIX";
   if (fix.mocked) return "MOCK_LOCATION";
@@ -379,6 +412,9 @@ async function commitArrival(
   };
   await SessionEngineService.recordSpatialFact(fact);
   if (issue !== null) {
+    if (ASYNC_RELIABILITY_ISSUES.has(issue)) {
+      await enterGpsAsync(session, "ARRIVAL_PENDING", fix.accuracyM, issue);
+    }
     await appendGeofenceDiag({
       kind,
       region: geofenceIdentifier(session.id, siteId),
@@ -392,6 +428,7 @@ async function commitArrival(
   }
   await GeofenceRuntimeService.clearPendingExit();
   if ((await arrivalDwellFor(siteId)) > 0) {
+    await resolveGpsAsyncIfActive(session, "RELIABLE_FIX");
     await rememberArrivalHold(session, fact, kind);
     return false;
   }
@@ -842,8 +879,15 @@ export const GeofenceRuntimeService = {
           if (!arriving) return;
         }
       }
+      if ((session.domainStatus === "ESPERANDO" || session.domainStatus === "TRASLADO") && reason !== null && ASYNC_RELIABILITY_ISSUES.has(reason)) {
+        await enterGpsAsync(session, "ARRIVAL_PENDING", fix?.accuracyM ?? null, reason);
+      }
+      if (session.domainStatus === "ACTIVA" && issue === null && zone !== "outside") {
+        await resolveGpsAsyncIfActive(session, "RELIABLE_FIX");
+      }
       if ((session.domainStatus === "ESPERANDO" || session.domainStatus === "TRASLADO") && reason === null && fix) {
         if ((await arrivalDwellFor(target.siteId)) > 0) {
+          await resolveGpsAsyncIfActive(session, "RELIABLE_FIX");
           await rememberArrivalHold(session, fact, "ENTER");
           return;
         }
@@ -872,6 +916,13 @@ export const GeofenceRuntimeService = {
       return;
     }
 
+    if (session.domainStatus === "ACTIVA") {
+      if (issue !== null && ASYNC_RELIABILITY_ISSUES.has(issue) && reason !== "INSIDE_RADIUS") {
+        await enterGpsAsync(session, "EXIT_PENDING", fix?.accuracyM ?? null, issue);
+      } else if (issue === null && reason === "INSIDE_RADIUS") {
+        await resolveGpsAsyncIfActive(session, "RELIABLE_FIX");
+      }
+    }
     if (session.domainStatus !== "ACTIVA") {
       await appendGeofenceDiag({
         kind: "EXIT",
@@ -1014,6 +1065,9 @@ export const GeofenceRuntimeService = {
     const reading = fix ? classifyExitReading(dist, ctx.target.radiusM, fix.accuracyM) : "ignore";
     const dwell = dwellMs(ctx.session, pending.firstExitAtMs);
     if (reading === "inside" || (dwell < MIN_DWELL_BEFORE_EXIT_MS && !far)) {
+      if (reading === "inside") {
+        await resolveGpsAsyncIfActive(ctx.session, "RELIABLE_FIX");
+      }
       await GeofenceRuntimeService.clearPendingExit();
       await appendGeofenceDiag({
         kind: "EXIT",
@@ -1186,6 +1240,10 @@ export const GeofenceRuntimeService = {
     if ((session.domainStatus === "ESPERANDO" || session.domainStatus === "TRASLADO") && zone === "inside") {
       await commitArrival(session, target.siteId, fix, at, "SAMPLE");
       return;
+    }
+
+    if (session.domainStatus === "ACTIVA" && zone === "inside" && fix.accuracyM !== null && fix.accuracyM <= target.radiusM) {
+      await resolveGpsAsyncIfActive(session, "RELIABLE_FIX");
     }
 
     if (session.domainStatus === "SALIDA" && zone === "inside") {
