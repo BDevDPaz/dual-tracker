@@ -3,12 +3,11 @@
  * «Empezar» siempre sigue: marca el alta y abre Hoy. Un aviso abre el ajuste
  * que le corresponde. La tarifa solo se informa.
  */
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import { Button, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
+import { Button, DetailRow, GroupedCard, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
 import { HelpButton } from "../../src/components/support/HelpButton";
-import { FONT, ICON, TOKENS } from "../../src/constants/theme";
+import { FONT, TOKENS } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useBusyAction, useWorkTracker } from "../../src/core/hooks";
 import { selectHealth, selectSettings } from "../../src/core/selectors";
@@ -91,36 +90,26 @@ export default function ReadyScreen() {
         <Text style={[styles.title, styles.titleFlex, { color: colors.text.primary }]}>{headline}</Text>
         <HelpButton screen="ready" />
       </View>
-      {rows.map((row) => {
-        const label = rowText(row);
-        const warning = row.kind === "status" && !row.ok;
-        const body = (
-          <View style={styles.row}>
-            {row.kind === "info" ? (
-              <Ionicons name="lock-closed-outline" size={ICON.md} color={colors.text.secondary} />
-            ) : (
-              <Ionicons
-                name={row.ok ? "checkmark-circle" : "warning-outline"}
-                size={ICON.md}
-                color={row.ok ? colors.statusText.success : colors.statusText.warning}
-              />
-            )}
-            <Text style={[styles.rowLabel, { color: colors.text.primary }]}>{label}</Text>
-          </View>
-        );
-        const target = row.settings;
-        if (!warning || !target) return <View key={row.id}>{body}</View>;
-        return (
-          <Pressable
-            key={row.id}
-            accessibilityRole="button"
-            accessibilityLabel={label}
-            onPress={() => void emit({ type: "OPEN_OS_SETTINGS", target })}
-          >
-            {body}
-          </Pressable>
-        );
-      })}
+      <GroupedCard>
+        {rows.map((row) => {
+          const label = rowText(row);
+          const warning = row.kind === "status" && !row.ok;
+          const target = row.settings;
+          const icon = row.kind === "info" ? "lock-closed-outline" : row.ok ? "checkmark-circle-outline" : "warning-outline";
+          const iconTone = row.kind === "info" ? "neutral" : row.ok ? "success" : "warning";
+          return (
+            <DetailRow
+              key={row.id}
+              icon={icon}
+              iconTone={iconTone}
+              title={label}
+              chevron={Boolean(warning && target)}
+              accessibilityLabel={label}
+              onPress={warning && target ? () => void emit({ type: "OPEN_OS_SETTINGS", target }) : undefined}
+            />
+          );
+        })}
+      </GroupedCard>
     </ScreenScroll>
   );
 }
@@ -129,6 +118,4 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.sm },
   title: { ...FONT.h2, marginBottom: TOKENS.spacing.lg },
   titleFlex: { flex: 1 },
-  row: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.sm, minHeight: TOKENS.layout.minTouchTarget },
-  rowLabel: { ...FONT.body, flex: 1 },
 });
