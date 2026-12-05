@@ -31,11 +31,12 @@ import {
   selectPeriodTerms,
   selectSessionAudit,
 } from "../../src/core/selectors";
-import { t, tLineKind, tWarning } from "../../src/i18n";
+import { t, tLineKind, tWarning , useLanguage } from "../../src/i18n";
 import { tPolicyName } from "../../src/i18n/labels";
 import { formatCurrency, formatRange, formatUiDecimal, parseWeekPeriodId } from "../../src/utils/dateUtils";
 
 export default function PeriodStatementScreen() {
+  useLanguage();
   const { colors } = useTheme();
   const router = useRouter();
   const { periodId } = useLocalSearchParams<{ periodId: string }>();

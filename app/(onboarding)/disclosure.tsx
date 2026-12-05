@@ -21,9 +21,10 @@ import { useTheme } from "../../src/context/ThemeContext";
 import { useResponsive } from "../../src/components/ui/responsive";
 import { useBusyAction, useWorkTracker } from "../../src/core/hooks";
 import { selectNeedsDisclaimer, selectNeedsOnboarding } from "../../src/core/selectors";
-import { getLanguage, t } from "../../src/i18n";
+import { getLanguage, t , useLanguage } from "../../src/i18n";
 
 export default function OnboardingDisclosureScreen() {
+  useLanguage();
   const router = useRouter();
   const { state, emit, queries } = useWorkTracker();
   const alreadyAccepted = !selectNeedsDisclaimer(state);

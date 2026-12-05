@@ -11,7 +11,7 @@
  */
 import React, { createContext, useContext, useMemo } from "react";
 import { useColorScheme } from "react-native";
-import { COLORS, CONTRAST_COLORS, TOKENS, type ColorScheme, type ThemeColors, type ThemePreference } from "../constants/theme";
+import { COLORS, CONTRAST_COLORS_BY_SCHEME, TOKENS, type ColorScheme, type ThemeColors, type ThemePreference } from "../constants/theme";
 import { Store } from "../core/store";
 
 export interface ThemeContextType {
@@ -28,8 +28,8 @@ export function resolveScheme(preference: ThemePreference, system: string | null
 }
 
 export function themeFor(preference: ThemePreference, system?: string | null, highContrast = false): ThemeContextType {
-  const scheme = highContrast ? "dark" : resolveScheme(preference, system);
-  const colors = highContrast ? CONTRAST_COLORS : COLORS[scheme];
+  const scheme = resolveScheme(preference, system);
+  const colors = highContrast ? CONTRAST_COLORS_BY_SCHEME[scheme] : COLORS[scheme];
   return { scheme, colors, tokens: { ...TOKENS, colors }, preference, highContrast };
 }
 

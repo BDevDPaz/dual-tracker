@@ -1,25 +1,63 @@
 /**
  * i18n — t("seccion.clave", { param }) con caída a ES.
- * El idioma activo lo fija el perfil (settings.profile.language) vía setLanguage.
+ * El idioma activo lo fija el perfil (settings.profile.language / languagePreference)
+ * vía setLanguage / setLanguagePreference.
  * useLanguage() / useSyncExternalStore re-renderiza cada componente suscrito
  * (tabs montadas, cabeceras, modales, pills) en el mismo instante.
  */
 import { useSyncExternalStore } from "react";
 import { en } from "./en";
 import { es } from "./es";
-import { bootstrapLocaleTag, resolveInitialLanguage, type Language } from "./locale";
+import {
+  bootstrapLocaleTag,
+  resolveInitialLanguage,
+  resolveLanguagePreference,
+  type Language,
+  type LanguagePreference,
+} from "./locale";
 
-export type { Language };
+export type { Language, LanguagePreference };
 
 const listeners = new Set<() => void>();
 
+let currentPreference: LanguagePreference = "system";
 let current: Language = resolveInitialLanguage(undefined, bootstrapLocaleTag());
+
+function notify(): void {
+  for (const listener of listeners) listener();
+}
 
 export function setLanguage(lang: Language): void {
   if (lang !== "es" && lang !== "en") return;
-  if (current === lang) return;
+  const changed = current !== lang || currentPreference !== lang;
+  currentPreference = lang;
   current = lang;
-  for (const listener of listeners) listener();
+  if (changed) notify();
+}
+
+export function setLanguagePreference(pref: LanguagePreference): void {
+  if (pref !== "system" && pref !== "es" && pref !== "en") return;
+  const next = resolveLanguagePreference(pref, bootstrapLocaleTag());
+  const changed = currentPreference !== pref || current !== next;
+  currentPreference = pref;
+  current = next;
+  if (changed) notify();
+}
+
+export function getLanguagePreference(): LanguagePreference {
+  return currentPreference;
+}
+
+/** Re-evalúa el locale del dispositivo si la preferencia activa es "system". */
+export function refreshSystemLanguage(): Language {
+  if (currentPreference === "system") {
+    const next = resolveLanguagePreference("system", bootstrapLocaleTag());
+    if (next !== current) {
+      current = next;
+      notify();
+    }
+  }
+  return current;
 }
 
 export function getLanguage(): Language {
@@ -34,6 +72,11 @@ export function subscribeLanguage(listener: () => void): () => void {
 /** Idioma activo. Provoca re-render al cambiar, también dentro de React.memo. */
 export function useLanguage(): Language {
   return useSyncExternalStore(subscribeLanguage, getLanguage, getLanguage);
+}
+
+/** Preferencia de idioma ("system" | "es" | "en"). */
+export function useLanguagePreference(): LanguagePreference {
+  return useSyncExternalStore(subscribeLanguage, getLanguagePreference, getLanguagePreference);
 }
 
 function lookup(dict: unknown, path: string[]): string | undefined {
@@ -106,4 +149,10 @@ export function tWarning(code: string, lang: Language = current): string {
 
 export { es, en };
 export { MICROCOPY, MICROCOPY_VERSION } from "./microcopy";
-export { bootstrapLocaleTag, languageFromLocaleTag, readDeviceLocaleTag, resolveInitialLanguage } from "./locale";
+export {
+  bootstrapLocaleTag,
+  languageFromLocaleTag,
+  readDeviceLocaleTag,
+  resolveInitialLanguage,
+  resolveLanguagePreference,
+} from "./locale";

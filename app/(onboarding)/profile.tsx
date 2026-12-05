@@ -16,7 +16,7 @@ import { TOKENS, FONT, ICON } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useBusyAction, useWorkTracker } from "../../src/core/hooks";
 import { selectAdmin, selectSettings } from "../../src/core/selectors";
-import { t } from "../../src/i18n";
+import { t , useLanguage } from "../../src/i18n";
 import {
   formatReminderClock,
   lockedRateAmount,
@@ -26,6 +26,7 @@ import {
 } from "../../src/onboarding/flow";
 
 export default function ProfileScreen() {
+  useLanguage();
   const router = useRouter();
   const { colors } = useTheme();
   const { state, emit } = useWorkTracker();

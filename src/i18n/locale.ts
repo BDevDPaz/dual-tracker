@@ -1,11 +1,12 @@
 /**
- * Idioma inicial. El perfil guardado gana; si aún no hay perfil (primer
- * arranque, antes de completar el alta), se usa el idioma del dispositivo.
+ * Idioma inicial y preferencia de idioma ("system" | "es" | "en").
+ * Si la preferencia es "system" (o aún no hay perfil), se usa el idioma del dispositivo.
  * Solo es y en: cualquier otra etiqueta cae al español (idioma base del
  * producto). En Jest el dispositivo se fija en "es" para que la suite no
  * dependa del locale de la máquina.
  */
 export type Language = "es" | "en";
+export type LanguagePreference = "system" | Language;
 
 export function languageFromLocaleTag(tag: string | null | undefined): Language {
   const primary = (tag ?? "").trim().toLowerCase().split(/[-_]/)[0];
@@ -34,8 +35,14 @@ export function bootstrapLocaleTag(): string {
   return readDeviceLocaleTag();
 }
 
-/** Preferencia guardada si es válida; si no, el idioma del dispositivo. */
+/** Preferencia guardada si es válida; si no (o "system"), el idioma del dispositivo. */
 export function resolveInitialLanguage(stored: unknown, localeTag: string): Language {
   if (stored === "es" || stored === "en") return stored;
+  return languageFromLocaleTag(localeTag);
+}
+
+/** Resuelve una preferencia explícita ("system" | "es" | "en") al idioma activo. */
+export function resolveLanguagePreference(pref: unknown, localeTag: string): Language {
+  if (pref === "es" || pref === "en") return pref;
   return languageFromLocaleTag(localeTag);
 }

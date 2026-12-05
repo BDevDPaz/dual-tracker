@@ -60,7 +60,7 @@ import {
   sessionSiteLabel,
   type HeroAction,
 } from "../../src/core/selectors";
-import { t } from "../../src/i18n";
+import { t , useLanguage } from "../../src/i18n";
 import { legalFlags } from "../../src/utils/companyPolicy";
 import { homeBannerSettingsTarget, homeOptionalBanners } from "../../src/onboarding/flow";
 import { formatDate, formatDuration, formatTime, wallMinutesOnOrAfter } from "../../src/utils/dateUtils";
@@ -68,6 +68,7 @@ import { formatDate, formatDuration, formatTime, wallMinutesOnOrAfter } from "..
 type OpenModal = null | "SETUP_START" | "SETUP_TRANSIT" | "LUNCH_CLOSE_DAY" | "LUNCH_CLOSE_EXIT" | "LUNCH_DONE_DAY" | "LUNCH_DONE_EXIT" | "LUNCH_SUPERVISOR" | "EXIT" | "PAUSE" | "CANCEL_TRANSFER" | "NOTE" | "CANCEL_DAY" | "EXTEND" | "TRUST";
 
 export default function TodayScreen() {
+  useLanguage();
   const router = useRouter();
   const { colors } = useTheme();
   const { state, emit, queries } = useWorkTracker();

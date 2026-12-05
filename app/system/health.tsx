@@ -23,7 +23,7 @@ import { foregroundLocationHealth, readingLooksOk, sensorBlocksValid } from "../
 import { SERVICE_COMPONENTS } from "../../src/core/contracts";
 import { useAutoRefresh, useBusyAction, useClock, usePullToRefresh, useQuery, useWorkTracker } from "../../src/core/hooks";
 import { selectActiveSession, selectAdmin, selectCryptoHealth, selectHealth, selectLedgerHealth, selectReviewSessions, selectSystemHealth } from "../../src/core/selectors";
-import { t, tHealthValue } from "../../src/i18n";
+import { t, tHealthValue , useLanguage } from "../../src/i18n";
 import { tReviewReason } from "../../src/i18n/labels";
 import { formatDateTime, formatTime } from "../../src/utils/dateUtils";
 import { androidApiLevel, guidanceForHealthSensor, isSamsungManufacturer } from "../../src/utils/permissionGuidance";
@@ -46,6 +46,7 @@ function deviceValue(device: DeviceIntegritySnapshot | null): string {
 }
 
 export default function HealthScreen() {
+  useLanguage();
   const router = useRouter();
   const { colors } = useTheme();
   const { state, emit, queries } = useWorkTracker();

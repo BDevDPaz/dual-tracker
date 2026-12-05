@@ -143,7 +143,7 @@ describe("H-5 · retirar o repetir desde el aviso de solo lectura", () => {
     fireEvent.press(screen.getByTestId("consent-withdraw"));
     expect(await screen.findByText(t("legal.withdrawTitle"))).toBeTruthy();
     expect(Store.getState().settings.device.disclosureAcceptedVersion).toBe(DISCLOSURE_VERSION);
-    fireEvent.press(screen.getByText(t("legal.withdrawConfirm")));
+    fireEvent(screen.getByTestId("slide-to-confirm"), "accessibilityAction", { nativeEvent: { actionName: "activate" } });
     expect(await screen.findByText("BIENVENIDA")).toBeTruthy();
     expect(Store.getState().settings.device).toMatchObject({ disclosureAcceptedVersion: null, onboardingCompleted: false });
     r.unmount();
@@ -165,7 +165,7 @@ describe("H-5 · retirar o repetir desde el aviso de solo lectura", () => {
     await startAndArrive((await PersistenceService.listSites())[0]!.id);
     renderRouter(ROUTES, { initialUrl: "/legal/disclosure" });
     fireEvent.press(await screen.findByTestId("consent-withdraw"));
-    fireEvent.press(await screen.findByText(t("legal.withdrawConfirm")));
+    fireEvent(await screen.findByTestId("slide-to-confirm"), "accessibilityAction", { nativeEvent: { actionName: "activate" } });
     await waitFor(() => expect(Store.getState().feedback.pending.some((f) => JSON.stringify(f).includes("CONSENT_OPEN_SESSION"))).toBe(true));
     expect(Store.getState().settings.device.disclosureAcceptedVersion).toBe(DISCLOSURE_VERSION);
     expect(Store.getState().settings.device.onboardingCompleted).toBe(true);
@@ -176,7 +176,7 @@ describe("H-5 · retirar o repetir desde el aviso de solo lectura", () => {
     const acceptedAt = Store.getState().settings.device.disclosureAcceptedAtMs;
     renderRouter(ROUTES, { initialUrl: "/legal/disclosure" });
     fireEvent.press(await screen.findByTestId("consent-repeat"));
-    fireEvent.press(await screen.findByText(t("legal.repeatConfirm")));
+    fireEvent(await screen.findByTestId("slide-to-confirm"), "accessibilityAction", { nativeEvent: { actionName: "activate" } });
     expect(await screen.findByText("BIENVENIDA")).toBeTruthy();
     expect(Store.getState().settings.device).toMatchObject({
       onboardingCompleted: false,

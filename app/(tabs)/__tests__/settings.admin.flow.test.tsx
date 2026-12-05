@@ -79,15 +79,22 @@ describe("Ajustes · zona de administración", () => {
   test("TP-2: cada campo marca su error con los rangos del servidor y la espera no se recorta", async () => {
     await openAdmin();
     renderScreen();
-    expect(await screen.findByLabelText(t("settings.arrivalDwell"))).toBeTruthy();
-
+    fireEvent.press(await screen.findByText(t("settings.tabs.admin")));
+    expect(await screen.findByLabelText(t("settings.overtimeMultiplier"))).toBeTruthy();
     fireEvent.changeText(field(t("settings.overtimeMultiplier")), "0,5");
     expect(screen.getByText(t("settings.validation.multiplierRange"))).toBeTruthy();
     fireEvent.changeText(field(t("settings.overtimeMultiplier")), "11");
     expect(screen.getByText(t("settings.validation.multiplierRange"))).toBeTruthy();
     fireEvent.changeText(field(t("settings.overtimeMultiplier")), "2");
     expect(screen.queryByText(t("settings.validation.multiplierRange"))).toBeNull();
+    expect(screen.getByTestId("payroll-preview-10h")).toBeTruthy();
 
+    fireEvent.changeText(field(t("settings.companyEmail")), "rrhh-empresa");
+    expect(screen.getByText(t("settings.validation.email"))).toBeTruthy();
+    fireEvent.changeText(field(t("settings.companyEmail")), "rrhh@empresa.test");
+    expect(screen.queryByText(t("settings.validation.email"))).toBeNull();
+
+    expect(await screen.findByLabelText(t("settings.arrivalDwell"))).toBeTruthy();
     fireEvent.changeText(field(t("settings.retention")), "1.5");
     expect(screen.getByText(t("settings.validation.retentionRange"))).toBeTruthy();
     fireEvent.changeText(field(t("settings.retention")), "3651");
@@ -97,11 +104,6 @@ describe("Ajustes · zona de administración", () => {
     fireEvent.changeText(field(t("settings.defaultRadius")), "20000");
     expect(screen.getByText(t("settings.validation.radiusRange"))).toBeTruthy();
     fireEvent.changeText(field(t("settings.defaultRadius")), "150");
-
-    fireEvent.changeText(field(t("settings.companyEmail")), "rrhh-empresa");
-    expect(screen.getByText(t("settings.validation.email"))).toBeTruthy();
-    fireEvent.changeText(field(t("settings.companyEmail")), "rrhh@empresa.test");
-    expect(screen.queryByText(t("settings.validation.email"))).toBeNull();
 
     // 45 min no se convierte en 30 al guardar: se marca y Guardar no envía nada.
     fireEvent.changeText(field(t("settings.arrivalDwell")), "45");
@@ -125,12 +127,13 @@ describe("Ajustes · zona de administración", () => {
   test("TP-3: cambiar una bandera legal guarda solo esa bandera", async () => {
     await openAdmin();
     renderScreen();
+    fireEvent.press(await screen.findByText(t("settings.tabs.admin")));
     const on = await screen.findAllByText(t("settings.calendar.flagOn"));
     // [0] = caDoubleTime, [1] = caSeventhDay.
     fireEvent.press(on[0]);
     expect(screen.getByText(t("settings.legalFlagBody"))).toBeTruthy();
     await act(async () => {
-      fireEvent.press(screen.getByText(t("common.confirm")));
+      fireEvent(screen.getByTestId("slide-to-confirm"), "accessibilityAction", { nativeEvent: { actionName: "activate" } });
     });
     await waitFor(async () => expect((await SettingsService.load()).company.payrollLegalFlags).toEqual({ caDoubleTime: true }));
     const entry = (await PersistenceService.listLedger({ intent: "PAYROLL_POLICY_CHANGED" })).at(-1);
@@ -140,6 +143,7 @@ describe("Ajustes · zona de administración", () => {
   test("TP-4: la zona se cierra con cambios de admin sin guardar → no hay «Ajustes guardados» y el borrador sigue", async () => {
     await openAdmin();
     renderScreen();
+    fireEvent.press(await screen.findByText(t("settings.tabs.admin")));
     fireEvent.changeText(await screen.findByLabelText(t("settings.employerName")), "Leon's Electrical");
     // Pasan 11 min: la zona (10 min) se cierra.
     time.travel(11 * MIN);

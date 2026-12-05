@@ -16,9 +16,10 @@ import { useWorkTracker } from "../../src/core/hooks";
 import { initialHref } from "../../src/core/initialRoute";
 import { selectBootError, selectHasConflict, selectIsHydrated, selectNeedsDisclaimer, selectNeedsOnboarding } from "../../src/core/selectors";
 import { boot } from "../../src/core/boot";
-import { t } from "../../src/i18n";
+import { t , useLanguage } from "../../src/i18n";
 
 export default function HydratingScreen() {
+  useLanguage();
   const router = useRouter();
   const { colors } = useTheme();
   const { state } = useWorkTracker();

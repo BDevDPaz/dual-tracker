@@ -50,8 +50,8 @@ describe("ArrivalMark", () => {
     const pin = screen.UNSAFE_getAllByType(Path).map((n) => n.props);
     expect(pin.some((p) => p.fill === COLORS.light.goldText)).toBe(true);
     expect(pin.some((p) => p.stroke === COLORS.light.text.secondary)).toBe(true);
-    expect(COLORS.light.goldText).toBe("#7A5D0A");
-    expect(COLORS.light.primary).toBe("#F6C452");
+    expect(COLORS.light.goldText).toBe("#92400E");
+    expect(COLORS.light.primary).toBe("#F2B94B");
     expect(COLORS.light.goldText).not.toBe(COLORS.light.primary);
   });
 });
@@ -92,15 +92,15 @@ describe("BrandHeaderTitle", () => {
     const { strokes, textColor } = renderHeader("dark");
     expect(strokes).toContain(COLORS.dark.goldText);
     expect(textColor).toBe(COLORS.dark.text.primary);
-    expect(textColor).toBe("#FFFFFF");
+    expect(textColor).toBe("#F4F6FA");
   });
 
   test("claro: la barra sigue el tema, pin y texto de la paleta de papel", () => {
     const { strokes, textColor } = renderHeader("light");
     expect(strokes).toContain(COLORS.light.goldText);
-    expect(COLORS.light.goldText).toBe("#7A5D0A");
+    expect(COLORS.light.goldText).toBe("#92400E");
     expect(textColor).toBe(COLORS.light.text.primary);
-    expect(textColor).toBe("#1C1B19");
+    expect(textColor).toBe("#111827");
     expect(strokes).not.toContain(COLORS.dark.text.primary);
   });
 });

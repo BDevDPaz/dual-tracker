@@ -51,7 +51,7 @@ export default function TabsLayout() {
         headerShown: false,
         // Las tabs siguen montadas. Sin congelarlas, un cambio de idioma
         // repinta también las que no están enfocadas.
-        freezeOnBlur: true,
+        freezeOnBlur: false,
         sceneStyle: { backgroundColor: colors.background },
         tabBarActiveTintColor: colors.goldText,
         tabBarInactiveTintColor: colors.text.muted,

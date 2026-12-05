@@ -14,15 +14,15 @@ describe("Button", () => {
     expect(node.props.maxFontSizeMultiplier).toBeUndefined();
   });
 
-  test("primary: relleno #F6C452 y texto onPrimary #1C1B19", () => {
+  test("primary: relleno #E5A93C y texto onPrimary #14110A", () => {
     render(<Button label="Guardar" testID="primary" />);
     const node = screen.getByTestId("primary");
     const style = StyleSheet.flatten(node.props.style) as { backgroundColor: string; borderColor: string };
-    expect(style.backgroundColor).toBe("#F6C452");
+    expect(style.backgroundColor).toBe("#E5A93C");
     expect(style.backgroundColor).toBe(TOKENS.colors.primary);
     expect(style.borderColor).toBe(TOKENS.colors.primary);
     const text = StyleSheet.flatten(screen.getByText("Guardar").props.style) as { color: string };
-    expect(text.color).toBe("#1C1B19");
+    expect(text.color).toBe("#14110A");
     expect(text.color).toBe(TOKENS.colors.onPrimary);
   });
 

@@ -44,11 +44,16 @@ describe("SET_LANGUAGE", () => {
     }
   });
 
-  test("el mismo idioma no reescribe el perfil", async () => {
+  test("la misma preferencia no reescribe el perfil y system sigue al teléfono", async () => {
     const settings = await SettingsService.load();
     StoreActions.settingsReplaced(settings);
     const r = await routeIntent({ type: "SET_LANGUAGE", language: "es" });
     expect(r).toMatchObject({ ok: true });
     expect(await PersistenceService.getKv("settings.profile")).toBeNull();
+    await routeIntent({ type: "SET_LANGUAGE", language: "en" });
+    expect(Store.getState().settings.profile.languagePreference).toBe("en");
+    await routeIntent({ type: "SET_LANGUAGE", language: "system" });
+    expect(Store.getState().settings.profile.languagePreference).toBe("system");
+    expect(getLanguage()).toBe("es");
   });
 });

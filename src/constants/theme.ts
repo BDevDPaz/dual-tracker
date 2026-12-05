@@ -15,20 +15,20 @@ export type ThemePreference = "system" | "dark" | "light";
 
 /** Paleta oscura (por defecto, userInterfaceStyle "dark"). */
 export const PALETTE_DARK = {
-  obsidian: "#0E0E0E", // Fondo
-  graphite: "#121212", // Tarjetas
-  carbonMist: "#1E1E1E", // Campos, elevado y botón secundario
-  steelLine: "#2A2A2A", // Borde 1 px
-  divider: "#33343A",
-  textPrimary: "#FFFFFF",
-  textSecondary: "#A8A9AB", // Gris de marca
-  textMuted: "#6B6B72",
-  mutedGold: "#F6C452", // Relleno primario (botón, chip sólido)
-  goldText: "#F6C452", // Enlaces, texto dorado y acentos lineales
-  successGreen: "#5CD65C",
-  amberWarning: "#F5A623", // Más naranja que el oro, para no confundirse con #F6C452
-  deepRed: "#D9534F",
-  slateBlue: "#4A90E2",
+  obsidian: "#090B10", // Obsidian Slate — Fondo
+  graphite: "#121620", // Tarjetas y grupos
+  carbonMist: "#1A202E", // Campos, elevado y botón secundario
+  steelLine: "#252D3D", // Borde 1 px
+  divider: "#1E2534",
+  textPrimary: "#F4F6FA",
+  textSecondary: "#9AA4B8",
+  textMuted: "#647087",
+  mutedGold: "#E5A93C", // Relleno primario
+  goldText: "#E5A93C", // Enlaces, texto dorado y acentos lineales
+  successGreen: "#22C55E",
+  amberWarning: "#F59E0B",
+  deepRed: "#EF4444",
+  slateBlue: "#3B82F6",
 };
 
 /**
@@ -37,38 +37,62 @@ export const PALETTE_DARK = {
  */
 export const PALETTE_CONTRAST: typeof PALETTE_DARK = {
   obsidian: "#000000",
-  graphite: "#0A0A0A",
-  carbonMist: "#121212",
+  graphite: "#0A0D12",
+  carbonMist: "#141821",
   steelLine: "#FFFFFF",
   divider: "#FFFFFF",
   textPrimary: "#FFFFFF",
-  textSecondary: "#F2F2F2",
-  textMuted: "#D0D0D0",
+  textSecondary: "#F2F4F8",
+  textMuted: "#D6DCE6",
   mutedGold: "#F6C452",
   goldText: "#F6C452",
+  successGreen: "#4ADE80",
+  amberWarning: "#FBBF24",
+  deepRed: "#F87171",
+  slateBlue: "#60A5FA",
+};
+
+/** Alto contraste claro: blanco puro, tinta y bordes negros, conservando oro accesible. */
+export const PALETTE_CONTRAST_LIGHT: typeof PALETTE_DARK = {
+  obsidian: "#FFFFFF",
+  graphite: "#F5F5F5",
+  carbonMist: "#EBEBEB",
+  steelLine: "#000000",
+  divider: "#000000",
+  textPrimary: "#000000",
+  textSecondary: "#1C1B19",
+  textMuted: "#3A3A3A",
+  mutedGold: "#F6C452",
+  goldText: "#5C4500",
   successGreen: "#5CD65C",
   amberWarning: "#F5A623",
   deepRed: "#D9534F",
   slateBlue: "#4A90E2",
 };
 
-/** Paleta clara ("papel"): preparada y cableada en primitivas; el selector sigue oculto. */
+/** Paleta clara ("papel"): preparada y cableada en primitivas. */
 export const PALETTE_LIGHT: typeof PALETTE_DARK = {
-  obsidian: "#F4F1EA", // paper
-  graphite: "#ECE7DC",
-  carbonMist: "#FBF9F4",
-  steelLine: "#D6CFC1",
-  divider: "#C8C0B2",
-  textPrimary: "#1C1B19", // ink, alineada a onPrimary
-  textSecondary: "#5A534A",
-  textMuted: "#8A8378",
-  mutedGold: "#F6C452", // Relleno del botón primario
-  goldText: "#7A5D0A", // Enlaces, texto dorado pequeño y acentos lineales
-  successGreen: "#5CD65C",
-  amberWarning: "#F5A623",
-  deepRed: "#D9534F",
-  slateBlue: "#4A90E2",
+  obsidian: "#F6F7FB", // Crisp Porcelain — Fondo
+  graphite: "#FFFFFF", // Tarjetas limpias
+  carbonMist: "#EEF1F6", // Campos y elevado
+  steelLine: "#DDE2EC",
+  divider: "#E6EAF2",
+  textPrimary: "#111827",
+  textSecondary: "#4B5565",
+  textMuted: "#647087",
+  mutedGold: "#F2B94B", // Relleno del botón primario
+  goldText: "#92400E", // Enlaces y acentos (contraste AA/AAA sobre claro)
+  successGreen: "#16A34A",
+  amberWarning: "#D97706",
+  deepRed: "#DC2626",
+  slateBlue: "#2563EB",
 };
+
+/** Miniaturas de tema (usadas por ThemeSwitch sin literales hex en componentes). */
+export const THEME_PREVIEW = {
+  light: { bg: "#F6F7FB", border: "#DDE2EC", bar: "#CBD5E1", accent: "#F2B94B" },
+  dark: { bg: "#090B10", border: "#252D3D", bar: "#252D3D", accent: "#E5A93C" },
+} as const;
 
 /** Compatibilidad: PALETTE sigue siendo la oscura. */
 export const PALETTE = PALETTE_DARK;
@@ -93,7 +117,7 @@ function buildColors(p: typeof PALETTE_DARK, scheme: ColorScheme) {
     /** Relleno primario (#F6C452). El texto encima es onPrimary, no este hex. */
     primary: p.mutedGold,
     /** Texto e icono sobre el relleno primario. Claro y oscuro. */
-    onPrimary: "#1C1B19",
+    onPrimary: "#14110A",
     /** Enlaces, texto dorado y acentos lineales. En claro no es el relleno. */
     goldText: p.goldText,
     /** Acento de estado en dorado, alias semántico de goldText. Uso: punto dorado del Hero, acento del título de estado. No es relleno primario. */
@@ -199,8 +223,13 @@ export const COLORS: Record<ColorScheme, ThemeColors> = {
   light: buildColors(PALETTE_LIGHT, "light"),
 };
 
-/** Capa de alto contraste (esquema de barra de estado sigue siendo oscuro). */
+/** Capa de alto contraste oscuro (compatibilidad). */
 export const CONTRAST_COLORS: ThemeColors = buildColors(PALETTE_CONTRAST, "dark");
+/** Capa de alto contraste por esquema (claro y oscuro). */
+export const CONTRAST_COLORS_BY_SCHEME: Record<ColorScheme, ThemeColors> = {
+  dark: CONTRAST_COLORS,
+  light: buildColors(PALETTE_CONTRAST_LIGHT, "light"),
+};
 
 /**
  * Anchos de referencia (dp). compact ≈ teléfonos 320–359; regular ≈ 360–599

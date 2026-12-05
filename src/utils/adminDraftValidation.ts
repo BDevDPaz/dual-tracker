@@ -61,3 +61,14 @@ export function adminDraftErrors(d: AdminDraftFields): AdminDraftErrors {
   if (!isCompanyEmail(d.companyEmail)) errors.companyEmail = "email";
   return errors;
 }
+
+export const DEFAULT_WORK_DAYS: readonly number[] = [0, 1, 2, 3, 4, 5, 6];
+
+const EMERGENCY_PHONE_RE = /^[+\d\s().-]{7,40}$/;
+
+/** Teléfono de emergencia: vacío vale (no configurado); si hay texto, >= 7 dígitos válidos. */
+export function isValidEmergencyPhone(raw: string): boolean {
+  const v = raw.trim();
+  if (!v) return true;
+  return EMERGENCY_PHONE_RE.test(v) && v.replace(/\D/g, "").length >= 7;
+}

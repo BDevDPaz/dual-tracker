@@ -79,4 +79,55 @@ describe("SettingsService", () => {
       await SettingsService.applyPatch(cur, { profile: { theme: "sepia" as never } }, { adminUnlocked: false }),
     ).toEqual({ ok: false, code: "INVALID_VALUE" });
   });
+
+  test("contacto de emergencia se guarda cifrado y días laborales / silencio / sonido / vibración se validan", async () => {
+    const cur = await SettingsService.load();
+    expect(cur.profile.workDays).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(cur.profile.soundEnabled).toBe(true);
+    expect(cur.profile.vibrationEnabled).toBe(true);
+    expect(cur.profile.quietHoursEnabled).toBe(false);
+
+    const badPhone = await SettingsService.applyPatch(cur, { profile: { emergencyContactPhone: "123" } }, { adminUnlocked: false });
+    expect(badPhone).toEqual({ ok: false, code: "INVALID_VALUE" });
+
+    const badQuiet = await SettingsService.applyPatch(cur, { profile: { quietHoursStart: "25:99" } }, { adminUnlocked: false });
+    expect(badQuiet).toEqual({ ok: false, code: "INVALID_VALUE" });
+
+    const badDays = await SettingsService.applyPatch(cur, { profile: { workDays: [1, 9] } }, { adminUnlocked: false });
+    expect(badDays).toEqual({ ok: false, code: "INVALID_VALUE" });
+
+    const ok = await SettingsService.applyPatch(
+      cur,
+      {
+        profile: {
+          emergencyContactName: "María Pérez",
+          emergencyContactPhone: "+1 (323) 555-0199",
+          workDays: [1, 2, 3, 4, 5, 6],
+          quietHoursEnabled: true,
+          quietHoursStart: "22:00",
+          quietHoursEnd: "06:30",
+          soundEnabled: false,
+          vibrationEnabled: false,
+        },
+      },
+      { adminUnlocked: false },
+    );
+    expect(ok.ok).toBe(true);
+
+    const raw = await PersistenceService.getKv<Record<string, unknown>>(KV_KEYS.PROFILE);
+    expect(raw).not.toHaveProperty("emergencyContactName");
+    expect(raw).not.toHaveProperty("emergencyContactPhone");
+    expect(raw?.emergencyContactSealed).toMatch(/^enc:v1:k1:settings\.emergencyContact:/);
+    expect(JSON.stringify(raw)).not.toContain("María Pérez");
+
+    const loaded = await SettingsService.load();
+    expect(loaded.profile.emergencyContactName).toBe("María Pérez");
+    expect(loaded.profile.emergencyContactPhone).toBe("+1 (323) 555-0199");
+    expect(loaded.profile.workDays).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(loaded.profile.quietHoursEnabled).toBe(true);
+    expect(loaded.profile.quietHoursStart).toBe("22:00");
+    expect(loaded.profile.quietHoursEnd).toBe("06:30");
+    expect(loaded.profile.soundEnabled).toBe(false);
+    expect(loaded.profile.vibrationEnabled).toBe(false);
+  });
 });

@@ -39,7 +39,7 @@ import {
   selectSettings,
 } from "../../src/core/selectors";
 import { useToast } from "../../src/context/ToastContext";
-import { t } from "../../src/i18n";
+import { t , useLanguage } from "../../src/i18n";
 import { formatDate, formatRange, formatUiDecimal, getWeekEnd, maskYyyyMmDd, shiftWeek, toDateString, weekPeriodId } from "../../src/utils/dateUtils";
 import {
   combineWeekStatements,
@@ -62,6 +62,7 @@ const PRESET_KEY: Record<RangePreset, string> = {
 };
 
 export default function ReportsScreen() {
+  useLanguage();
   const router = useRouter();
   const { colors } = useTheme();
   const [vmac, setVmac] = useState(false);

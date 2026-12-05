@@ -12,7 +12,7 @@ import { FONT, ICON, TOKENS } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useBusyAction, useWorkTracker } from "../../src/core/hooks";
 import { selectHealth, selectSettings } from "../../src/core/selectors";
-import { getLanguage, t } from "../../src/i18n";
+import { getLanguage, t , useLanguage } from "../../src/i18n";
 import {
   formatReminderClock,
   lockedRateAmount,
@@ -32,6 +32,7 @@ const ROW_LABEL: Record<ReadyRow["id"], "onboarding.readyFine" | "onboarding.rea
 };
 
 export default function ReadyScreen() {
+  useLanguage();
   const router = useRouter();
   const params = useLocalSearchParams<{ name?: string; reminder?: string }>();
   const { colors } = useTheme();

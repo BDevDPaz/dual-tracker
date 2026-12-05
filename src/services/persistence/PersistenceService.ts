@@ -96,8 +96,42 @@ export function setQuarantineAppender(appender: QuarantineAppender | null): void
   quarantineAppender = appender;
 }
 
+function isDbLockedError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  return /database is locked|SQLITE_BUSY/i.test(msg);
+}
+
+async function withBusyRetry<T>(fn: () => Promise<T>, delaysMs: readonly number[] = [150, 300, 600]): Promise<T> {
+  let attempt = 0;
+  for (;;) {
+    try {
+      return await fn();
+    } catch (error) {
+      if (!isDbLockedError(error) || attempt >= delaysMs.length) throw error;
+      await new Promise((r) => setTimeout(r, delaysMs[attempt++]));
+    }
+  }
+}
+
+async function isCurrentSchemaReady(database: SQLite.SQLiteDatabase): Promise<boolean> {
+  try {
+    const [sv, ep] = await Promise.all([
+      readKv(database, KV_KEYS.SCHEMA_VERSION),
+      readKv(database, KV_KEYS.INSTALL_EPOCH),
+    ]);
+    return sv === SCHEMA_VERSION && ep === INSTALL_EPOCH;
+  } catch {
+    return false;
+  }
+}
+
 async function configure(database: SQLite.SQLiteDatabase): Promise<void> {
-  const wal = await database.getFirstAsync<{ journal_mode?: string }>("PRAGMA journal_mode = WAL");
+  await database.execAsync("PRAGMA busy_timeout = 10000;");
+  const currentMode = await database.getFirstAsync<{ journal_mode?: string }>("PRAGMA journal_mode");
+  const wal =
+    (currentMode?.journal_mode ?? "").toLowerCase() === "wal"
+      ? currentMode
+      : await database.getFirstAsync<{ journal_mode?: string }>("PRAGMA journal_mode = WAL");
   await database.execAsync(`PRAGMA synchronous = NORMAL; PRAGMA foreign_keys = ON;`);
   LoggingService.system({
     color: "VERDE",
@@ -443,11 +477,15 @@ export const PersistenceService = {
     initPromise = (async () => {
       const database = db ?? (await SQLite.openDatabaseAsync(DB_NAME));
       db = database;
-      await configure(database);
-      await database.execAsync(CREATE_TABLES_SQL);
-      await wipePreviousTestDatabase(database);
-      await runMigrations(database);
-      await stampInstallEpoch(database);
+      await withBusyRetry(async () => {
+        await configure(database);
+        if (!(await isCurrentSchemaReady(database))) {
+          await database.execAsync(CREATE_TABLES_SQL);
+          await wipePreviousTestDatabase(database);
+          await runMigrations(database);
+          await stampInstallEpoch(database);
+        }
+      });
       await LoggingService.attachDatabase(database);
       ready = true;
       LoggingService.system({
@@ -461,6 +499,9 @@ export const PersistenceService = {
 
     try {
       return await initPromise;
+    } catch (error) {
+      if (!ready) db = null;
+      throw error;
     } finally {
       if (!ready) initPromise = null;
     }
@@ -479,7 +520,7 @@ export const PersistenceService = {
       const database = await ensureReady();
       txDepth++;
       try {
-        await database.execAsync("BEGIN IMMEDIATE TRANSACTION");
+        await withBusyRetry(() => database.execAsync("BEGIN IMMEDIATE TRANSACTION"), [150, 300, 600, 1200]);
         beginWriteBuffer();
         try {
           const result = await work(database);
@@ -865,9 +906,11 @@ export const PersistenceService = {
 
   async upsertServiceHealth(component: string, atMs: number): Promise<void> {
     const d = await ensureReady();
-    await d.runAsync(
-      `INSERT OR REPLACE INTO service_health (component, last_heartbeat_ms, updated_at_ms) VALUES (?, ?, ?)`,
-      [component, atMs, atMs],
+    await withBusyRetry(() =>
+      d.runAsync(
+        `INSERT OR REPLACE INTO service_health (component, last_heartbeat_ms, updated_at_ms) VALUES (?, ?, ?)`,
+        [component, atMs, atMs],
+      ),
     );
   },
 
@@ -933,11 +976,13 @@ export const PersistenceService = {
 
   async setKv(key: string, value: unknown, database?: SQLite.SQLiteDatabase): Promise<void> {
     const d = database ?? (await ensureReady());
-    await d.runAsync(`INSERT OR REPLACE INTO app_kv (key, value_json, updated_at_ms) VALUES (?, ?, ?)`, [
-      key,
-      JSON.stringify(value),
-      TimeAuthorityService.now(),
-    ]);
+    const write = () =>
+      d.runAsync(`INSERT OR REPLACE INTO app_kv (key, value_json, updated_at_ms) VALUES (?, ?, ?)`, [
+        key,
+        JSON.stringify(value),
+        TimeAuthorityService.now(),
+      ]);
+    await (database ? write() : withBusyRetry(write));
   },
 
   /** runtime.last_fix cifrado (§6, fieldId kv.lastFix, rowId = la clave KV). Acepta el valor legado en claro. */
@@ -959,7 +1004,7 @@ export const PersistenceService = {
 
   async deleteKv(key: string): Promise<void> {
     const d = await ensureReady();
-    await d.runAsync(`DELETE FROM app_kv WHERE key = ?`, [key]);
+    await withBusyRetry(() => d.runAsync(`DELETE FROM app_kv WHERE key = ?`, [key]));
   },
 
   // -------------------------------------------------------------------------

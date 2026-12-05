@@ -10,3 +10,4 @@ export * from "./BackupSection";
 export * from "./SessionAuditView";
 export * from "./PeriodAuditSection";
 export * from "./PayrollReportActions";
+export * from "./AdminZonePanel";

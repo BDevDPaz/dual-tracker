@@ -81,6 +81,15 @@ export function useReduceTransparency(): boolean {
 /** Duración de los fundidos cuando el movimiento está reducido. */
 export const REDUCED_FADE_MS = 150;
 
+/** Preferencia de vibración de Ajustes (sincronizada desde SettingsService / Store). */
+let vibrationEnabledState = true;
+export const VibrationPref = {
+  get: () => vibrationEnabledState,
+  set: (v: boolean) => {
+    vibrationEnabledState = v !== false;
+  },
+};
+
 function safely(fn: () => Promise<unknown> | unknown): void {
   try {
     void Promise.resolve(fn()).catch(() => undefined);
@@ -90,16 +99,16 @@ function safely(fn: () => Promise<unknown> | unknown): void {
 }
 
 /**
- * Hápticos protegidos: nunca en web ni con movimiento reducido; los fallos
- * del motor háptico no rompen la pulsación.
+ * Hápticos protegidos: nunca en web, con movimiento reducido o con vibración
+ * desactivada en Ajustes; los fallos del motor háptico no rompen la pulsación.
  */
 export const haptics = {
   impact(style: Haptics.ImpactFeedbackStyle, reduceMotion: boolean): void {
-    if (Platform.OS === "web" || reduceMotion) return;
+    if (Platform.OS === "web" || reduceMotion || !vibrationEnabledState) return;
     safely(() => Haptics.impactAsync(style));
   },
   notify(type: Haptics.NotificationFeedbackType, reduceMotion: boolean): void {
-    if (Platform.OS === "web" || reduceMotion) return;
+    if (Platform.OS === "web" || reduceMotion || !vibrationEnabledState) return;
     safely(() => Haptics.notificationAsync(type));
   },
 };

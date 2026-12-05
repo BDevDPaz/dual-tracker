@@ -15,10 +15,11 @@ import { TOKENS, FONT, ICON } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useAutoRefresh, usePullToRefresh, useWorkTracker } from "../../src/core/hooks";
 import { selectIsHydrated, selectSiteLastVisitAtMs, selectSites } from "../../src/core/selectors";
-import { t } from "../../src/i18n";
+import { t , useLanguage } from "../../src/i18n";
 import { formatDate } from "../../src/utils/dateUtils";
 
 export default function SitesIndexScreen() {
+  useLanguage();
   const router = useRouter();
   const { colors } = useTheme();
   const { state } = useWorkTracker();

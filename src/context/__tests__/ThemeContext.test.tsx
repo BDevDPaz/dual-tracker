@@ -2,7 +2,7 @@
 import React from "react";
 import { Text, useColorScheme } from "react-native";
 import { render, screen } from "@testing-library/react-native";
-import { COLORS, CONTRAST_COLORS, PALETTE_LIGHT, TOKENS } from "../../constants/theme";
+import { COLORS, CONTRAST_COLORS, CONTRAST_COLORS_BY_SCHEME, PALETTE_LIGHT, TOKENS } from "../../constants/theme";
 import { ThemeProvider, resolveScheme, themeFor, useTheme } from "../ThemeContext";
 
 function Probe() {
@@ -34,18 +34,18 @@ describe("ThemeContext", () => {
     expect(themeFor("dark").scheme).toBe("dark");
   });
 
-  test("light: papel #F4F1EA, tinta #1C1B19, relleno #F6C452, texto dorado #7A5D0A", () => {
+  test("light: Crisp Porcelain #F6F7FB, tinta #111827, relleno #F2B94B, texto dorado #92400E", () => {
     render(
       <ThemeProvider preference="light">
         <Probe />
       </ThemeProvider>,
     );
-    expect(screen.getByTestId("probe").props.children).toBe("light|#F4F1EA|#F6C452");
-    expect(COLORS.light.text.primary).toBe("#1C1B19");
-    expect(COLORS.light.onPrimary).toBe("#1C1B19");
-    expect(COLORS.light.goldText).toBe("#7A5D0A");
-    expect(COLORS.light.primary).toBe("#F6C452");
-    expect(PALETTE_LIGHT.obsidian).toBe("#F4F1EA");
+    expect(screen.getByTestId("probe").props.children).toBe("light|#F6F7FB|#F2B94B");
+    expect(COLORS.light.text.primary).toBe("#111827");
+    expect(COLORS.light.onPrimary).toBe("#14110A");
+    expect(COLORS.light.goldText).toBe("#92400E");
+    expect(COLORS.light.primary).toBe("#F2B94B");
+    expect(PALETTE_LIGHT.obsidian).toBe("#F6F7FB");
   });
 
   test("system sigue al SO; lo desconocido cae a oscuro", () => {
@@ -55,37 +55,43 @@ describe("ThemeContext", () => {
     expect(themeFor("light").tokens.colors).toBe(COLORS.light);
   });
 
-  test("alto contraste aclara texto y bordes y conserva el oro", () => {
-    const theme = themeFor("dark", null, true);
-    expect(theme.highContrast).toBe(true);
-    expect(theme.scheme).toBe("dark");
-    expect(theme.colors.background).toBe(CONTRAST_COLORS.background);
-    expect(theme.colors.primary).toBe("#F6C452");
-    expect(theme.colors.onPrimary).toBe("#1C1B19");
-    expect(theme.colors.goldText).toBe("#F6C452");
-    expect(theme.colors.text.primary).toBe("#FFFFFF");
-    expect(theme.colors.border).toBe("#FFFFFF");
+  test("alto contraste respeta esquema oscuro y claro", () => {
+    const darkTheme = themeFor("dark", null, true);
+    expect(darkTheme.highContrast).toBe(true);
+    expect(darkTheme.scheme).toBe("dark");
+    expect(darkTheme.colors.background).toBe(CONTRAST_COLORS.background);
+    expect(darkTheme.colors.primary).toBe("#F6C452");
+    expect(darkTheme.colors.onPrimary).toBe("#14110A");
+    expect(darkTheme.colors.goldText).toBe("#F6C452");
+    expect(darkTheme.colors.text.primary).toBe("#FFFFFF");
+    expect(darkTheme.colors.border).toBe("#FFFFFF");
+    const lightTheme = themeFor("light", null, true);
+    expect(lightTheme.highContrast).toBe(true);
+    expect(lightTheme.scheme).toBe("light");
+    expect(lightTheme.colors.background).toBe(CONTRAST_COLORS_BY_SCHEME.light.background);
+    expect(lightTheme.colors.text.primary).toBe("#000000");
+    expect(lightTheme.colors.border).toBe("#000000");
   });
 
   test("fondos de estado son rgba fijos por tono (no `${color}15`)", () => {
     for (const v of Object.values(COLORS.dark.statusBg)) expect(v).toMatch(/^rgba\(\d+, \d+, \d+, 0\.12\)$/);
-    expect(COLORS.dark.focusRing).toBe("rgba(246, 196, 82, 0.4)");
-    expect(COLORS.dark.background).toBe("#0E0E0E");
-    expect(COLORS.dark.surface).toBe("#121212");
-    expect(COLORS.dark.surfaceElevated).toBe("#1E1E1E");
-    expect(COLORS.dark.input).toBe("#1E1E1E");
-    expect(COLORS.dark.border).toBe("#2A2A2A");
-    expect(COLORS.dark.text.secondary).toBe("#A8A9AB");
-    expect(COLORS.dark.primary).toBe("#F6C452");
-    expect(COLORS.dark.onPrimary).toBe("#1C1B19");
-    expect(COLORS.dark.status.info).toBe("#4A90E2");
-    expect(COLORS.dark.status.success).toBe("#5CD65C");
-    expect(COLORS.dark.status.warning).toBe("#F5A623");
-    expect(COLORS.dark.status.danger).toBe("#D9534F");
-    expect(COLORS.light.status.info).toBe("#4A90E2");
-    expect(COLORS.light.status.success).toBe("#5CD65C");
-    expect(COLORS.light.status.warning).toBe("#F5A623");
-    expect(COLORS.light.status.danger).toBe("#D9534F");
-    expect(COLORS.dark.divider).toBe("#33343A");
+    expect(COLORS.dark.focusRing).toBe("rgba(229, 169, 60, 0.4)");
+    expect(COLORS.dark.background).toBe("#090B10");
+    expect(COLORS.dark.surface).toBe("#121620");
+    expect(COLORS.dark.surfaceElevated).toBe("#1A202E");
+    expect(COLORS.dark.input).toBe("#1A202E");
+    expect(COLORS.dark.border).toBe("#252D3D");
+    expect(COLORS.dark.text.secondary).toBe("#9AA4B8");
+    expect(COLORS.dark.primary).toBe("#E5A93C");
+    expect(COLORS.dark.onPrimary).toBe("#14110A");
+    expect(COLORS.dark.status.info).toBe("#3B82F6");
+    expect(COLORS.dark.status.success).toBe("#22C55E");
+    expect(COLORS.dark.status.warning).toBe("#F59E0B");
+    expect(COLORS.dark.status.danger).toBe("#EF4444");
+    expect(COLORS.light.status.info).toBe("#2563EB");
+    expect(COLORS.light.status.success).toBe("#16A34A");
+    expect(COLORS.light.status.warning).toBe("#D97706");
+    expect(COLORS.light.status.danger).toBe("#DC2626");
+    expect(COLORS.dark.divider).toBe("#1E2534");
   });
 });

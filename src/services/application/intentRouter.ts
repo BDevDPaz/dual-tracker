@@ -15,9 +15,8 @@
  */
 import type { EvidencePack, IntentResult, OnboardingStep, SessionIntent, SettingsSnapshot, Site, ViewIntent } from "../../core/contracts";
 import { selectActiveSession } from "../../core/selectors";
-import type { Language } from "../../i18n";
 import { Store, StoreActions } from "../../core/store";
-import { setLanguage, t } from "../../i18n";
+import { bootstrapLocaleTag, resolveLanguagePreference, setLanguage, setLanguagePreference, t, type Language } from "../../i18n";
 import { legalFlags } from "../../utils/companyPolicy";
 import { serializeError } from "../../utils/serializeError";
 import { DualDisclosureService } from "../domain/DualDisclosureService";
@@ -455,26 +454,39 @@ export async function routeIntent(intent: ViewIntent): Promise<IntentResult<unkn
           await resyncMonitoringAfterPolicyChange(state.settings.company, r.next.company);
         }
         const langChanged = r.next.profile.language !== state.settings.profile.language;
-        const timeChanged = r.next.profile.dailyReminderTime !== state.settings.profile.dailyReminderTime;
+        const reminderChanged =
+          r.next.profile.dailyReminderTime !== state.settings.profile.dailyReminderTime ||
+          JSON.stringify(r.next.profile.workDays ?? []) !== JSON.stringify(state.settings.profile.workDays ?? []) ||
+          r.next.profile.soundEnabled !== state.settings.profile.soundEnabled ||
+          r.next.profile.quietHoursEnabled !== state.settings.profile.quietHoursEnabled ||
+          r.next.profile.quietHoursStart !== state.settings.profile.quietHoursStart ||
+          r.next.profile.quietHoursEnd !== state.settings.profile.quietHoursEnd;
+        const vibrationChanged = r.next.profile.vibrationEnabled !== state.settings.profile.vibrationEnabled;
         if (langChanged) await publishLanguage(r.next.profile.language, r.next);
         else {
           setLanguage(r.next.profile.language);
-          if (timeChanged) await NotificationService.scheduleDailyReminder(r.next.profile.dailyReminderTime);
+          if (vibrationChanged) await NotificationService.refreshLocalization(r.next.profile.dailyReminderTime);
+          else if (reminderChanged) await NotificationService.scheduleDailyReminder(r.next.profile.dailyReminderTime, { force: true });
         }
         FeedbackService.emit("SETTINGS_SAVED");
         return { ok: true };
       }
       case "SET_LANGUAGE": {
-        if (intent.language !== "es" && intent.language !== "en") return report({ ok: false, code: "INVALID_VALUE" });
-        if (intent.language === state.settings.profile.language) {
-          setLanguage(intent.language);
+        const pref = intent.language;
+        if (pref !== "system" && pref !== "es" && pref !== "en") return report({ ok: false, code: "INVALID_VALUE" });
+        const resolved = resolveLanguagePreference(pref, bootstrapLocaleTag());
+        const currentPref = state.settings.profile.languagePreference ?? state.settings.profile.language;
+        if (pref === currentPref && resolved === state.settings.profile.language) {
+          setLanguagePreference(pref);
+          setLanguage(resolved);
           return { ok: true };
         }
-        const profile = { ...state.settings.profile, language: intent.language };
+        const profile = { ...state.settings.profile, language: resolved, languagePreference: pref };
         await SettingsService.saveProfile(profile);
         const next = { ...state.settings, profile };
         StoreActions.settingsReplaced(next);
-        await publishLanguage(intent.language, next);
+        setLanguagePreference(pref);
+        await publishLanguage(resolved, next);
         return { ok: true };
       }
       case "CANCEL_CALENDAR_CHANGE": {

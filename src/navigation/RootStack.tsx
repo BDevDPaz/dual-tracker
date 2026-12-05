@@ -22,7 +22,7 @@ export function RootStack({ backgroundColor }: { backgroundColor?: string }) {
   const operable = canEnterApp({ needsOnboarding, needsDisclaimer });
   const operativeUnlocked = canNavigateOperative({ needsOnboarding, needsDisclaimer, hasConflict, conflictDeferred });
   return (
-    <Stack screenOptions={{ headerShown: false, freezeOnBlur: true, contentStyle: backgroundColor ? { backgroundColor } : undefined }}>
+    <Stack screenOptions={{ headerShown: false, freezeOnBlur: false, contentStyle: backgroundColor ? { backgroundColor } : undefined }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="(boot)" options={{ gestureEnabled: false }} />
       <Stack.Screen name="(onboarding)" options={{ gestureEnabled: false }} />

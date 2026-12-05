@@ -11,6 +11,8 @@ export interface PersonProfile {
   /** Tarifa horaria del operario (Propuesta de Producto §5.6: se captura en el alta). */
   hourlyRate: number;
   language: "es" | "en";
+  /** Preferencia de idioma ("system" sigue al teléfono). Ausente en datos antiguos = idioma guardado. */
+  languagePreference?: "system" | "es" | "en";
   /** HH:mm del recordatorio diario. */
   dailyReminderTime: string;
   /**
@@ -28,6 +30,22 @@ export interface PersonProfile {
    * (`theme`): solo lo leen los sellos nuevos al pintar el documento.
    */
   comprobanteTheme?: "light" | "dark";
+  /** Nombre del contacto de emergencia (cifrado en SQLite app_kv). */
+  emergencyContactName?: string;
+  /** Teléfono del contacto de emergencia (cifrado en SQLite app_kv). */
+  emergencyContactPhone?: string;
+  /** Días laborales para el recordatorio diario (0 = domingo .. 6 = sábado). Ausente = [1,2,3,4,5]. */
+  workDays?: number[];
+  /** Horario de silencio para avisos no críticos / sonido. Ausente = false. */
+  quietHoursEnabled?: boolean;
+  /** Inicio del horario de silencio (HH:mm). Ausente = "22:00". */
+  quietHoursStart?: string;
+  /** Fin del horario de silencio (HH:mm). Ausente = "07:00". */
+  quietHoursEnd?: string;
+  /** Sonido en notificaciones. Ausente = true. */
+  soundEnabled?: boolean;
+  /** Vibración y hápticos en la app y notificaciones. Ausente = true. */
+  vibrationEnabled?: boolean;
 }
 
 /**

@@ -15,8 +15,8 @@
 import type { SessionRecord } from "./contracts";
 import { OPEN_SESSION_STATES } from "./contracts";
 import { Store, StoreActions } from "./store";
-import { setLanguage, t } from "../i18n";
-import { bootstrapLocaleTag, resolveInitialLanguage } from "../i18n/locale";
+import { setLanguage, setLanguagePreference, t } from "../i18n";
+import { bootstrapLocaleTag, resolveLanguagePreference, type LanguagePreference } from "../i18n/locale";
 import { serializeError } from "../utils/serializeError";
 import { FeedbackService } from "../services/application/FeedbackService";
 import { refreshMirror } from "../services/application/refreshMirror";
@@ -57,11 +57,15 @@ async function syncRuntimeFor(session: SessionRecord, geofenceSiteId: number | n
     await GeofenceRuntimeService.stopMonitoring();
     await ForegroundWorkService.stop();
   } else {
-    if (geofenceSiteId !== null) await GeofenceRuntimeService.startMonitoring(session.id, geofenceSiteId);
     const notice = await buildForegroundNotice(session).catch(() => null);
     await ForegroundWorkService.sync(session.domainStatus, settings.company.traceMode, notice ? { notice } : undefined);
+    StoreActions.healthUpdated({
+      isMonitoring: await GeofenceRuntimeService.isMonitoring(),
+      foregroundService: (await ForegroundWorkService.isRunning()) ? "running" : "stopped",
+    });
     if (session.domainStatus === "TRASLADO") await NotificationService.notifyTransit(session.id).catch(() => {});
     else await NotificationService.dismissTransit(session.id).catch(() => {});
+    if (geofenceSiteId !== null) await GeofenceRuntimeService.startMonitoring(session.id, geofenceSiteId);
   }
   StoreActions.healthUpdated({
     isMonitoring: await GeofenceRuntimeService.isMonitoring(),
@@ -107,14 +111,19 @@ function wirePorts(): void {
  * caché de ensureRuntimeReady: siempre relee el perfil.
  */
 export async function applyPersistedLanguage(): Promise<void> {
-  let stored: unknown;
+  let pref: LanguagePreference = "system";
   try {
-    const profile = await PersistenceService.getKv<{ language?: unknown }>(KV_KEYS.PROFILE);
-    stored = profile?.language;
+    const profile = await PersistenceService.getKv<{ language?: unknown; languagePreference?: unknown }>(KV_KEYS.PROFILE);
+    if (profile?.languagePreference === "system" || profile?.languagePreference === "es" || profile?.languagePreference === "en") {
+      pref = profile.languagePreference;
+    } else if (profile?.language === "es" || profile?.language === "en") {
+      pref = profile.language;
+    }
   } catch {
-    stored = undefined;
+    pref = "system";
   }
-  setLanguage(resolveInitialLanguage(stored, bootstrapLocaleTag()));
+  setLanguagePreference(pref);
+  setLanguage(resolveLanguagePreference(pref, bootstrapLocaleTag()));
 }
 
 /** Mínimo imprescindible para UI y tareas headless. Idempotente. */
@@ -185,6 +194,7 @@ export function boot(): Promise<void> {
       await ensureRuntimeReady();
       TimeAuthorityService.reanchor();
       const settings = await SettingsService.load();
+      setLanguagePreference(settings.profile.languagePreference ?? settings.profile.language);
       setLanguage(settings.profile.language);
 
       const snapshot = await PersistenceService.loadSnapshot();
@@ -221,7 +231,7 @@ export function boot(): Promise<void> {
           // El hueco se mide antes de renovar el heartbeat. Si no hay fix dentro, Revisar.
           if (open) await reviewAbandonedSession(open).catch(() => {});
           await noteBootResume("boot").catch(() => {});
-          await TaskOrchestratorService.heartbeat();
+          await TaskOrchestratorService.heartbeat().catch(() => {});
           await NotificationService.init({
             intent: async (intent, sessionId) => {
               const current = Store.getState().sessions.activeSessionId;
@@ -242,7 +252,7 @@ export function boot(): Promise<void> {
           };
         },
         runReconciliation: async () => {
-          await PermissionsHealthService.refresh();
+          await PermissionsHealthService.refresh().catch(() => {});
           await TaskOrchestratorService.registerBackgroundWorker();
           await TaskOrchestratorService.runBootChecks().catch((e) =>
             LoggingService.log("ROJO", "ERROR_CRITICO", "ERROR", "Chequeos de arranque fallaron", serializeError(e)),

@@ -6,7 +6,7 @@
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/splash.png",
@@ -23,7 +23,7 @@
         ],
         "NSLocationWhenInUseUsageDescription": "Dual Tracker necesita tu ubicación para registrar el inicio y fin de tus jornadas laborales de forma precisa. Solo se usa mientras tienes una jornada abierta.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Dual Tracker requiere tu ubicación en segundo plano, solo con jornada abierta, para detectar cuándo entras o sales del sitio de trabajo (geocerca) y certificar tus horas. No hay rastreo fuera de jornada.",
-        "UIUserInterfaceStyle": "Dark"
+        "UIUserInterfaceStyle": "Automatic"
       }
     },
     "android": {

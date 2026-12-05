@@ -17,12 +17,13 @@ import { TOKENS } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useAutoRefresh, useBusyAction, useClock, usePullToRefresh, useWorkTracker } from "../../src/core/hooks";
 import { selectComputedSessions, selectIsAdminUnlocked, selectIsHydrated, selectIsSiteInOpenSession, selectSiteById, selectSiteLastVisitAtMs, selectVisibleSessions, sessionVisitsSite } from "../../src/core/selectors";
-import { t } from "../../src/i18n";
+import { t , useLanguage } from "../../src/i18n";
 import { formatDate } from "../../src/utils/dateUtils";
 import { readTwoPositionsDetailed, type LocateFailureReason } from "../../src/utils/locateReadings";
 import { parseSiteRadius } from "../../src/utils/siteRadius";
 
 export default function SiteDetailScreen() {
+  useLanguage();
   const router = useRouter();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
