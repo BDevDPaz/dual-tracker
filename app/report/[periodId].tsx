@@ -13,9 +13,9 @@
  */
 import { Text, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Button, Card, NotFoundState, SAFE_EDGES, ScreenContainer, ScreenScroll, Section } from "../../src/components/ui";
+import { Button, DetailRow, GroupedCard, NotFoundState, SAFE_EDGES, ScreenContainer, ScreenScroll, Section } from "../../src/components/ui";
 import { ScreenTips } from "../../src/components/support/ScreenTips";
-import { KeyValueRow, PayrollReportActions, PeriodAuditSection, ScreenStatusBanner } from "../../src/components/blocks";
+import { PayrollReportActions, PeriodAuditSection, ScreenStatusBanner } from "../../src/components/blocks";
 import { TOKENS, FONT } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useAutoRefresh, useBusyAction, usePullToRefresh, useQuery, useWorkTracker } from "../../src/core/hooks";
@@ -134,23 +134,36 @@ export default function PeriodStatementScreen() {
         <ScreenStatusBanner status="degraded" message={t("report.termsNotFrozen")} />
       ) : null}
 
-      <Card style={styles.card}>
-        <KeyValueRow label={t("reports.regular")} value={`${formatUiDecimal(shown.regular)} ${t("common.hours")}`} />
-        <KeyValueRow label={t("reports.overtime")} value={`${formatUiDecimal(shown.overtime)} ${t("common.hours")}`} />
-        <KeyValueRow label={t("reports.transit")} value={`${formatUiDecimal(shown.transit)} ${t("common.hours")}`} />
-        <KeyValueRow label={t("reports.lunch")} value={`${st.lunchMinutes} ${t("common.minutes")}`} />
-        <KeyValueRow label={t("reports.total")} value={shown.gross} emphasis />
-        <Text style={[styles.caption, { color: colors.text.muted }]}>
-          {t("session.policy")}: {tPolicyName(st.policyId)} · {t(st.integrityRollup.certified ? "report.certified" : "report.uncertified")}
-        </Text>
-      </Card>
+      <GroupedCard
+        footer={
+          <Text style={[styles.caption, { color: colors.text.muted }]}>
+            {t("session.policy")}: {tPolicyName(st.policyId)} · {t(st.integrityRollup.certified ? "report.certified" : "report.uncertified")}
+          </Text>
+        }
+      >
+        <DetailRow icon="time-outline" iconTone="neutral" title={t("reports.regular")} value={`${formatUiDecimal(shown.regular)} ${t("common.hours")}`} />
+        <DetailRow icon="flash-outline" iconTone="warning" title={t("reports.overtime")} value={`${formatUiDecimal(shown.overtime)} ${t("common.hours")}`} />
+        <DetailRow icon="car-outline" iconTone="info" title={t("reports.transit")} value={`${formatUiDecimal(shown.transit)} ${t("common.hours")}`} />
+        <DetailRow icon="cafe-outline" iconTone="neutral" title={t("reports.lunch")} value={`${st.lunchMinutes} ${t("common.minutes")}`} />
+        <DetailRow icon="cash-outline" iconTone="primary" title={t("reports.total")} value={shown.gross} valueTone="primary" />
+      </GroupedCard>
 
-      <Section title={t("report.lines")}>
-        {st.lines.length === 0 ? <Text style={{ color: colors.text.muted }}>{t("common.noData")}</Text> : null}
-        {st.lines.map((l, i) => (
-          <KeyValueRow key={`${l.sessionId}-${l.kind}-${l.dateString}-${i}`} label={`${l.dateString} · ${tLineKind(l.kind)} · ${formatPayRateLine(l.minutes, l.rate)}`} value={formatCurrency(l.amount)} />
-        ))}
-      </Section>
+      <GroupedCard title={t("report.lines").toUpperCase()}>
+        {st.lines.length === 0 ? (
+          <DetailRow icon="receipt-outline" iconTone="neutral" title={t("common.noData")} />
+        ) : (
+          st.lines.map((l, i) => (
+            <DetailRow
+              key={`${l.sessionId}-${l.kind}-${l.dateString}-${i}`}
+              icon="receipt-outline"
+              iconTone="neutral"
+              title={`${l.dateString} · ${tLineKind(l.kind)}`}
+              subtitle={formatPayRateLine(l.minutes, l.rate)}
+              value={formatCurrency(l.amount)}
+            />
+          ))
+        )}
+      </GroupedCard>
 
       {st.warnings.length > 0 ? (
         <Section title={t("report.warnings")}>

@@ -29,9 +29,12 @@ export function PermissionGuidancePanel({
     <View style={styles.wrap}>
       <Text style={[styles.body, { color: colors.text.secondary }]}>{body}</Text>
       {steps.map((step, index) => (
-        <Text key={`${index}-${step}`} style={[styles.step, { color: colors.text.secondary }]}>
-          {`${index + 1}. ${step}`}
-        </Text>
+        <View key={`${index}-${step}`} style={styles.stepRow}>
+          <View style={[styles.badge, { backgroundColor: colors.statusBg.primary }]}>
+            <Text style={[styles.badgeText, { color: colors.goldText }]}>{index + 1}</Text>
+          </View>
+          <Text style={[styles.step, { color: colors.text.secondary }]}>{step}</Text>
+        </View>
       ))}
       {extras.map((extra) => (
         <Text key={extra} style={[styles.body, { color: colors.text.secondary }]}>
@@ -42,6 +45,7 @@ export function PermissionGuidancePanel({
         <Button
           label={actionLabel}
           accessibilityLabel={accessibilityLabel}
+          iconName="settings-outline"
           variant="secondary"
           size="sm"
           onPress={onAction}
@@ -55,5 +59,15 @@ export function PermissionGuidancePanel({
 const styles = StyleSheet.create({
   wrap: { gap: TOKENS.spacing.sm },
   body: { ...FONT.caption },
-  step: { ...FONT.caption },
+  stepRow: { flexDirection: "row", alignItems: "flex-start", gap: TOKENS.spacing.sm },
+  badge: {
+    width: 20,
+    height: 20,
+    borderRadius: TOKENS.radius.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: TOKENS.layout.hairline,
+  },
+  badgeText: { ...FONT.micro, fontWeight: "700" },
+  step: { ...FONT.caption, flex: 1 },
 });

@@ -11,8 +11,8 @@
 import { useState } from "react";
 import { Pressable, Text, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Button, Card, NotFoundState, SAFE_EDGES, ScreenContainer, ScreenScroll, SealAnimation, Section, StatusPill } from "../../../src/components/ui";
-import { BackupAdviceCard, KeyValueRow, ScreenStatusBanner } from "../../../src/components/blocks";
+import { Button, Card, DetailRow, GroupedCard, NotFoundState, SAFE_EDGES, ScreenContainer, ScreenScroll, SealAnimation, Section, StatusPill } from "../../../src/components/ui";
+import { BackupAdviceCard, ScreenStatusBanner } from "../../../src/components/blocks";
 import { TOKENS, FONT } from "../../../src/constants/theme";
 import { useTheme } from "../../../src/context/ThemeContext";
 import { useAutoRefresh, useBusyAction, usePullToRefresh, useQuery, useWorkTracker } from "../../../src/core/hooks";
@@ -103,21 +103,27 @@ export default function PackScreen() {
         </Text>
         <Text style={[styles.caption, { color: colors.text.muted }]}>{t("report.hashHint")}</Text>
       </Card>
-      <Card style={styles.card}>
-        <KeyValueRow label={t("report.sealedAt")} value={formatDateTime(m.sealedAtMs)} />
-        <KeyValueRow label={t("reports.title")} value={formatRange(m.periodStart, m.periodEnd)} />
-        <KeyValueRow label={t("session.policy")} value={tPolicyName(m.policyId)} />
-        <KeyValueRow label={t("reports.total")} value={formatCurrency(pack.statement.grossEstimate)} emphasis />
-        <KeyValueRow label={t("reports.integrity")} value={t(m.certified ? "report.certified" : "report.uncertified")} />
-      </Card>
+      <GroupedCard>
+        <DetailRow icon="calendar-outline" iconTone="neutral" title={t("report.sealedAt")} value={formatDateTime(m.sealedAtMs)} />
+        <DetailRow icon="today-outline" iconTone="info" title={t("reports.title")} value={formatRange(m.periodStart, m.periodEnd)} />
+        <DetailRow icon="briefcase-outline" iconTone="neutral" title={t("session.policy")} value={tPolicyName(m.policyId)} />
+        <DetailRow icon="cash-outline" iconTone="primary" title={t("reports.total")} value={formatCurrency(pack.statement.grossEstimate)} valueTone="primary" />
+        <DetailRow
+          icon={m.certified ? "shield-checkmark-outline" : "alert-circle-outline"}
+          iconTone={m.certified ? "success" : "warning"}
+          title={t("reports.integrity")}
+          value={t(m.certified ? "report.certified" : "report.uncertified")}
+          valueTone={m.certified ? "success" : "warning"}
+        />
+      </GroupedCard>
 
-      <Section title={t("report.files")}>
+      <GroupedCard title={t("report.files")}>
         {m.files.map((f) => (
-          <KeyValueRow key={f.name} label={tPackFileRole(f.role)} value={f.name} mono />
+          <DetailRow key={f.name} icon="document-outline" iconTone="neutral" title={tPackFileRole(f.role)} value={f.name} mono />
         ))}
-      </Section>
+      </GroupedCard>
 
-      <Section title={`${t("report.sessions")} (${m.sessionIds.length})`}>
+      <GroupedCard title={`${t("report.sessions")} (${m.sessionIds.length})`}>
         {(sessions.data ?? []).map((s) => {
           const slice = selectSessionPortion(state, m.policyId, m.periodStart, m.periodEnd, s, m.sealedAtMs);
           const when = slice ? formatDate(slice.displayStartMs) : s.bookkeeping.dateString;
@@ -127,9 +133,19 @@ export default function PackScreen() {
               : slice?.continuesUntilMs != null
                 ? ` · ${t("history.continuesUntil", { date: formatDate(slice.continuesUntilMs) })}`
                 : "";
-          return <KeyValueRow key={s.id} label={`#${s.id} · ${when}${cont}`} value={t(`integrity.${s.integrityClass}`)} />;
+          const tone = s.integrityClass === "VALID" ? "success" : s.integrityClass === "CONFLICT" ? "danger" : "warning";
+          return (
+            <DetailRow
+              key={s.id}
+              icon={s.integrityClass === "VALID" ? "checkmark-circle-outline" : "alert-circle-outline"}
+              iconTone={tone}
+              title={`#${s.id} · ${when}${cont}`}
+              value={t(`integrity.${s.integrityClass}`)}
+              valueTone={tone}
+            />
+          );
         })}
-      </Section>
+      </GroupedCard>
 
       {premium ? (
         <Section title={t("report.annexTitle")}>

@@ -5,10 +5,10 @@
 import { useEffect, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useNavigation, useRouter } from "expo-router";
-import { Button, Card, Input, IntegrityBadge, PracticeWatermark, SAFE_EDGES, ScreenScroll, SealAnimation, StatusPill } from "../../src/components/ui";
+import { Button, Card, DetailRow, GroupedCard, Input, IntegrityBadge, PracticeWatermark, SAFE_EDGES, ScreenScroll, SealAnimation, StatusPill } from "../../src/components/ui";
 import { useFormFocusChain } from "../../src/components/ui/formChain";
 import { FORM_FIELDS } from "../../src/components/ui/formFields";
-import { ScreenStatusBanner, KeyValueRow } from "../../src/components/blocks";
+import { ScreenStatusBanner } from "../../src/components/blocks";
 import { LanguageSwitch } from "../../src/components/support/LanguageSwitch";
 import { TOKENS, FONT } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
@@ -161,18 +161,23 @@ export default function PracticeScreen() {
         {session?.note ? <Text style={[styles.note, { color: colors.text.secondary }]}>{session.note}</Text> : null}
 
         {statement && phase === "CERRADA" ? (
-          <Card style={styles.card}>
-            <Text style={[styles.note, { color: colors.text.muted }]}>{t("support.practice.notPayroll")}</Text>
-            <KeyValueRow label={t("support.practice.siteA")} value={t("support.practice.hours")} />
-            <KeyValueRow label={t("support.practice.minutesLabel")} value={t("support.practice.minutes")} />
-            <KeyValueRow label={t("reports.total")} value={t("support.practice.amount")} emphasis />
-            <Text style={[styles.note, { color: colors.text.primary }]}>
-              {t("history.continuesUntil", { date: t("support.practice.nextMonday") })}
-            </Text>
-            <KeyValueRow label={t("support.practice.zeroMinutes")} value={t("support.practice.zeroAmount")} />
-            <Text style={[styles.note, { color: colors.text.secondary }]}>{t("support.practice.hiddenZero")}</Text>
-            <Text style={[styles.note, { color: colors.text.secondary }]}>{t("reports.zeroRowsOmitted", { count: 1 })}</Text>
-          </Card>
+          <GroupedCard
+            footer={
+              <View style={styles.actions}>
+                <Text style={[styles.note, { color: colors.text.muted }]}>{t("support.practice.notPayroll")}</Text>
+                <Text style={[styles.note, { color: colors.text.primary }]}>
+                  {t("history.continuesUntil", { date: t("support.practice.nextMonday") })}
+                </Text>
+                <Text style={[styles.note, { color: colors.text.secondary }]}>{t("support.practice.hiddenZero")}</Text>
+                <Text style={[styles.note, { color: colors.text.secondary }]}>{t("reports.zeroRowsOmitted", { count: 1 })}</Text>
+              </View>
+            }
+          >
+            <DetailRow icon="location-outline" iconTone="neutral" title={t("support.practice.siteA")} value={t("support.practice.hours")} />
+            <DetailRow icon="time-outline" iconTone="info" title={t("support.practice.minutesLabel")} value={t("support.practice.minutes")} />
+            <DetailRow icon="cash-outline" iconTone="primary" title={t("reports.total")} value={t("support.practice.amount")} valueTone="primary" />
+            <DetailRow icon="remove-circle-outline" iconTone="neutral" title={t("support.practice.zeroMinutes")} value={t("support.practice.zeroAmount")} />
+          </GroupedCard>
         ) : null}
 
         <Button label={t("support.practice.exit")} variant="danger" onPress={leave} />

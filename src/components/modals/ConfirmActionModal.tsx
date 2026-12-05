@@ -16,6 +16,7 @@ interface ConfirmActionModalProps {
   confirmLabel: string;
   cancelLabel?: string;
   tone?: ModalTone;
+  icon?: React.ComponentProps<typeof import("@expo/vector-icons").Ionicons>["name"];
   busy?: boolean;
   requireSwipe?: boolean;
   onCancel: () => void;
@@ -29,6 +30,7 @@ export function ConfirmActionModal({
   confirmLabel,
   cancelLabel,
   tone = "danger",
+  icon,
   busy = false,
   requireSwipe = false,
   onCancel,
@@ -41,6 +43,16 @@ export function ConfirmActionModal({
       title={title}
       description={description}
       tone={tone}
+      icon={
+        icon ??
+        (tone === "danger"
+          ? "alert-circle-outline"
+          : tone === "warning"
+            ? "warning-outline"
+            : tone === "success"
+              ? "checkmark-circle-outline"
+              : "shield-checkmark-outline")
+      }
       onClose={onCancel}
       showCloseButton={false}
       primaryAction={

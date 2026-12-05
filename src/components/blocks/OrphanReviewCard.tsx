@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, Text } from "react-native";
-import { TOKENS, FONT } from "../../constants/theme";
+import { StyleSheet, Text, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { TOKENS, FONT, ICON } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { t, useLanguage } from "../../i18n";
 import { TimeAuthorityService } from "../../services/evidence/TimeAuthorityService";
@@ -72,7 +73,12 @@ export function OrphanReviewCard({
   });
   return (
     <Card style={styles.card}>
-      <Text style={[styles.title, { color: colors.text.primary }]}>{t("today.orphanTitle")}</Text>
+      <View style={styles.head}>
+        <View style={[styles.iconWrap, { backgroundColor: colors.statusBg.warning }]}>
+          <Ionicons name="warning-outline" size={ICON.md} color={colors.statusText.warning} accessibilityElementsHidden importantForAccessibility="no" />
+        </View>
+        <Text style={[styles.title, { color: colors.text.primary }]}>{t("today.orphanTitle")}</Text>
+      </View>
       <Text style={[styles.body, { color: colors.text.secondary }]}>{t("today.orphanBody")}</Text>
       <Input {...chain.props("end")} label={t("today.orphanEnd")} value={endText} onChangeText={setEndText} mask="HH:mm" maximumDate={timePickerMaximum(ceilingMs)} testID="orphan-end" />
       <Input {...chain.props("note")} label={t("today.orphanNote")} value={note} onChangeText={setNote} testID="orphan-note" />
@@ -89,6 +95,8 @@ export function OrphanReviewCard({
 
 const styles = StyleSheet.create({
   card: { padding: TOKENS.spacing.lg, gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
-  title: { ...FONT.bodyStrong },
+  head: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.sm },
+  iconWrap: { width: 34, height: 34, borderRadius: TOKENS.radius.sm + 2, alignItems: "center", justifyContent: "center" },
+  title: { ...FONT.bodyStrong, flex: 1 },
   body: { ...FONT.caption },
 });
