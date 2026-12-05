@@ -3,7 +3,7 @@
  */
 import { StyleSheet, Text } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Button, EmptyState, SAFE_EDGES, ScreenScroll } from "../../../src/components/ui";
+import { Button, DetailRow, EmptyState, GroupedCard, SAFE_EDGES, ScreenScroll } from "../../../src/components/ui";
 import { LanguageSwitch } from "../../../src/components/support/LanguageSwitch";
 import { Walkthrough } from "../../../src/components/support/Walkthrough";
 import { TOKENS, FONT } from "../../../src/constants/theme";
@@ -45,12 +45,18 @@ export default function GuideScreen() {
       <Text style={[styles.intro, { color: colors.text.secondary }]}>{t(guide.intro)}</Text>
       <Walkthrough key={key} title={guide.title} steps={guide.steps} />
       {guide.flows.length > 0 ? (
-        <>
-          <Text style={[styles.related, { color: colors.text.muted }]}>{t("support.related")}</Text>
+        <GroupedCard title={t("support.related")} style={styles.relatedGroup}>
           {guide.flows.map((flowId) => (
-            <Button key={flowId} label={t(FLOWS[flowId].title)} variant="secondary" onPress={() => router.push(`/support/guide/${flowId}`)} />
+            <DetailRow
+              key={flowId}
+              icon="book-outline"
+              iconTone="primary"
+              title={t(FLOWS[flowId].title)}
+              chevron
+              onPress={() => router.push(`/support/guide/${flowId}`)}
+            />
           ))}
-        </>
+        </GroupedCard>
       ) : null}
     </ScreenScroll>
   );
@@ -58,5 +64,5 @@ export default function GuideScreen() {
 
 const styles = StyleSheet.create({
   intro: { ...FONT.body },
-  related: { ...FONT.label, letterSpacing: 1, marginTop: TOKENS.spacing.md },
+  relatedGroup: { marginTop: TOKENS.spacing.md },
 });

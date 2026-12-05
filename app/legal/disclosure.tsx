@@ -6,7 +6,7 @@
  * texto sigue siendo de solo lectura.
  */
 import { Linking, StyleSheet, Text } from "react-native";
-import { Button, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
+import { DetailRow, GroupedCard, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
 import { ConsentActions } from "../../src/components/legal/ConsentActions";
 import { DisclosureContent } from "../../src/components/legal/DisclosureContent";
 import { PRIVACY_CONTACT_EMAIL, PRIVACY_POLICY_URL } from "../../src/constants/app";
@@ -26,23 +26,30 @@ export default function LegalDisclosureScreen() {
   return (
     <ScreenScroll edges={SAFE_EDGES.stack} keyboard={false}>
       <DisclosureContent content={queries.disclosure(getLanguage())} />
-      {privacyUrl ? (
-        <Button
-          label={t("onboarding.privacyPolicyLink")}
-          variant="ghost"
-          size="sm"
-          onPress={() => void Linking.openURL(privacyUrl)}
-          testID="legal-privacy-link"
-        />
-      ) : null}
-      {privacyEmail ? (
-        <Button
-          label={`${t("legal.privacyContact")}: ${privacyEmail}`}
-          variant="ghost"
-          size="sm"
-          onPress={() => void Linking.openURL(`mailto:${privacyEmail}`)}
-          testID="legal-privacy-email"
-        />
+      {privacyUrl || privacyEmail ? (
+        <GroupedCard style={styles.group}>
+          {privacyUrl ? (
+            <DetailRow
+              testID="legal-privacy-link"
+              icon="document-text-outline"
+              iconTone="primary"
+              title={t("onboarding.privacyPolicyLink")}
+              chevron
+              onPress={() => void Linking.openURL(privacyUrl)}
+            />
+          ) : null}
+          {privacyEmail ? (
+            <DetailRow
+              testID="legal-privacy-email"
+              icon="mail-outline"
+              iconTone="info"
+              title={t("legal.privacyContact")}
+              subtitle={privacyEmail}
+              chevron
+              onPress={() => void Linking.openURL(`mailto:${privacyEmail}`)}
+            />
+          ) : null}
+        </GroupedCard>
       ) : null}
       {acceptedAt ? (
         <Text style={[styles.caption, { color: colors.text.muted }]}>
@@ -55,5 +62,6 @@ export default function LegalDisclosureScreen() {
 }
 
 const styles = StyleSheet.create({
+  group: { marginTop: TOKENS.spacing.md },
   caption: { ...FONT.caption, marginTop: TOKENS.spacing.md },
 });

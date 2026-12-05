@@ -21,7 +21,7 @@ export function DisclosureContent({ content, titleAccessory, hideTitle = false }
       ) : null}
       {content.blocks.map((b) => (
         <View key={b.key} style={[styles.block, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-          <Text style={[styles.blockTitle, { color: colors.primary }]}>{b.title}</Text>
+          <Text style={[styles.blockTitle, { color: colors.goldText }]}>{b.title}</Text>
           <Text style={[styles.body, { color: colors.text.secondary }]}>{b.body}</Text>
         </View>
       ))}
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.sm },
   title: { ...FONT.h2, marginBottom: TOKENS.spacing.lg },
   titleFlex: { flex: 1 },
-  block: { borderWidth: TOKENS.layout.hairline, borderRadius: TOKENS.radius.md, padding: TOKENS.spacing.lg, marginBottom: TOKENS.spacing.md },
+  block: { borderWidth: TOKENS.layout.hairline, borderRadius: TOKENS.radius.lg, padding: TOKENS.spacing.lg, marginBottom: TOKENS.spacing.md },
   blockTitle: { ...FONT.label, marginBottom: TOKENS.spacing.xs },
   body: { ...FONT.bodySmall },
   version: { ...FONT.caption, textAlign: "right", marginTop: TOKENS.spacing.sm },
