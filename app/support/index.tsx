@@ -5,11 +5,10 @@
 import { useState } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { PermissionGuidancePanel } from "../../src/components/blocks/PermissionGuidancePanel";
-import { Button, Card, SAFE_EDGES, ScreenScroll, Section } from "../../src/components/ui";
+import { Card, DetailRow, GroupedCard, SAFE_EDGES, ScreenScroll, Section } from "../../src/components/ui";
 import { LanguageSwitch } from "../../src/components/support/LanguageSwitch";
-import { TOKENS, FONT, ICON } from "../../src/constants/theme";
+import { TOKENS, FONT } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useBusyAction, useWorkTracker } from "../../src/core/hooks";
 import { useToast } from "../../src/context/ToastContext";
@@ -49,17 +48,31 @@ export default function SupportIndexScreen() {
       <LanguageSwitch />
       <Text style={[styles.blurb, { color: colors.text.secondary }]}>{t("support.blurb")}</Text>
 
-      <Section title={t("support.manual")}>
+      <GroupedCard title={t("support.manual")} style={styles.group}>
         {FLOW_IDS.map((id) => (
-          <LinkRow key={id} label={t(`support.flows.${id}.title`)} onPress={() => router.push(`/support/guide/${id}`)} />
+          <DetailRow
+            key={id}
+            icon="book-outline"
+            iconTone="primary"
+            title={t(`support.flows.${id}.title`)}
+            chevron
+            onPress={() => router.push(`/support/guide/${id}`)}
+          />
         ))}
-      </Section>
+      </GroupedCard>
 
-      <Section title={t("support.screensTitle")}>
+      <GroupedCard title={t("support.screensTitle")} style={styles.group}>
         {SCREEN_IDS.map((id) => (
-          <LinkRow key={id} label={t(`support.screens.${id}.title`)} onPress={() => router.push(`/support/guide/${id}`)} />
+          <DetailRow
+            key={id}
+            icon="compass-outline"
+            iconTone="info"
+            title={t(`support.screens.${id}.title`)}
+            chevron
+            onPress={() => router.push(`/support/guide/${id}`)}
+          />
         ))}
-      </Section>
+      </GroupedCard>
 
       <Section title={t("support.faqTitle")}>
         {FAQ_IDS.map((id) => (
@@ -129,35 +142,49 @@ export default function SupportIndexScreen() {
         </Card>
       </Section>
 
-      <Button label={t("support.practice.enter")} iconName="school-outline" onPress={() => router.push("/support/practice")} />
-      <Button label={t("support.tips.reset")} variant="secondary" onPress={() => void onResetTips()} />
-      <Button label={t("support.export.action")} variant="secondary" disabled={busy} isLoading={busy} onPress={() => void share()} />
-      <Text style={[styles.about, { color: colors.text.muted }]}>
-        {currentVersionLine()}
-      </Text>
+      <GroupedCard
+        style={styles.group}
+        footer={
+          <Text style={[styles.about, { color: colors.text.muted }]}>
+            {currentVersionLine()}
+          </Text>
+        }
+      >
+        <DetailRow
+          icon="school-outline"
+          iconTone="primary"
+          title={t("support.practice.enter")}
+          chevron
+          onPress={() => router.push("/support/practice")}
+        />
+        <DetailRow
+          icon="refresh-outline"
+          iconTone="neutral"
+          title={t("support.tips.reset")}
+          chevron
+          onPress={() => void onResetTips()}
+        />
+        <DetailRow
+          icon="share-outline"
+          iconTone="info"
+          title={t("support.export.action")}
+          disabled={busy}
+          chevron
+          onPress={() => void share()}
+        />
+      </GroupedCard>
     </ScreenScroll>
-  );
-}
-
-function LinkRow({ label, onPress }: { label: string; onPress: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={label} accessibilityHint={t("a11y.linkHint")} style={styles.link}>
-      <Text style={[styles.linkText, { color: colors.text.primary }]}>{label}</Text>
-      <Ionicons name="chevron-forward" size={ICON.md} color={colors.text.muted} accessibilityElementsHidden importantForAccessibility="no" />
-    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   blurb: { ...FONT.body },
+  group: { marginBottom: TOKENS.spacing.sm },
   card: { padding: TOKENS.spacing.md, gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
   troubleHeader: { minHeight: TOKENS.layout.minTouchTarget, justifyContent: "center" },
   question: { ...FONT.bodyStrong },
   answer: { ...FONT.body },
   answerBlock: { gap: TOKENS.spacing.sm },
   gloss: { gap: TOKENS.spacing.xxs, marginBottom: TOKENS.spacing.sm },
-  link: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: TOKENS.layout.minTouchTarget, paddingVertical: TOKENS.spacing.sm },
-  linkText: { ...FONT.body, flex: 1 },
-  about: { ...FONT.caption, textAlign: "center" },
+  about: { ...FONT.caption, textAlign: "center", paddingTop: TOKENS.spacing.xs },
 });
