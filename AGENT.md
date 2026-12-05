@@ -1,18 +1,18 @@
 # AGENT.md
 
 ## 1. Propósito y Alcance
-- **Proyecto:** [Nombre de la aplicación o sistema]
-- **Objetivo actual:** [Versión o hito en curso]
-- **Fuera de alcance:** [Funciones o mejoras explícitamente excluidas por ahora]
+- **Proyecto:** Dual Tracker (`BDevDPaz/dual-tracker`, paquete `com.bdevdpaz.dualtracker`).
+- **Objetivo actual:** Consolidar `1.0.0-rc.1` (cierre de acta de pruebas en dispositivo `docs/PRUEBAS_RC1.md`, revisión legal `DT-04` y validación visual en claro/oscuro/alto contraste).
+- **Fuera de alcance:** Backend/portal remoto v2.0 (`DT-10`), autoridad externa de tiempo (TSA/RFC 3161) y reglas o flujos fuera del alcance de `1.0.0-rc.1`.
 
 ## 2. Arquitectura y Convenciones Técnicas
-- **Stack principal:** [Lenguaje, framework, base de datos, estado, build]
-- **Estructura de carpetas:** [Rutas clave de pantallas, componentes, lógica, datos y pruebas]
-- **Convenciones:** [Tipado estricto, nomenclatura, manejo de errores y persistencia]
+- **Stack principal:** TypeScript, Expo SDK 54 (`expo ~54.0.35`), React Native `0.81.5`, Expo Router, SQLite local en modo `WAL` (`expo-sqlite`), cifrado de campos AES-GCM / firmas Ed25519 (`@noble/ciphers`, `@noble/ed25519`, `@noble/hashes`), Jest (`jest --runInBand --watchman=false`) y EAS Build.
+- **Estructura de carpetas:** Pantallas en `app/`; componentes UI, bloques, modales, soporte, marca y trazo en `src/components/`; dominio, aplicación, evidencia, persistencia y runtime en `src/services/`; contratos, hooks, selectores y store en `src/core/`; copias y legal en `src/i18n/`; utilidades en `src/utils/`; módulos nativos en `modules/`.
+- **Convenciones:** TypeScript estricto (`tsc --noEmit`), ESLint (`expo lint`), libro `ledger_entries` append-only protegido por triggers SQLite, autoridad única de tiempo en `TimeAuthorityService`, y prohibición de mutar hechos históricos o mezclar calidad GPS con cálculo de nómina.
 - **Vocabulario de runtime (D3):** `RuntimeSupervisor` (`src/services/runtime/supervisor/`), Recovery Layer (`runtime/recovery/`), Health Layer (`runtime/health/`), Monitoring Layer (`runtime/monitoring/`), Security Layer (`runtime/security/`) y Tasks (`runtime/tasks/`).
 
 ## 3. Reglas de Diseño e Interfaz (UI / UX)
-- **Fuente de verdad visual:** [Wireframes, mockups, sistema de diseño o tokens vigentes]
+- **Fuente de verdad visual:** `src/constants/theme.ts` (`TOKENS`, paletas clara/oscura/alto contraste, tipografía Inter 400/500/600) y primitivas compartidas en `src/components/ui/` (`Card`, `GroupedCard`/`SettingsGroup`, `DetailRow`/`SettingsRow`, `SegmentedControl`, `StepperRow`, `ModalShell`, `SlideToConfirm`).
 - **Estados obligatorios:** Toda pantalla interactiva debe contemplar estado normal, carga, vacío y error.
 - **Consistencia:** Reutilizar componentes y tokens existentes antes de crear duplicados.
 
@@ -20,7 +20,7 @@
 - **Cero suposiciones:** No asumir requisitos, esquemas o comportamientos no confirmados; inspeccionar archivos o pedir confirmación explícita cuando falte certeza.
 - **Alcance acotado:** Modificar únicamente los archivos necesarios para la tarea solicitada.
 - **Cambios sensibles:** Solicitar confirmación previa antes de alterar esquemas de datos, reglas de negocio o configuraciones críticas.
-- **Definition of Done (DoD):** Un cambio solo se considera terminado cuando compila/ejecuta sin errores, cubre los estados requeridos y queda verificado (prueba automatizada o revisión manual documentada).
+- **Definition of Done (DoD):** Un cambio solo se considera terminado cuando compila/ejecuta sin errores (`npm run gm` / `npm test`), cubre los estados requeridos y queda verificado (prueba automatizada o revisión manual documentada).
 
 ## 5. Sincronización de Documentación (`PROJECT_STATE.md` y `CHANGELOG.md`)
 1. **Trabajo en curso (`PROJECT_STATE.md`):** Registrar aquí tareas activas, avance de diseño/funciones, pruebas y errores abiertos. Nunca marcar como verificado sin evidencia.
