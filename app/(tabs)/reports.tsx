@@ -20,6 +20,7 @@ import { useFormFocusChain } from "../../src/components/ui/formChain";
 import { FORM_FIELDS } from "../../src/components/ui/formFields";
 import { BackupAdviceCard, KeyValueRow, PayrollReportActions, ScreenStatusBanner, SessionListItem } from "../../src/components/blocks";
 import { ShareNotLatestModal, type PendingNotLatestShare, type ShareTarget } from "../../src/components/modals/ShareNotLatestModal";
+import { ConfirmActionModal } from "../../src/components/modals";
 import { ScreenTips } from "../../src/components/support/ScreenTips";
 import { TOKENS, FONT, ICON } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
@@ -135,6 +136,7 @@ export default function ReportsScreen() {
   // D6/D4: el último pack con el criterio del servicio (latestPackFor), no por sealedAtMs.
   const latestPack = single && anchor ? selectLatestPackForPeriod(state, anchor.start, anchor.end) : null;
   const [pendingShare, setPendingShare] = useState<PendingNotLatestShare | null>(null);
+  const [pendingSeal, setPendingSeal] = useState<{ start: number; end: number; allowUncertified: boolean } | null>(null);
   const emitShare = (target: ShareTarget, packId: string, confirmNotLatest: boolean) =>
     emit({ type: target === "employee" ? "SHARE_EMPLOYEE" : "SHARE_EMPLOYER", packId, ...(confirmNotLatest ? { confirmNotLatest: true } : {}) });
   /** D4: el último del periodo se comparte directo; otro pide confirmación. */
@@ -209,7 +211,7 @@ export default function ReportsScreen() {
               label={t("reports.generate")}
               iconName="shield-checkmark-outline"
               isLoading={sealing}
-              onPress={() => void seal(anchor.start, anchor.end, false)}
+              onPress={() => setPendingSeal({ start: anchor.start, end: anchor.end, allowUncertified: false })}
             />
           ) : undefined
         }
@@ -401,7 +403,7 @@ export default function ReportsScreen() {
               {weekConflict ? (
                 <View style={styles.gate}>
                   <Button label={t("reports.goToConflict")} variant="secondary" onPress={() => router.push("/system/conflict")} />
-                  <Button label={t("reports.exportUncertified")} variant="ghost" disabled={!canSealWeek(week.statement)} onPress={() => void seal(week.start, week.end, true)} />
+                  <Button label={t("reports.exportUncertified")} variant="ghost" disabled={!canSealWeek(week.statement)} onPress={() => setPendingSeal({ start: week.start, end: week.end, allowUncertified: true })} />
                 </View>
               ) : weekNotCertifiable ? (
                 <View style={styles.gate}>
@@ -413,7 +415,7 @@ export default function ReportsScreen() {
                     label={t("reports.exportUncertified")}
                     variant="secondary"
                     disabled={!canSealWeek(week.statement)}
-                    onPress={() => void seal(week.start, week.end, true)}
+                    onPress={() => setPendingSeal({ start: week.start, end: week.end, allowUncertified: true })}
                   />
                 </View>
               ) : single ? null : (
@@ -421,7 +423,7 @@ export default function ReportsScreen() {
                   label={t("reports.sealWeek")}
                   iconName="shield-checkmark-outline"
                   disabled={!canSealWeek(week.statement)}
-                  onPress={() => void seal(week.start, week.end, false)}
+                  onPress={() => setPendingSeal({ start: week.start, end: week.end, allowUncertified: false })}
                 />
               )}
             </Section>
@@ -507,6 +509,22 @@ export default function ReportsScreen() {
         onShareThis={(pending) => shareFromNotice(pending, "chosen")}
         onShareLatest={(pending) => shareFromNotice(pending, "latest")}
         onCancel={() => setPendingShare(null)}
+      />
+      <ConfirmActionModal
+        visible={pendingSeal !== null}
+        title={t("reports.sealConfirmTitle")}
+        description={pendingSeal?.allowUncertified ? t("reports.sealUncertifiedBody") : t("reports.sealConfirmBody")}
+        confirmLabel={pendingSeal?.allowUncertified ? t("reports.exportUncertified") : t("reports.sealWeek")}
+        tone={pendingSeal?.allowUncertified ? "warning" : "info"}
+        requireSwipe
+        busy={sealing}
+        onCancel={() => setPendingSeal(null)}
+        onConfirm={() => {
+          if (!pendingSeal) return;
+          const target = pendingSeal;
+          setPendingSeal(null);
+          void seal(target.start, target.end, target.allowUncertified);
+        }}
       />
       <LoadingOverlay visible={sealing} message={t("reports.generating")} />
     </View>

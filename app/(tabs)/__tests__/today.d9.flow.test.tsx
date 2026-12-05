@@ -78,7 +78,7 @@ describe("D9 · Hoy en TRASLADO", () => {
 
     fireEvent.press(screen.getByText(`30 ${t("common.minutes")}`));
     await act(async () => {
-      fireEvent.press(screen.getByText(t("cta.finishDay")));
+      fireEvent(screen.getByTestId("slide-to-confirm"), "accessibilityAction", { nativeEvent: { actionName: "activate" } });
     });
     await waitFor(async () => expect((await PersistenceService.getSession(session.id))?.domainStatus).toBe("CERRADA"));
 

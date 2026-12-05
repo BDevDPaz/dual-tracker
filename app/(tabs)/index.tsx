@@ -471,6 +471,7 @@ export default function TodayScreen() {
       <LunchModal
         visible={modal === "LUNCH_CLOSE_DAY" || modal === "LUNCH_CLOSE_EXIT"}
         mode="close"
+        requireSwipe
         busy={busy}
         askStartTime={selectActiveCrossesWorkday(state, nowMs)}
         sessionStartMs={active ? (active.actualStartAtMs ?? active.declaredStartAtMs) : undefined}
@@ -513,6 +514,7 @@ export default function TodayScreen() {
       <LunchModal
         visible={modal === "LUNCH_DONE_DAY" || modal === "LUNCH_DONE_EXIT"}
         mode="done"
+        requireSwipe
         busy={busy}
         minutes={dayLunch?.minutes ?? 0}
         startLabel={formatTime(dayLunch?.startAtMs ?? null)}
@@ -571,6 +573,7 @@ export default function TodayScreen() {
         description={t("today.cancelDayBody")}
         confirmLabel={t("today.cancelDayConfirm")}
         cancelLabel={t("common.back")}
+        requireSwipe
         busy={busy}
         onCancel={() => setModal(null)}
         onConfirm={() => void run({ type: "CANCEL_DAY" }, () => setModal(null))}

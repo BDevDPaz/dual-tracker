@@ -29,8 +29,10 @@ import {
   formatPayRateLine,
   minutesToHundredths,
   moneyCents,
+  selectAdmin,
   selectCertification,
   selectComputedSessions,
+  selectIsAdminUnlocked,
   selectIsHydrated,
   selectSealedPacksForSession,
   selectSessionById,
@@ -61,6 +63,8 @@ export default function SessionDetailScreen() {
 
   const session = Number.isFinite(sessionId) ? selectSessionById(state, sessionId) : null;
   const settings = selectSettings(state);
+  const admin = selectAdmin(state);
+  const adminLocked = admin.hasPin && !selectIsAdminUnlocked(state, nowMs);
   const updatedAt = session?.bookkeeping.updatedAtMs ?? 0;
   const ledger = useQuery(() => queries.loadSessionLedger(sessionId), [sessionId, updatedAt], ["ledger"]);
   const trace = useQuery(() => queries.loadTrace(sessionId), [sessionId, updatedAt], ["trace"]);
@@ -250,6 +254,16 @@ export default function SessionDetailScreen() {
       <DeleteSessionModal
         visible={modal === "DELETE"}
         busy={busy}
+        adminLocked={adminLocked}
+        biometricEnabled={settings.device.biometricAdminEnabled === true}
+        onUnlockPin={async (pin) => {
+          const res = await emit({ type: "UNLOCK_ADMIN", pin });
+          return res.ok;
+        }}
+        onUnlockBiometric={async () => {
+          const res = await emit({ type: "UNLOCK_ADMIN_BIOMETRIC" });
+          return res.ok;
+        }}
         sealedWarning={sealedWarning}
         onCancel={() => setModal(null)}
         onConfirm={() => void run({ type: "DELETE_SESSION", sessionId: session.id })}

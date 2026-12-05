@@ -316,6 +316,11 @@ export async function routeIntent(intent: ViewIntent): Promise<IntentResult<unkn
     }
     const sessionIntent = toSessionIntent(intent);
     if (sessionIntent) {
+      if (sessionIntent.type === "DELETE_SESSION") {
+        if ((await SecurityService.hasPin()) && !SecurityService.isUnlocked()) {
+          return report({ ok: false, code: "ADMIN_LOCKED" });
+        }
+      }
       const before = selectActiveSession(Store.getState())?.domainStatus;
       const result = await SessionEngineService.dispatch(sessionIntent, "UI");
       if (result.ok && EXIT_ACK.has(sessionIntent.type)) await acknowledgeExitChoice(before, result.data?.session.id ?? null);
@@ -534,7 +539,10 @@ export async function routeIntent(intent: ViewIntent): Promise<IntentResult<unkn
         return report(r.ok ? { ok: true, data: r.data } : { ok: false, code: r.code });
       }
       case "COMPLETE_ONBOARDING": {
-        const profile = { ...state.settings.profile, ...intent.profile };
+        const rawProfile = { ...state.settings.profile, ...intent.profile };
+        const pref = rawProfile.languagePreference ?? rawProfile.language;
+        const resolved = resolveLanguagePreference(pref, bootstrapLocaleTag());
+        const profile = { ...rawProfile, language: resolved, languagePreference: pref };
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(profile.dailyReminderTime) || !(profile.hourlyRate >= 0)) {
           return report({ ok: false, code: "INVALID_VALUE" });
         }
@@ -545,7 +553,8 @@ export async function routeIntent(intent: ViewIntent): Promise<IntentResult<unkn
         await SettingsService.saveProfile(profile);
         await SettingsService.saveDevice(device);
         StoreActions.settingsReplaced({ ...state.settings, profile, device });
-        await publishLanguage(profile.language, { ...state.settings, profile, device });
+        setLanguagePreference(pref);
+        await publishLanguage(resolved, { ...state.settings, profile, device });
         await NotificationService.scheduleDailyReminder(profile.dailyReminderTime);
         return { ok: true };
       }

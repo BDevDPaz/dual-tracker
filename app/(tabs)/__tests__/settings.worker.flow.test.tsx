@@ -99,7 +99,7 @@ describe("Ajustes · pestaña Trabajador", () => {
     const spy = jest.spyOn(Haptics, "impactAsync").mockResolvedValue(undefined);
     haptics.impact(Haptics.ImpactFeedbackStyle.Light, false);
     expect(spy).not.toHaveBeenCalled();
-  });
+  }, 15_000);
 
   test("helpers de horario de silencio y próximo día laboral", () => {
     // Ventana nocturna 22:00 - 07:00

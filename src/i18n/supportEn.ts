@@ -345,6 +345,12 @@ export const supportEn: typeof supportEs = {
       s0: { title: "Language", body: "Español or English changes the setup screens that are still open, before you tap Enter." },
       s1: { title: "Enter", body: "Enter saves the profile on this phone. The rate can later be changed only with the admin PIN." },
     },
+    ready: {
+      title: "Ready to start",
+      intro: "Check your permission status and tap Start to open Today.",
+      s0: { title: "Pending warnings", body: "If a permission shows a warning, tap it to open phone Settings." },
+      s1: { title: "Start", body: "Saves your initial profile and opens Today. Optional permissions can be updated later." },
+    },
     legalDisclosure: {
       title: "Current disclosure",
       intro: "This is the legal text in force, the same one from setup. Changing the interface language shows it in that language; it does not ask you to accept again.",

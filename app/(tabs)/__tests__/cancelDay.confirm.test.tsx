@@ -40,7 +40,7 @@ describe("Hoy · cancelar jornada", () => {
     expect((await PersistenceService.getSession(open.id))?.domainStatus).toBe("ESPERANDO");
 
     fireEvent.press(screen.getByText(t("cta.cancelDay")));
-    fireEvent.press(screen.getByText(t("today.cancelDayConfirm")));
+    fireEvent(screen.getByTestId("slide-to-confirm"), "accessibilityAction", { nativeEvent: { actionName: "activate" } });
     await waitFor(async () => {
       expect((await PersistenceService.getSession(open.id))?.bookkeeping.cancelled).toBe(true);
     });

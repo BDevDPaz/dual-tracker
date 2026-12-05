@@ -12,7 +12,7 @@ import { FONT, ICON, TOKENS } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useBusyAction, useWorkTracker } from "../../src/core/hooks";
 import { selectHealth, selectSettings } from "../../src/core/selectors";
-import { getLanguage, t , useLanguage } from "../../src/i18n";
+import { getLanguage, getLanguagePreference, t, useLanguage } from "../../src/i18n";
 import {
   formatReminderClock,
   lockedRateAmount,
@@ -68,6 +68,7 @@ export default function ReadyScreen() {
           employeeName: name,
           hourlyRate: profile.hourlyRate,
           language: getLanguage(),
+          languagePreference: profile.languagePreference ?? getLanguagePreference(),
           dailyReminderTime: reminder,
         },
       });
@@ -88,7 +89,7 @@ export default function ReadyScreen() {
     <ScreenScroll edges={SAFE_EDGES.none} footer={<Button label={t("onboarding.readyStart")} isLoading={busy} onPress={onStart} />}>
       <View style={styles.titleRow}>
         <Text style={[styles.title, styles.titleFlex, { color: colors.text.primary }]}>{headline}</Text>
-        <HelpButton screen="profile" />
+        <HelpButton screen="ready" />
       </View>
       {rows.map((row) => {
         const label = rowText(row);

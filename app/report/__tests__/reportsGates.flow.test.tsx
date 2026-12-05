@@ -185,6 +185,9 @@ describe("RT-3 · semana no certificable sin CONFLICT", () => {
     await act(async () => {
       fireEvent.press(screen.getByTestId(`week-export-uncertified-${start}`));
     });
+    await act(async () => {
+      fireEvent(screen.getByTestId("slide-to-confirm"), "accessibilityAction", { nativeEvent: { actionName: "activate" } });
+    });
     await waitFor(() => expect(mockPush).toHaveBeenCalled());
     const [pack] = await PersistenceService.listPacks();
     expect(pack.manifest.certified).toBe(false);

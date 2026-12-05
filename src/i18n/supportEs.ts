@@ -343,6 +343,12 @@ export const supportEs = {
       s0: { title: "Idioma", body: "Español o English cambian las pantallas del alta que sigan abiertas, antes de pulsar Entrar." },
       s1: { title: "Entrar", body: "Entrar guarda el perfil en este teléfono. La tarifa, después, solo se cambia con el PIN de administración." },
     },
+    ready: {
+      title: "Listo para empezar",
+      intro: "Comprueba el estado de tus permisos y pulsa Empezar para abrir Hoy.",
+      s0: { title: "Avisos pendientes", body: "Si un permiso aparece en aviso, tócalo para abrir los Ajustes del teléfono." },
+      s1: { title: "Empezar", body: "Guarda tu perfil inicial y abre Hoy. Puedes ajustar permisos opcionales más tarde." },
+    },
     legalDisclosure: {
       title: "Descargo vigente",
       intro: "Es el texto legal que está en vigor, el mismo del alta. Cambiar el idioma de la interfaz lo muestra en ese idioma; no pide aceptarlo otra vez.",

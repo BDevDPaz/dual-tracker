@@ -86,7 +86,7 @@ function ConflictCard({ view, onOpenSession }: { view: ConflictView; onOpenSessi
   const { colors } = useTheme();
   const { emit } = useWorkTracker();
   const [note, setNote] = useState(view.session.bookkeeping.manualNote ?? "");
-  const [splitOpen, setSplitOpen] = useState(false);
+  const [pendingAction, setPendingAction] = useState<"KEEP_GPS" | "MANUAL" | "SPLIT" | null>(null);
   const { busy, run: guard } = useBusyAction();
   const chain = useFormFocusChain(FORM_FIELDS.conflictNote);
   const range = (r: { startAtMs: number; endAtMs: number | null } | null) =>
@@ -95,7 +95,7 @@ function ConflictCard({ view, onOpenSession }: { view: ConflictView; onOpenSessi
   const run = (intent: Parameters<typeof emit>[0]) =>
     guard(async () => {
       const res = await emit(intent);
-      if (res.ok) setSplitOpen(false);
+      if (res.ok) setPendingAction(null);
       return res;
     });
 
@@ -115,32 +115,52 @@ function ConflictCard({ view, onOpenSession }: { view: ConflictView; onOpenSessi
       <Button label={t("cta.reviewSession")} size="sm" variant="ghost" onPress={onOpenSession} />
 
       <Input {...chain.props("note")} placeholder={t("conflict.notePlaceholder")} value={note} onChangeText={setNote} multiline />
-      <Button label={t("conflict.keepGps")} disabled={busy || !view.factA} onPress={() => void run({ type: "RESOLVE_KEEP_GPS", sessionId: view.session.id, note: note.trim() || null })} />
+      <Button label={t("conflict.keepGps")} disabled={busy || !view.factA} onPress={() => setPendingAction("KEEP_GPS")} />
       <Button
         label={t("conflict.acceptManual")}
         variant="secondary"
         disabled={busy || note.trim().length === 0}
-        onPress={() => void run({ type: "RESOLVE_MANUAL", sessionId: view.session.id, note: note.trim() })}
+        onPress={() => setPendingAction("MANUAL")}
       />
       {view.canSplit ? (
         <Button
           label={t("conflict.split")}
           variant="ghost"
           disabled={busy || note.trim().length === 0}
-          onPress={() => setSplitOpen(true)}
+          onPress={() => setPendingAction("SPLIT")}
         />
       ) : null}
       <ConfirmActionModal
-        visible={splitOpen}
-        title={t("conflict.splitTitle")}
-        description={t("conflict.splitBody")}
-        confirmLabel={t("conflict.split")}
-        tone="warning"
-        busy={busy}
-        onCancel={() => setSplitOpen(false)}
-        onConfirm={() =>
-          void run({ type: "RESOLVE_SPLIT", sessionId: view.session.id, splitAtMs: view.factA?.endAtMs ?? view.factB.startAtMs, note: note.trim() })
+        visible={pendingAction !== null}
+        title={pendingAction === "SPLIT" ? t("conflict.splitTitle") : t("conflict.resolveConfirmTitle")}
+        description={
+          pendingAction === "SPLIT"
+            ? t("conflict.splitBody")
+            : pendingAction === "KEEP_GPS"
+              ? t("conflict.resolveKeepGpsBody")
+              : t("conflict.resolveManualBody")
         }
+        confirmLabel={
+          pendingAction === "SPLIT"
+            ? t("conflict.split")
+            : pendingAction === "KEEP_GPS"
+              ? t("conflict.keepGps")
+              : t("conflict.acceptManual")
+        }
+        tone={pendingAction === "KEEP_GPS" ? "info" : "warning"}
+        requireSwipe
+        busy={busy}
+        onCancel={() => setPendingAction(null)}
+        onConfirm={() => {
+          if (!pendingAction) return;
+          if (pendingAction === "KEEP_GPS") {
+            void run({ type: "RESOLVE_KEEP_GPS", sessionId: view.session.id, note: note.trim() || null });
+          } else if (pendingAction === "MANUAL") {
+            void run({ type: "RESOLVE_MANUAL", sessionId: view.session.id, note: note.trim() });
+          } else {
+            void run({ type: "RESOLVE_SPLIT", sessionId: view.session.id, splitAtMs: view.factA?.endAtMs ?? view.factB.startAtMs, note: note.trim() });
+          }
+        }}
       />
     </Card>
   );
