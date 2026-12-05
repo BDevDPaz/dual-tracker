@@ -7,9 +7,9 @@ import { useMemo, useState } from "react";
 import { View, Text, StyleSheet, FlatList } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Chip, NotFoundState, SAFE_EDGES, ScreenContainer } from "../../../src/components/ui";
+import { Card, Chip, DetailRow, GroupedCard, NotFoundState, SAFE_EDGES, ScreenContainer } from "../../../src/components/ui";
 import { AlertCenter } from "../../../src/components/ui/AlertCenter";
-import { KeyValueRow, ScreenStatusBanner } from "../../../src/components/blocks";
+import { ScreenStatusBanner } from "../../../src/components/blocks";
 import { TracePlane, type TraceSiteMark } from "../../../src/components/trace/TracePlane";
 import { TOKENS, FONT, ICON } from "../../../src/constants/theme";
 import { useTheme } from "../../../src/context/ThemeContext";
@@ -101,18 +101,27 @@ export default function TraceScreen() {
           })}
         />
       ) : null}
-      <View style={styles.layers}>
-        {(["PERIMETER", "BREADCRUMB"] as const).map((l) => (
-          <Chip
-            key={l}
-            label={t(l === "PERIMETER" ? "trace.layerPerimeter" : "trace.layerBreadcrumb")}
-            selected={layers[l]}
-            onPress={() => setLayers((s) => ({ ...s, [l]: !s[l] }))}
-          />
-        ))}
-      </View>
+      <Card style={styles.controlsCard}>
+        <View style={styles.layers}>
+          {(["PERIMETER", "BREADCRUMB"] as const).map((l) => (
+            <Chip
+              key={l}
+              label={t(l === "PERIMETER" ? "trace.layerPerimeter" : "trace.layerBreadcrumb")}
+              selected={layers[l]}
+              onPress={() => setLayers((s) => ({ ...s, [l]: !s[l] }))}
+            />
+          ))}
+        </View>
+      </Card>
       {crumbs.length > 1 ? (
-        <KeyValueRow label={t("trace.distance")} value={`${Math.round(queries.traceDistanceMeters(crumbs))} m`} />
+        <GroupedCard style={styles.distanceCard}>
+          <DetailRow
+            icon="navigate-outline"
+            iconTone="primary"
+            title={t("trace.distance")}
+            value={`${Math.round(queries.traceDistanceMeters(crumbs))} m`}
+          />
+        </GroupedCard>
       ) : null}
       <FlatList
         style={styles.list}
@@ -131,8 +140,10 @@ export default function TraceScreen() {
           const color = bad ? colors.statusText.warning : colors.text.primary;
           const precision = bad ? t("trace.unreliable") : t("trace.reliable");
           return (
-            <View style={[styles.row, { borderColor: colors.border }]}>
-              <Ionicons name={item.type === "BREADCRUMB" ? "ellipse" : item.type === "ENTER" ? "enter-outline" : item.type === "EXIT" ? "exit-outline" : "alert-circle-outline"} size={ICON.sm} color={color} accessibilityElementsHidden importantForAccessibility="no" />
+            <View style={[styles.row, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+              <View style={[styles.iconWrap, { backgroundColor: bad ? colors.statusBg.warning : colors.surfaceElevated }]}>
+                <Ionicons name={item.type === "BREADCRUMB" ? "ellipse" : item.type === "ENTER" ? "enter-outline" : item.type === "EXIT" ? "exit-outline" : "alert-circle-outline"} size={ICON.sm} color={color} accessibilityElementsHidden importantForAccessibility="no" />
+              </View>
               <View style={styles.flex}>
                 <Text style={[styles.type, { color }]}>
                   {tSpatialType(item.type)} · {formatTime(item.timestampMs)} · {precision}
@@ -154,8 +165,11 @@ const styles = StyleSheet.create({
   offline: { ...FONT.caption, marginBottom: TOKENS.spacing.sm },
   list: { flex: 1 },
   listContent: { flexGrow: 1 },
-  layers: { flexDirection: "row", gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
-  row: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.md, paddingVertical: TOKENS.spacing.sm, borderBottomWidth: TOKENS.layout.hairline },
+  controlsCard: { padding: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
+  distanceCard: { marginBottom: TOKENS.spacing.md },
+  layers: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.sm },
+  row: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.md, padding: TOKENS.spacing.md, borderRadius: TOKENS.radius.md, borderWidth: TOKENS.layout.hairline, marginBottom: TOKENS.spacing.xs },
+  iconWrap: { width: 32, height: 32, borderRadius: TOKENS.radius.sm + 2, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },
   type: { ...FONT.bodySmall },
   meta: { ...FONT.caption, ...FONT.tabularNums, marginTop: TOKENS.spacing.xxs },
