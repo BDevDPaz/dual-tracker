@@ -8,10 +8,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Platform, View, Text, StyleSheet, FlatList, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Button, Card, Chip, PageHeader, SAFE_EDGES, ScreenContainer, SummaryCard, VmacSheet } from "../../src/components/ui";
+import { Card, DetailRow, GroupedCard, PageHeader, SAFE_EDGES, ScreenContainer, SegmentedControl, SummaryCard, VmacSheet } from "../../src/components/ui";
 import { AlertCenter } from "../../src/components/ui/AlertCenter";
 import { ScreenTips } from "../../src/components/support/ScreenTips";
-import { KeyValueRow, ScreenStatusBanner, SessionListItem } from "../../src/components/blocks";
+import { ScreenStatusBanner, SessionListItem } from "../../src/components/blocks";
 import { TOKENS, FONT, ICON } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useAutoRefresh, useClock, usePullToRefresh, useWorkTracker } from "../../src/core/hooks";
@@ -133,40 +133,42 @@ export default function HistoryScreen() {
         hasSplitRow={weekRows.some((r) => r.continuesFromMs != null || r.continuesUntilMs != null)}
         hasZeroOmitted={weekRows.some((r) => r.zeroDuration)}
       />
-      <View style={styles.weekRow}>
-        <Pressable
-          onPress={() => {
-            setWeekPinned(true);
-            setWeekStart((w) => shiftWeek(w, -1, calendar));
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={t("a11y.prevWeek")}
-          style={styles.weekHit}
-        >
-          <Ionicons name="chevron-back" size={ICON.xl} color={colors.text.primary} />
-        </Pressable>
-        <Text style={[styles.weekText, { color: colors.text.primary }]}>{formatRange(weekStart, weekEnd)}</Text>
-        <Pressable
-          disabled={isCurrentWeek}
-          onPress={() => {
-            const next = shiftWeek(weekStart, 1, calendar);
-            const current = getWeekStart(nowMs, calendar);
-            if (next >= current) {
-              setWeekPinned(false);
-              setWeekStart(current);
-            } else {
+      <Card style={styles.weekCard}>
+        <View style={styles.weekRow}>
+          <Pressable
+            onPress={() => {
               setWeekPinned(true);
-              setWeekStart(next);
-            }
-          }}
-          accessibilityRole="button"
-          accessibilityLabel={t("a11y.nextWeek")}
-          accessibilityState={{ disabled: isCurrentWeek }}
-          style={styles.weekHit}
-        >
-          <Ionicons name="chevron-forward" size={ICON.xl} color={isCurrentWeek ? colors.text.muted : colors.text.primary} />
-        </Pressable>
-      </View>
+              setWeekStart((w) => shiftWeek(w, -1, calendar));
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t("a11y.prevWeek")}
+            style={styles.weekHit}
+          >
+            <Ionicons name="chevron-back" size={ICON.lg} color={colors.text.primary} />
+          </Pressable>
+          <Text style={[styles.weekText, { color: colors.text.primary }]}>{formatRange(weekStart, weekEnd)}</Text>
+          <Pressable
+            disabled={isCurrentWeek}
+            onPress={() => {
+              const next = shiftWeek(weekStart, 1, calendar);
+              const current = getWeekStart(nowMs, calendar);
+              if (next >= current) {
+                setWeekPinned(false);
+                setWeekStart(current);
+              } else {
+                setWeekPinned(true);
+                setWeekStart(next);
+              }
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={t("a11y.nextWeek")}
+            accessibilityState={{ disabled: isCurrentWeek }}
+            style={styles.weekHit}
+          >
+            <Ionicons name="chevron-forward" size={ICON.lg} color={isCurrentWeek ? colors.text.muted : colors.text.primary} />
+          </Pressable>
+        </View>
+      </Card>
 
       {historyAlerts.length > 0 ? <AlertCenter alerts={historyAlerts} /> : null}
 
@@ -176,31 +178,43 @@ export default function HistoryScreen() {
         moneyLabel={t("today.estimate")}
         money={formatCents(weekGrossCents)}
       />
-      <Card style={styles.rollup}>
-        <Text style={[styles.label, { color: colors.text.secondary }]}>{t("history.weeklyRollup")}</Text>
-        <KeyValueRow label={t("history.manualCount")} value={String(counts.MANUAL)} />
-        <KeyValueRow label={t("history.conflictCount")} value={String(counts.CONFLICT)} />
+      <GroupedCard title={t("history.weeklyRollup")} style={styles.rollup}>
+        <DetailRow
+          icon="create-outline"
+          iconTone={counts.MANUAL > 0 ? "warning" : "neutral"}
+          title={t("history.manualCount")}
+          value={String(counts.MANUAL)}
+          valueTone={counts.MANUAL > 0 ? "warning" : "default"}
+        />
+        <DetailRow
+          icon="alert-circle-outline"
+          iconTone={counts.CONFLICT > 0 ? "danger" : "neutral"}
+          title={t("history.conflictCount")}
+          value={String(counts.CONFLICT)}
+          valueTone={counts.CONFLICT > 0 ? "danger" : "default"}
+        />
         {/* HH-1: la semana elegida se lleva al reporte del periodo. */}
-        <Button
-          label={t(isCurrentWeek ? "history.periodReport" : "history.selectedPeriodReport")}
-          size="sm"
-          variant="secondary"
-          iconName="document-text-outline"
+        <DetailRow
           testID="history-period-report"
+          icon="document-text-outline"
+          iconTone="primary"
+          title={t(isCurrentWeek ? "history.periodReport" : "history.selectedPeriodReport")}
+          chevron
           onPress={() => router.push(`/report/${weekPeriodId(weekStart, calendar)}`)}
         />
-      </Card>
+      </GroupedCard>
 
-      <View>
+      <View style={styles.filterBlock}>
         <Pressable onPress={() => setVmac(true)} accessibilityRole="button" accessibilityLabel={t("vmac.open")} style={styles.vmac}>
           <Ionicons name="information-circle-outline" size={ICON.sm} color={colors.goldText} accessibilityElementsHidden importantForAccessibility="no" />
           <Text style={[styles.vmacText, { color: colors.goldText }]}>{t("vmac.mark")}</Text>
         </Pressable>
-        <View style={styles.filters}>
-          {FILTERS.map((f) => (
-            <Chip key={f} label={t(`history.filters.${f}`)} selected={filter === f} onPress={() => setFilter(f)} />
-          ))}
-        </View>
+        <SegmentedControl
+          scrollable
+          value={filter}
+          onChange={setFilter}
+          options={FILTERS.map((f) => ({ value: f, label: t(`history.filters.${f}`) }))}
+        />
         {filter === "ALL" ? <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("history.allHint")}</Text> : null}
       </View>
     </>
@@ -229,13 +243,13 @@ export default function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
+  weekCard: { paddingVertical: TOKENS.spacing.xs, paddingHorizontal: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   weekHit: { minWidth: TOKENS.layout.minTouchTarget, minHeight: TOKENS.layout.minTouchTarget, alignItems: "center", justifyContent: "center" },
-  weekRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: TOKENS.spacing.md },
+  weekRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   weekText: { ...FONT.bodyStrong, flex: 1, textAlign: "center" },
-  rollup: { padding: TOKENS.spacing.lg, marginBottom: TOKENS.spacing.md },
-  label: { ...FONT.label, marginBottom: TOKENS.spacing.sm },
-  filters: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.sm, paddingBottom: TOKENS.spacing.sm },
-  hint: { ...FONT.caption, marginBottom: TOKENS.spacing.md },
+  rollup: { marginBottom: TOKENS.spacing.md },
+  filterBlock: { gap: TOKENS.spacing.xs, marginBottom: TOKENS.spacing.md },
+  hint: { ...FONT.caption },
   vmac: { minHeight: TOKENS.layout.minTouchTarget, flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: TOKENS.spacing.xs },
   vmacText: { ...FONT.label },
   listFlex: { flex: 1 },
