@@ -13,12 +13,12 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { ArrivalMark } from "../../src/components/brand/ArrivalMark";
-import { Button, Card, IntegrityBadge, LoadingState, NotFoundState, PrimaryButton, SAFE_EDGES, ScreenContainer, ScreenScroll, Section, SessionTimeline, VmacSheet, ledgerToTimeline } from "../../src/components/ui";
+import { Button, DetailRow, GroupedCard, IntegrityBadge, LoadingState, NotFoundState, PrimaryButton, SAFE_EDGES, ScreenContainer, ScreenScroll, SessionTimeline, VmacSheet, ledgerToTimeline } from "../../src/components/ui";
 import { AlertCenter } from "../../src/components/ui/AlertCenter";
 import { HeaderActions } from "../../src/components/support/HelpButton";
 import { ScreenTips } from "../../src/components/support/ScreenTips";
 import { AddNoteModal, DeleteSessionModal, EditSessionModal } from "../../src/components/modals";
-import { KeyValueRow, OrphanReviewCard, ScreenStatusBanner } from "../../src/components/blocks";
+import { OrphanReviewCard, ScreenStatusBanner } from "../../src/components/blocks";
 import { TOKENS, FONT, ICON } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import type { LedgerEntry } from "../../src/core/contracts";
@@ -171,9 +171,11 @@ export default function SessionDetailScreen() {
         </View>
         {zeroDuration ? <Text style={[styles.caption, { color: colors.statusText.warning }]}>{t("history.zeroDuration")}</Text> : null}
 
-        <Card style={styles.card}>
-          <KeyValueRow
-            label={t("today.netHours")}
+        <GroupedCard>
+          <DetailRow
+            icon="time-outline"
+            iconTone="neutral"
+            title={t("today.netHours")}
             value={
               useLines
                 ? formatUiDecimal(`${formatHundredths(minutesToHundredths(paidMinutes))} ${t("common.hours")}`)
@@ -182,29 +184,42 @@ export default function SessionDetailScreen() {
                   : "—"
             }
           />
-          <KeyValueRow
-            label={t("today.estimate")}
+          <DetailRow
+            icon="cash-outline"
+            iconTone="primary"
+            title={t("today.estimate")}
             value={useLines ? formatCents(paidCents) : computed.preview ? formatCurrency(computed.preview.grossEstimate) : "—"}
-            emphasis
+            valueTone="primary"
           />
-        </Card>
+        </GroupedCard>
 
-        <Section title={t("session.lines")}>
-          <Card style={styles.card}>
-            {lines.loading ? <LoadingState message={t("common.loading")} /> : null}
-            {lineRows.map((l, i) => (
-              <KeyValueRow
-                key={`${l.dateString}-${l.kind}-${i}`}
-                label={`${l.dateString} · ${tLineKind(l.kind)} · ${formatPayRateLine(l.minutes, l.rate)}`}
-                value={formatCurrency(l.amount)}
-              />
-            ))}
-            {!lines.loading && lineRows.length === 0 ? <Text style={{ color: colors.text.muted }}>{t("common.noData")}</Text> : null}
+        <GroupedCard
+          title={t("session.lines")}
+          footer={
             <Text style={[styles.policy, { color: colors.text.muted }]}>
               {t("session.policy")}: {tPolicyName(session.policyId)}
             </Text>
-          </Card>
-        </Section>
+          }
+        >
+          {lines.loading ? (
+            <View style={styles.innerPad}>
+              <LoadingState message={t("common.loading")} />
+            </View>
+          ) : lineRows.length === 0 ? (
+            <DetailRow icon="receipt-outline" iconTone="neutral" title={t("common.noData")} />
+          ) : (
+            lineRows.map((l, i) => (
+              <DetailRow
+                key={`${l.dateString}-${l.kind}-${i}`}
+                icon="receipt-outline"
+                iconTone="neutral"
+                title={`${l.dateString} · ${tLineKind(l.kind)}`}
+                subtitle={formatPayRateLine(l.minutes, l.rate)}
+                value={formatCurrency(l.amount)}
+              />
+            ))
+          )}
+        </GroupedCard>
 
         <SessionTimeline
           title={t("session.timeline")}
@@ -212,30 +227,42 @@ export default function SessionDetailScreen() {
           emptyText={t("common.noData")}
           events={ledgerToTimeline(ledger.data ?? [], ledgerLabel)}
         />
-        <Button
-          label={t("audit.open")}
-          size="sm"
-          variant="secondary"
-          iconName="list-outline"
-          testID="session-audit-link"
-          onPress={() => router.push(`/session/${session.id}/audit`)}
-        />
 
-        <Card style={styles.card}>
-          <Text style={[styles.caption, { color: colors.text.primary }]}>
-            {hasTrace ? t("session.spatialTrace") : hasEnter ? t("session.spatialValidated") : t("session.spatialNone")}
-          </Text>
-          <Button label={t("session.viewTrace")} size="sm" variant="secondary" iconName="map-outline" onPress={() => router.push(`/session/${session.id}/trace`)} />
-        </Card>
+        <GroupedCard>
+          <DetailRow
+            testID="session-audit-link"
+            icon="list-outline"
+            iconTone="primary"
+            title={t("audit.open")}
+            chevron
+            onPress={() => router.push(`/session/${session.id}/audit`)}
+          />
+          <DetailRow
+            icon="map-outline"
+            iconTone="info"
+            title={t("session.viewTrace")}
+            subtitle={hasTrace ? t("session.spatialTrace") : hasEnter ? t("session.spatialValidated") : t("session.spatialNone")}
+            chevron
+            onPress={() => router.push(`/session/${session.id}/trace`)}
+          />
+        </GroupedCard>
 
-        <Section title={t("session.notes")}>
-          <Card style={styles.card}>
+        <GroupedCard title={t("session.notes")}>
+          <View style={styles.innerPad}>
             <Text style={{ color: session.bookkeeping.manualNote ? colors.text.primary : colors.text.muted }}>
               {cert.unreadable.includes("note") ? t("fieldCrypto.unreadableNote") : note || t("session.noNotes")}
             </Text>
-            {!deleted ? <Button label={t("session.addNote")} size="sm" variant="secondary" onPress={() => setModal("NOTE")} /> : null}
-          </Card>
-        </Section>
+          </View>
+          {!deleted ? (
+            <DetailRow
+              icon="create-outline"
+              iconTone="primary"
+              title={t("session.addNote")}
+              chevron
+              onPress={() => setModal("NOTE")}
+            />
+          ) : null}
+        </GroupedCard>
       {/* Eliminar solo en sesiones cerradas (interpretación: no se borra una jornada en curso). */}
 
       <EditSessionModal
@@ -287,8 +314,8 @@ const styles = StyleSheet.create({
   caption: { ...FONT.caption },
   stateLine: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.sm },
   stateCaption: { flex: 1 },
-  card: { padding: TOKENS.spacing.lg, gap: TOKENS.spacing.sm },
-  policy: { ...FONT.caption, marginTop: TOKENS.spacing.sm },
+  innerPad: { paddingHorizontal: TOKENS.spacing.md, paddingVertical: TOKENS.spacing.md },
+  policy: { ...FONT.caption },
   vmac: { minHeight: TOKENS.layout.minTouchTarget, flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: TOKENS.spacing.xs },
   vmacText: { ...FONT.label },
   footer: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.md },
