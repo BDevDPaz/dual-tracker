@@ -18,6 +18,15 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Paridad de iconografía, microanimación en `ArrivalMark` y subpantallas (PR #107, `3dcc6fe`)** (2026-12-05; verificado en Termux: `npm run gm` limpio con `test:domain` 74/74 suites, 573/573 tests, `expo-doctor` 18/18 y 7 suites de UI/flujo 38/38; corrido sobre `3dcc6fe` en VM: `tsc` 0, `eslint` 0/0, `npm test` 190/190 suites, 1356/1356 tests, 2/2 snapshots excluyendo `audit2Fixes.2026-10-20.test.ts` por `npx --yes tsx` sin red en el sandbox).
+  - Iconografía alineada en `HelpButton.tsx` (`help-circle-outline`), `Walkthrough.tsx` (`compass-outline` e íconos en acciones), `PermissionGuidancePanel.tsx` (píldoras numeradas + `settings-outline`), `OrphanReviewCard.tsx` (cápsula de alerta), `ModalShell.tsx` (`TOKENS.radius.md`), `ConfirmActionModal.tsx` (ícono automático por tono) y `ShareNotLatestModal.tsx` (`document-text-outline`).
+  - `src/components/brand/ArrivalMark.tsx`: microanimación de entrada (`Animated.timing` 0.92 → 1) respetando `useMotionPreference()`.
+  - `app/support/practice.tsx`, `app/report/[periodId].tsx` y `app/report/pack/[packId].tsx` migrados a `GroupedCard` + `DetailRow` (reemplazando `KeyValueRow`); timeout `15_000` ms en `payrollReport.flow.test.tsx` y `reportsGates.flow.test.tsx`.
+- **Sincronización de tests con nuevos assets de marca (PR #106, `a61313a`)** (2026-12-05; verificado en Termux sobre `main`: `npm test` **191/191 suites, 1366/1366 tests, 2/2 snapshots**).
+  - Actualización de `src/core/__tests__/buildConfig.test.ts`, `src/components/brand/paths.ts` y `src/components/brand/__tests__/marks.test.tsx` tras la renovación de assets en `assets/`.
+- **Alineación de bloques de salud y auditoría (PR #105, `c0e112a`)** (2026-12-05).
+  - `HealthRow.tsx`, `PeriodAuditSection.tsx`, `SessionAuditView.tsx` y `app/system/health.tsx` alineados con `GroupedCard` y `DetailRow`.
+- **Sincronización documental Fases 3–5 (PR #104, `956322e`)** (2026-12-05): actualización de `CHANGELOG.md` y `PROJECT_STATE.md` con PRs #98–#103.
 - **Fase 5 — Alineación visual de Onboarding (PR #103, `3cab75e`)** (2026-12-05; verificado en Termux: `npm run gm` 74/74 dominio, `expo-doctor` 18/18, y 19 suites de flujo / 86 tests en verde).
   - `app/(onboarding)/welcome.tsx`, `profile.tsx` y `ready.tsx`: selectores de bienvenida en `Card`, tarifa bloqueada en `GroupedCard` + `DetailRow`, recordatorio migrado a `StepperRow` y resumen de `Listo` agrupado en `GroupedCard` + `DetailRow`.
 - **Fase 4.2 — Alineación visual de Soporte y Legal (PR #102, `06ebc38`)** (2026-12-05; verificado en Termux: `npm run gm` 74/74 dominio, `expo-doctor` 18/18, `support.test.ts` y `disclosureB2.test.tsx` 15/15).
