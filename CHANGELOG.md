@@ -18,6 +18,15 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Fase 2.3 — Alineación visual de Reportes (PR #97, `642a805`)** (2026-12-04; verificado en Termux: `npm run gm` limpio con `test:domain` 74/74 suites, 573/573 tests y `expo-doctor` 18/18; `termsNotFrozen.flow.test.tsx` en verde).
+  - `app/(tabs)/reports.tsx`: selector semanal y fechas personalizadas enmarcados en `Card`, filtros de periodo migrados a `SegmentedControl scrollable`, y resumen del periodo, desglose multi-semana, exportaciones rápidas PDF/CSV y lista de expedientes migrados a `GroupedCard` + `DetailRow`.
+- **Fase 2.2 — Alineación visual de Historial (PR #96, `ded5b4c`)** (2026-12-04; verificado en Termux: `history.screen.test.tsx` y `npm test` 190/191 en corrida completa + `settings.admin.flow.test.tsx` 3/3 aislado).
+  - `app/(tabs)/history.tsx`: selector semanal en `Card`, resumen semanal migrado a `GroupedCard` + `DetailRow` (`history-period-report`), y filtros de integridad migrados a `SegmentedControl scrollable`.
+- **Fase 2.1 — Alineación visual de Hoy (PR #95, `f24024a`)** (2026-12-04; verificado en Termux: `npm run gm` 74/74 dominio, `expo-doctor` 18/18 y pruebas de Hoy en verde).
+  - `app/(tabs)/index.tsx`: enlaces secundarios agrupados en `GroupedCard` + `DetailRow`, tarjeta de confianza unificada y sitios visitados en `Card`.
+- **Fase 1 — Base compartida de primitivas UI (PR #94, `190a164`)** (2026-12-04; verificado en Termux: `npm run gm` 74/74 dominio, `expo-doctor` 18/18, `npm test` **191/191 suites, 1366/1366 tests, 2/2 snapshots**).
+  - Generalización de `SettingsGroup` (`GroupedCard` + `headerRight`/`footer`), `SettingsRow` (`DetailRow` + `disabled`, `destructive`, `valueTone`, `mono`), `SegmentedControl` (`scrollable`) y `StepperRow` (`hitSlop={6}`, `icon`, `disabled`), con cobertura en `sharedPrimitives.test.tsx`.
+- **Sincronización documental (PR #93, `e16cd86`)** (2026-12-04): actualización de `CHANGELOG.md` y `PROJECT_STATE.md` con PRs #90–#92.
 - **Guardia PIN en borrado, `SlideToConfirm` en flujos críticos y coherencia de alta (PR #92, `e995499`)** (2026-12-04; verificado en Termux sobre `main`: `npm run gm` limpio con `test:domain` 74/74 suites, 573/573 tests y `expo-doctor` 18/18; `npm test` **190/190 suites, 1362/1362 tests, 2/2 snapshots**).
   - `SlideToConfirm` extendido a cancelación/cierre de jornada (`app/(tabs)/index.tsx`, `LunchModal.tsx` vía `requireSwipe`), sellado de expedientes en Reportes (`app/(tabs)/reports.tsx`) y resolución de conflictos (`app/system/conflict.tsx`).
   - `DELETE_SESSION` protegido por PIN/biometría cuando hay PIN administrativo configurado (`intentRouter.ts` devuelve `ADMIN_LOCKED` si está bloqueado; `DeleteSessionModal.tsx` y `app/session/[id].tsx` exigen desbloqueo antes de mostrar `SlideToConfirm`).
