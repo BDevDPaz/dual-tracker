@@ -15,10 +15,10 @@ import { useMemo, useState } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Button, Card, Chip, DocumentPreviewWidget, ExportStatusCard, Input, LoadingOverlay, PageHeader, PrimaryButton, SAFE_EDGES, ScreenScroll, Section, StatusPill, VmacSheet } from "../../src/components/ui";
+import { Button, Card, DetailRow, DocumentPreviewWidget, ExportStatusCard, GroupedCard, Input, LoadingOverlay, PageHeader, PrimaryButton, SAFE_EDGES, ScreenScroll, Section, SegmentedControl, StatusPill, VmacSheet } from "../../src/components/ui";
 import { useFormFocusChain } from "../../src/components/ui/formChain";
 import { FORM_FIELDS } from "../../src/components/ui/formFields";
-import { BackupAdviceCard, KeyValueRow, PayrollReportActions, ScreenStatusBanner, SessionListItem } from "../../src/components/blocks";
+import { BackupAdviceCard, PayrollReportActions, ScreenStatusBanner, SessionListItem } from "../../src/components/blocks";
 import { ShareNotLatestModal, type PendingNotLatestShare, type ShareTarget } from "../../src/components/modals/ShareNotLatestModal";
 import { ConfirmActionModal } from "../../src/components/modals";
 import { ScreenTips } from "../../src/components/support/ScreenTips";
@@ -227,35 +227,40 @@ export default function ReportsScreen() {
           hasZeroOmitted={rows.some((r) => r.zeroDuration)}
         />
         {preset === "CURRENT_WEEK" ? (
-          <View style={styles.weekRow}>
-            <Pressable
-              onPress={() => setWeekShift((n) => n - 1)}
-              accessibilityRole="button"
-              accessibilityLabel={t("a11y.prevWeek")}
-              style={styles.weekHit}
-            >
-              <Ionicons name="chevron-back" size={ICON.xl} color={colors.text.primary} />
-            </Pressable>
-            <Text style={[styles.weekText, { color: colors.text.primary }]}>{shiftedWeek ? formatRange(shiftedWeek.start, shiftedWeek.end) : subtitle}</Text>
-            <Pressable
-              disabled={weekShift >= 0}
-              onPress={() => setWeekShift((n) => Math.min(0, n + 1))}
-              accessibilityRole="button"
-              accessibilityLabel={t("a11y.nextWeek")}
-              accessibilityState={{ disabled: weekShift >= 0 }}
-              style={styles.weekHit}
-            >
-              <Ionicons name="chevron-forward" size={ICON.xl} color={weekShift >= 0 ? colors.text.muted : colors.text.primary} />
-            </Pressable>
-          </View>
+          <Card style={styles.weekCard}>
+            <View style={styles.weekRow}>
+              <Pressable
+                onPress={() => setWeekShift((n) => n - 1)}
+                accessibilityRole="button"
+                accessibilityLabel={t("a11y.prevWeek")}
+                style={styles.weekHit}
+              >
+                <Ionicons name="chevron-back" size={ICON.lg} color={colors.text.primary} />
+              </Pressable>
+              <Text style={[styles.weekText, { color: colors.text.primary }]}>{shiftedWeek ? formatRange(shiftedWeek.start, shiftedWeek.end) : subtitle}</Text>
+              <Pressable
+                disabled={weekShift >= 0}
+                onPress={() => setWeekShift((n) => Math.min(0, n + 1))}
+                accessibilityRole="button"
+                accessibilityLabel={t("a11y.nextWeek")}
+                accessibilityState={{ disabled: weekShift >= 0 }}
+                style={styles.weekHit}
+              >
+                <Ionicons name="chevron-forward" size={ICON.lg} color={weekShift >= 0 ? colors.text.muted : colors.text.primary} />
+              </Pressable>
+            </View>
+          </Card>
         ) : null}
         <View style={styles.periods}>
-          {PRESETS.map((p) => (
-            <Chip key={p} label={t(PRESET_KEY[p])} selected={preset === p} onPress={() => choose(p)} />
-          ))}
+          <SegmentedControl
+            scrollable
+            value={preset}
+            onChange={choose}
+            options={PRESETS.map((p) => ({ value: p, label: t(PRESET_KEY[p]) }))}
+          />
         </View>
         {preset === "CUSTOM" ? (
-          <View style={styles.dates}>
+          <Card style={styles.datesCard}>
             <Input
               {...rangeChain.props("start")}
               label={t("reports.rangeStart")}
@@ -274,7 +279,7 @@ export default function ReportsScreen() {
               maxLength={10}
               placeholder={t("reports.datePlaceholder")}
             />
-          </View>
+          </Card>
         ) : null}
         {customError ? <ScreenStatusBanner status="degraded" message={t(customError === "RANGE_ORDER" ? "reports.rangeOrder" : customError === "RANGE_TOO_LONG" ? "reports.rangeTooLong" : "reports.rangeInvalid")} /> : null}
         {!single && weeks.length > 1 ? <ScreenStatusBanner status="degraded" message={t("reports.weekMath")} /> : null}
@@ -293,15 +298,16 @@ export default function ReportsScreen() {
         {single && fresh?.latestPackId && !fresh.matches ? <ScreenStatusBanner status="degraded" message={t("reports.packStale")} /> : null}
 
         {status === "ready" && combined && shown && !customError ? (
-          <Card style={styles.card}>
-            <Text style={[styles.label, { color: colors.text.secondary }]}>{t(single ? "reports.rollup" : "reports.combined")}</Text>
-            <KeyValueRow label={t("reports.regular")} value={`${formatUiDecimal(shown.regular)} ${t("common.hours")}`} />
-            <KeyValueRow label={t("reports.overtime")} value={`${formatUiDecimal(shown.overtime)} ${t("common.hours")}`} />
-            <KeyValueRow label={t("reports.transit")} value={`${formatUiDecimal(shown.transit)} ${t("common.hours")}`} />
-            <KeyValueRow label={t("reports.lunch")} value={`${combined.lunchMinutes} ${t("common.minutes")}`} />
-            <KeyValueRow label={t("reports.total")} value={shown.gross} emphasis />
+          <View style={styles.sectionStack}>
+            <GroupedCard title={t(single ? "reports.rollup" : "reports.combined")}>
+              <DetailRow icon="time-outline" iconTone="neutral" title={t("reports.regular")} value={`${formatUiDecimal(shown.regular)} ${t("common.hours")}`} />
+              <DetailRow icon="flash-outline" iconTone="warning" title={t("reports.overtime")} value={`${formatUiDecimal(shown.overtime)} ${t("common.hours")}`} />
+              <DetailRow icon="car-outline" iconTone="info" title={t("reports.transit")} value={`${formatUiDecimal(shown.transit)} ${t("common.hours")}`} />
+              <DetailRow icon="cafe-outline" iconTone="neutral" title={t("reports.lunch")} value={`${combined.lunchMinutes} ${t("common.minutes")}`} />
+              <DetailRow icon="cash-outline" iconTone="primary" title={t("reports.total")} value={shown.gross} valueTone="primary" />
+            </GroupedCard>
             {single ? (
-              <>
+              <Card style={styles.card}>
                 <Text style={[styles.label, { color: colors.text.secondary }]}>{t("reports.integrity")}</Text>
                 <View style={styles.pills}>
                   <StatusPill tone="success" label={`${t("integrity.VALID")} ${combined.integrityRollup.byClass.VALID}`} />
@@ -313,34 +319,32 @@ export default function ReportsScreen() {
                   <Ionicons name="information-circle-outline" size={ICON.sm} color={colors.goldText} accessibilityElementsHidden importantForAccessibility="no" />
                   <Text style={[styles.vmacText, { color: colors.goldText }]}>{t("vmac.mark")}</Text>
                 </Pressable>
-              </>
+              </Card>
             ) : null}
-          </Card>
+          </View>
         ) : null}
 
         {requested && combined && shown && closedCount > 0 && !customError ? (
-          <View style={styles.pdfAction}>
-            <Button
-              label={t("reports.generatePdf")}
-              iconName="document-outline"
-              variant="secondary"
-              isLoading={printing}
+          <GroupedCard style={styles.pdfAction}>
+            <DetailRow
+              icon="document-outline"
+              iconTone="primary"
+              title={t("reports.generatePdf")}
+              subtitle={t("reports.generatePdfHint")}
               disabled={printing || exportingCsv || sealing}
-              accessibilityHint={t("reports.generatePdfHint")}
+              chevron
               onPress={() => void runPdf(() => emit({ type: "EXPORT_RANGE_PDF", periodStart: requested.start, periodEnd: requested.end }))}
             />
-            <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("reports.generatePdfHint")}</Text>
-            <Button
-              label={t("reports.exportCsv")}
-              iconName="grid-outline"
-              variant="secondary"
-              isLoading={exportingCsv}
+            <DetailRow
+              icon="grid-outline"
+              iconTone="info"
+              title={t("reports.exportCsv")}
+              subtitle={t("reports.exportCsvHint")}
               disabled={printing || exportingCsv || sealing}
-              accessibilityHint={t("reports.exportCsvHint")}
+              chevron
               onPress={() => void runCsv(() => emit({ type: "EXPORT_RANGE_CSV", periodStart: requested.start, periodEnd: requested.end }))}
             />
-            <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("reports.exportCsvHint")}</Text>
-          </View>
+          </GroupedCard>
         ) : null}
 
         {status === "ready" && single ? (
@@ -378,11 +382,11 @@ export default function ReportsScreen() {
           return (
             <Section key={week.start} title={t("reports.weekOf", { range: formatRange(week.start, week.end) })}>
               {!single ? (
-                <Card style={styles.card}>
-                  <KeyValueRow label={t("reports.regular")} value={`${formatUiDecimal(weekShown.regular)} ${t("common.hours")}`} />
-                  <KeyValueRow label={t("reports.overtime")} value={`${formatUiDecimal(weekShown.overtime)} ${t("common.hours")}`} />
-                  <KeyValueRow label={t("reports.total")} value={weekShown.gross} emphasis />
-                </Card>
+                <GroupedCard style={styles.card}>
+                  <DetailRow icon="time-outline" iconTone="neutral" title={t("reports.regular")} value={`${formatUiDecimal(weekShown.regular)} ${t("common.hours")}`} />
+                  <DetailRow icon="flash-outline" iconTone="warning" title={t("reports.overtime")} value={`${formatUiDecimal(weekShown.overtime)} ${t("common.hours")}`} />
+                  <DetailRow icon="cash-outline" iconTone="primary" title={t("reports.total")} value={weekShown.gross} valueTone="primary" />
+                </GroupedCard>
               ) : null}
               {!single ? (
                 <Button testID={`week-preview-${week.start}`} label={t("reports.preview")} size="sm" variant="ghost" iconName="eye-outline" onPress={() => openPreview(week.start)} />
@@ -456,38 +460,51 @@ export default function ReportsScreen() {
         {packs.length > 0 ? (
           <Section title={t("reports.packs")}>
             {packs.slice(0, visiblePacks).map((p) => (
-              <Card key={p.id} style={styles.card}>
-                <KeyValueRow label={t("report.sealedAt")} value={formatDate(p.manifest.sealedAtMs)} />
-                <KeyValueRow label={t("report.hash")} value={`${p.manifest.packHash.slice(0, 16)}…`} mono />
-                <KeyValueRow label={t("reports.integrity")} value={t(p.manifest.certified ? "report.certified" : "report.uncertified")} />
-                {!selectPackTermsFrozen(p) ? (
-                  <Text testID={`pack-terms-unfrozen-${p.id}`} style={[styles.hint, { color: colors.text.secondary }]}>
-                    {t("report.termsNotFrozen")}
-                  </Text>
-                ) : null}
-                {!p.employeePdfUri || !p.employerPdfUri ? (
-                  <View style={styles.actions}>
-                    <Text testID={`pack-pdf-missing-${p.id}`} style={[styles.hint, { color: colors.text.secondary }]}>
-                      {t("report.pdfMissing")}
-                    </Text>
-                    <Button
-                      testID={`pack-reissue-${p.id}`}
-                      label={t("report.reissue")}
-                      size="sm"
-                      variant="secondary"
-                      disabled={sealing}
-                      onPress={() => void reissue(p)}
-                    />
-                    <Button label={t("reports.viewManifest")} size="sm" variant="ghost" onPress={() => router.push(`/report/pack/${p.id}`)} />
+              <GroupedCard
+                key={p.id}
+                style={styles.card}
+                footer={
+                  <View style={styles.packFooter}>
+                    {!selectPackTermsFrozen(p) ? (
+                      <Text testID={`pack-terms-unfrozen-${p.id}`} style={[styles.hint, { color: colors.text.secondary }]}>
+                        {t("report.termsNotFrozen")}
+                      </Text>
+                    ) : null}
+                    {!p.employeePdfUri || !p.employerPdfUri ? (
+                      <View style={styles.actions}>
+                        <Text testID={`pack-pdf-missing-${p.id}`} style={[styles.hint, { color: colors.text.secondary }]}>
+                          {t("report.pdfMissing")}
+                        </Text>
+                        <Button
+                          testID={`pack-reissue-${p.id}`}
+                          label={t("report.reissue")}
+                          size="sm"
+                          variant="secondary"
+                          disabled={sealing}
+                          onPress={() => void reissue(p)}
+                        />
+                        <Button label={t("reports.viewManifest")} size="sm" variant="ghost" onPress={() => router.push(`/report/pack/${p.id}`)} />
+                      </View>
+                    ) : (
+                      <View style={styles.actions}>
+                        <Button testID={`pack-share-employee-${p.id}`} label={t("reports.shareEmployee")} size="sm" variant="secondary" disabled={sharing} onPress={() => requestShare("employee", p)} />
+                        <Button testID={`pack-share-employer-${p.id}`} label={t("reports.shareEmployer")} size="sm" variant="secondary" disabled={sharing} onPress={() => requestShare("employer", p)} />
+                        <Button label={t("reports.viewManifest")} size="sm" variant="ghost" onPress={() => router.push(`/report/pack/${p.id}`)} />
+                      </View>
+                    )}
                   </View>
-                ) : (
-                <View style={styles.actions}>
-                  <Button testID={`pack-share-employee-${p.id}`} label={t("reports.shareEmployee")} size="sm" variant="secondary" disabled={sharing} onPress={() => requestShare("employee", p)} />
-                  <Button testID={`pack-share-employer-${p.id}`} label={t("reports.shareEmployer")} size="sm" variant="secondary" disabled={sharing} onPress={() => requestShare("employer", p)} />
-                  <Button label={t("reports.viewManifest")} size="sm" variant="ghost" onPress={() => router.push(`/report/pack/${p.id}`)} />
-                </View>
-                )}
-              </Card>
+                }
+              >
+                <DetailRow icon="calendar-outline" iconTone="neutral" title={t("report.sealedAt")} value={formatDate(p.manifest.sealedAtMs)} />
+                <DetailRow icon="finger-print-outline" iconTone="primary" title={t("report.hash")} value={`${p.manifest.packHash.slice(0, 16)}…`} mono />
+                <DetailRow
+                  icon={p.manifest.certified ? "shield-checkmark-outline" : "alert-circle-outline"}
+                  iconTone={p.manifest.certified ? "success" : "warning"}
+                  title={t("reports.integrity")}
+                  value={t(p.manifest.certified ? "report.certified" : "report.uncertified")}
+                  valueTone={p.manifest.certified ? "success" : "warning"}
+                />
+              </GroupedCard>
             ))}
             {packs.length > visiblePacks ? (
               <Button
@@ -548,18 +565,21 @@ function customRangeError(startText: string, endText: string): "RANGE_INVALID" |
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  weekCard: { paddingVertical: TOKENS.spacing.xs, paddingHorizontal: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   weekHit: { minWidth: TOKENS.layout.minTouchTarget, minHeight: TOKENS.layout.minTouchTarget, alignItems: "center", justifyContent: "center" },
-  weekRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: TOKENS.spacing.md },
+  weekRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   weekText: { ...FONT.bodyStrong, flex: 1, textAlign: "center" },
-  periods: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
+  periods: { marginBottom: TOKENS.spacing.md },
+  sectionStack: { gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.sm },
-  dates: { gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
+  datesCard: { gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   card: { padding: TOKENS.spacing.lg, marginBottom: TOKENS.spacing.sm },
   label: { ...FONT.label, marginBottom: TOKENS.spacing.sm },
   hint: { ...FONT.caption },
   gate: { gap: TOKENS.spacing.sm },
-  pdfAction: { gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
-  actions: { gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.sm },
+  pdfAction: { marginBottom: TOKENS.spacing.md },
+  packFooter: { gap: TOKENS.spacing.xs, paddingTop: TOKENS.spacing.xs },
+  actions: { gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.xs },
   vmac: { minHeight: TOKENS.layout.minTouchTarget, flexDirection: "row", alignItems: "center", alignSelf: "flex-start", gap: TOKENS.spacing.xs },
   vmacText: { ...FONT.label },
 });
