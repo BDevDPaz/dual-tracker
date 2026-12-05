@@ -6,10 +6,9 @@
 import React, { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Button } from "../ui/Button";
-import { Card } from "../ui/Card";
 import { IntegrityBadge } from "../ui/IntegrityBadge";
-import { Section } from "../ui/Section";
-import { KeyValueRow } from "./KeyValueRow";
+import { SettingsGroup } from "../ui/SettingsGroup";
+import { SettingsRow } from "../ui/SettingsRow";
 import { TOKENS, FONT } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import type { AuditRow, AuditTimes, SessionAudit } from "../../core/contracts";
@@ -96,53 +95,79 @@ export function SessionAuditView({ audit }: { audit: SessionAudit }) {
   const autoRows = rows.filter((r) => r.kind === "AUTO_CLOSE" || r.kind === "ORPHAN");
   const monitoring = rows.filter((r) => r.kind === "MONITORING" || (r.kind === "CLOCK" && r.detail.suspect));
   const c = audit.compliance;
+  const hasBreakNotes =
+    audit.lunch.interrupted ||
+    audit.pausesSource === "PRORATED" ||
+    audit.pausesSource === "LEDGER" ||
+    audit.breaksClipped ||
+    c?.waiveFirstMeal ||
+    c?.waiveSecondMeal ||
+    c?.mealInterrupted ||
+    c?.restBreaksTaken === false ||
+    c?.shiftExtended ||
+    breaks.length > 0;
 
   return (
     <View testID="audit-view" style={styles.root}>
       <Text style={[styles.caption, { color: colors.text.secondary }]}>{t("audit.readOnly")}</Text>
 
-      <Section title={t("audit.sections.summary")}>
-        <Card style={styles.card}>
+      <SettingsGroup title={t("audit.sections.summary")}>
+        <View style={styles.blockPad}>
           <View style={styles.badgeRow}>
             <IntegrityBadge integrity={audit.integrityClass} />
             <Text style={[styles.caption, { color: colors.text.secondary }]}>{tReviewReason(audit.integrityReason)}</Text>
           </View>
           {audit.restoredAtMs !== null ? <Line testID="audit-restored">{t("audit.restored", { date: formatDateTime(audit.restoredAtMs) })}</Line> : null}
-        </Card>
-      </Section>
+        </View>
+      </SettingsGroup>
 
-      <Section title={t("audit.sections.entryExit")}>
-        <Card style={styles.card}>
-          <KeyValueRow label={t("audit.declaredStart")} value={formatDateTime(audit.times.declaredStartAtMs)} />
-          <KeyValueRow label={t("audit.actualStart")} value={audit.times.actualStartAtMs !== null ? formatDateTime(audit.times.actualStartAtMs) : "—"} />
-          <KeyValueRow label={t("audit.end")} value={audit.times.endAtMs !== null ? formatDateTime(audit.times.endAtMs) : t("audit.openState")} />
-          <KeyValueRow
-            label={t("audit.arrival")}
-            value={audit.arrival ? `${formatTime(audit.arrival.atMs)} · ${t(`audit.origin.${audit.arrival.origin}`)}` : t("audit.arrivalNone")}
-          />
-          {audit.arrival?.manualArrival ? <Line muted>{t("audit.arrivalManualFar")}</Line> : null}
-          <KeyValueRow
-            label={t("audit.firstExit")}
-            value={
-              audit.firstExit
-                ? `${formatTime(audit.firstExit.atMs)} · ${audit.firstExit.reliable === true ? t("audit.reliable") : audit.firstExit.reliable === false ? t("audit.unreliable") : t("audit.reliabilityUnknown")}`
-                : t("audit.firstExitNone")
-            }
-          />
-          {spatial.map((r) => (
-            <Line key={r.ledgerId} testID={`audit-spatial-${r.ledgerId}`} muted>
-              {`${formatTime(r.atMs)} · ${r.detail.factType ? tSpatialType(r.detail.factType) : tLedgerIntent(r.intent)} · ${t(`audit.origin.${r.origin}`)} · ${reliabilityText(r)}`}
-            </Line>
-          ))}
-        </Card>
-      </Section>
+      <SettingsGroup title={t("audit.sections.entryExit")}>
+        <SettingsRow icon="calendar-outline" iconTone="neutral" title={t("audit.declaredStart")} value={formatDateTime(audit.times.declaredStartAtMs)} />
+        <SettingsRow icon="locate-outline" iconTone="info" title={t("audit.actualStart")} value={audit.times.actualStartAtMs !== null ? formatDateTime(audit.times.actualStartAtMs) : "—"} />
+        <SettingsRow icon="time-outline" iconTone="neutral" title={t("audit.end")} value={audit.times.endAtMs !== null ? formatDateTime(audit.times.endAtMs) : t("audit.openState")} />
+        <SettingsRow
+          icon="enter-outline"
+          iconTone={audit.arrival ? "success" : "neutral"}
+          title={t("audit.arrival")}
+          value={audit.arrival ? `${formatTime(audit.arrival.atMs)} · ${t(`audit.origin.${audit.arrival.origin}`)}` : t("audit.arrivalNone")}
+        />
+        {audit.arrival?.manualArrival ? (
+          <View style={styles.blockPad}>
+            <Line muted>{t("audit.arrivalManualFar")}</Line>
+          </View>
+        ) : null}
+        <SettingsRow
+          icon="exit-outline"
+          iconTone={audit.firstExit ? "warning" : "neutral"}
+          title={t("audit.firstExit")}
+          value={
+            audit.firstExit
+              ? `${formatTime(audit.firstExit.atMs)} · ${audit.firstExit.reliable === true ? t("audit.reliable") : audit.firstExit.reliable === false ? t("audit.unreliable") : t("audit.reliabilityUnknown")}`
+              : t("audit.firstExitNone")
+          }
+        />
+        {spatial.length > 0 ? (
+          <View style={styles.blockPad}>
+            {spatial.map((r) => (
+              <Line key={r.ledgerId} testID={`audit-spatial-${r.ledgerId}`} muted>
+                {`${formatTime(r.atMs)} · ${r.detail.factType ? tSpatialType(r.detail.factType) : tLedgerIntent(r.intent)} · ${t(`audit.origin.${r.origin}`)} · ${reliabilityText(r)}`}
+              </Line>
+            ))}
+          </View>
+        ) : null}
+      </SettingsGroup>
 
-      <Section title={t("audit.sections.edits")}>
-        <Card style={styles.card}>
-          {audit.original ? <Line>{t("audit.original", { range: timesText(audit.original) })}</Line> : null}
-          {edits.length === 0 ? <Line muted>{t("audit.noEdits")}</Line> : null}
-          {edits.map((r) => (
-            <View key={r.ledgerId} testID={`audit-edit-${r.ledgerId}`} style={styles.item}>
+      <SettingsGroup title={t("audit.sections.edits")}>
+        {audit.original ? (
+          <View style={styles.blockPad}>
+            <Line>{t("audit.original", { range: timesText(audit.original) })}</Line>
+          </View>
+        ) : null}
+        {edits.length === 0 ? (
+          <SettingsRow icon="create-outline" iconTone="neutral" title={t("audit.noEdits")} />
+        ) : (
+          edits.map((r) => (
+            <View key={r.ledgerId} testID={`audit-edit-${r.ledgerId}`} style={styles.blockPad}>
               <Line>{`${formatDateTime(r.atMs)} · ${t(`audit.origin.${r.origin}`)}`}</Line>
               <Line muted>{t("audit.editBefore", { range: timesText(r.detail.before) })}</Line>
               <Line muted>{t("audit.editAfter", { range: timesText(r.detail.after) })}</Line>
@@ -152,18 +177,19 @@ export function SessionAuditView({ audit }: { audit: SessionAudit }) {
               <NoteLine row={r} />
               <UserLines row={r} />
             </View>
-          ))}
-          <KeyValueRow label={t("audit.latestNote")} value={audit.latestNote ?? t("audit.noNote")} />
-        </Card>
-      </Section>
+          ))
+        )}
+        <SettingsRow icon="document-text-outline" iconTone="neutral" title={t("audit.latestNote")} value={audit.latestNote ?? t("audit.noNote")} />
+      </SettingsGroup>
 
-      <Section title={t("audit.sections.conflicts")}>
-        <Card style={styles.card}>
-          {audit.conflicts.length === 0 ? <Line muted>{t("audit.noConflicts")}</Line> : null}
-          {audit.conflicts.map((cf) => {
+      <SettingsGroup title={t("audit.sections.conflicts")}>
+        {audit.conflicts.length === 0 ? (
+          <SettingsRow icon="checkmark-circle-outline" iconTone="success" title={t("audit.noConflicts")} />
+        ) : (
+          audit.conflicts.map((cf) => {
             const opened = byId.get(cf.openedLedgerId);
             return (
-              <View key={cf.openedLedgerId} testID={`audit-conflict-${cf.openedLedgerId}`} style={styles.item}>
+              <View key={cf.openedLedgerId} testID={`audit-conflict-${cf.openedLedgerId}`} style={styles.blockPad}>
                 <Line>{`${formatDateTime(cf.openedAtMs)} · ${t("audit.conflictOpened", { reason: opened ? tLedgerIntent(opened.intent) : cf.reason })}`}</Line>
                 <Line muted>
                   {cf.resolvedBy && cf.resolvedAtMs !== null
@@ -172,41 +198,46 @@ export function SessionAuditView({ audit }: { audit: SessionAudit }) {
                 </Line>
               </View>
             );
-          })}
-        </Card>
-      </Section>
+          })
+        )}
+      </SettingsGroup>
 
-      <Section title={t("audit.sections.breaks")}>
-        <Card style={styles.card}>
-          <KeyValueRow
-            label={t("audit.lunch")}
-            value={
-              audit.lunch.taken || audit.lunch.startAtMs !== null
-                ? t("audit.lunchRange", { range: span(audit.lunch.startAtMs, audit.lunch.endAtMs), min: audit.lunch.deductedMinutes ?? 0 })
-                : t("audit.lunchNone")
-            }
-          />
-          {audit.lunch.interrupted ? <Line muted>{t("audit.lunchInterrupted")}</Line> : null}
-          <Line muted>{t("audit.pauses", { n: audit.pauses.length })}</Line>
-          {audit.pausesSource === "PRORATED" ? <Line muted>{t("audit.pausesProrated")}</Line> : null}
-          {audit.pausesSource === "LEDGER" ? <Line muted>{t("audit.pausesFromLedger")}</Line> : null}
-          {audit.breaksClipped ? <Line muted>{t("audit.breaksClipped")}</Line> : null}
-          {c?.waiveFirstMeal ? <Line muted>{t("audit.waivedFirst")}</Line> : null}
-          {c?.waiveSecondMeal ? <Line muted>{t("audit.waivedSecond")}</Line> : null}
-          {c?.mealInterrupted ? <Line muted>{t("audit.mealInterrupted")}</Line> : null}
-          {c?.restBreaksTaken === false ? <Line muted>{t("audit.restNotTaken")}</Line> : null}
-          {c?.shiftExtended ? <Line muted>{t("audit.shiftExtended")}</Line> : null}
-          {breaks.map((r) => (
-            <Line key={r.ledgerId} muted>{`${formatTime(r.atMs)} · ${tLedgerIntent(r.intent)} · ${t(`audit.origin.${r.origin}`)}`}</Line>
-          ))}
-        </Card>
-      </Section>
+      <SettingsGroup title={t("audit.sections.breaks")}>
+        <SettingsRow
+          icon="cafe-outline"
+          iconTone="neutral"
+          title={t("audit.lunch")}
+          value={
+            audit.lunch.taken || audit.lunch.startAtMs !== null
+              ? t("audit.lunchRange", { range: span(audit.lunch.startAtMs, audit.lunch.endAtMs), min: audit.lunch.deductedMinutes ?? 0 })
+              : t("audit.lunchNone")
+          }
+        />
+        <SettingsRow icon="pause-circle-outline" iconTone="neutral" title={t("audit.pauses", { n: audit.pauses.length })} />
+        {hasBreakNotes ? (
+          <View style={styles.blockPad}>
+            {audit.lunch.interrupted ? <Line muted>{t("audit.lunchInterrupted")}</Line> : null}
+            {audit.pausesSource === "PRORATED" ? <Line muted>{t("audit.pausesProrated")}</Line> : null}
+            {audit.pausesSource === "LEDGER" ? <Line muted>{t("audit.pausesFromLedger")}</Line> : null}
+            {audit.breaksClipped ? <Line muted>{t("audit.breaksClipped")}</Line> : null}
+            {c?.waiveFirstMeal ? <Line muted>{t("audit.waivedFirst")}</Line> : null}
+            {c?.waiveSecondMeal ? <Line muted>{t("audit.waivedSecond")}</Line> : null}
+            {c?.mealInterrupted ? <Line muted>{t("audit.mealInterrupted")}</Line> : null}
+            {c?.restBreaksTaken === false ? <Line muted>{t("audit.restNotTaken")}</Line> : null}
+            {c?.shiftExtended ? <Line muted>{t("audit.shiftExtended")}</Line> : null}
+            {breaks.map((r) => (
+              <Line key={r.ledgerId} muted>{`${formatTime(r.atMs)} · ${tLedgerIntent(r.intent)} · ${t(`audit.origin.${r.origin}`)}`}</Line>
+            ))}
+          </View>
+        ) : null}
+      </SettingsGroup>
 
-      <Section title={t("audit.sections.autoClose")}>
-        <Card style={styles.card}>
-          {autoRows.length === 0 ? <Line muted>{t("audit.noAutoClose")}</Line> : null}
-          {autoRows.map((r) => (
-            <View key={r.ledgerId} testID={`audit-auto-${r.ledgerId}`} style={styles.item}>
+      <SettingsGroup title={t("audit.sections.autoClose")}>
+        {autoRows.length === 0 ? (
+          <SettingsRow icon="shield-checkmark-outline" iconTone="neutral" title={t("audit.noAutoClose")} />
+        ) : (
+          autoRows.map((r) => (
+            <View key={r.ledgerId} testID={`audit-auto-${r.ledgerId}`} style={styles.blockPad}>
               <Line>
                 {`${formatDateTime(r.atMs)} · ${tLedgerIntent(r.intent)}`}
                 {r.kind === "AUTO_CLOSE" ? ` · ${causeLabel(r.detail.cause)}` : ""}
@@ -215,48 +246,51 @@ export function SessionAuditView({ audit }: { audit: SessionAudit }) {
                 <Line muted>{r.detail.confirmedOutside ? t("audit.confirmedOutside") : t("audit.notConfirmedOutside")}</Line>
               ) : null}
             </View>
-          ))}
-        </Card>
-      </Section>
+          ))
+        )}
+      </SettingsGroup>
 
-      <Section title={t("audit.sections.seal")}>
-        <Card style={styles.card}>
+      <SettingsGroup title={t("audit.sections.seal")}>
+        <View style={styles.blockPad}>
           <Line testID="audit-seal">{t(`audit.seal.${audit.seal.status}`, { n: audit.seal.eventCount ?? 0 })}</Line>
           {audit.seal.eventsAfter > 0 ? <Line testID="audit-seal-after" muted>{t("audit.sealAfter", { n: audit.seal.eventsAfter })}</Line> : null}
           <Line testID="audit-chain" muted>{t(`audit.chain.${audit.chain}`)}</Line>
-        </Card>
-      </Section>
+        </View>
+      </SettingsGroup>
 
-      <Section title={t("audit.sections.gaps")}>
-        <Card style={styles.card}>
-          {audit.trailGaps.length === 0 && monitoring.length === 0 ? <Line muted>{t("audit.noGaps")}</Line> : null}
-          {audit.trailGaps.map((g, i) => (
-            <Line key={`gap-${i}`} testID={`audit-gap-${i}`} muted>
-              {t(g.kind === "retention" ? "audit.gapRetention" : "audit.gapRecording", { range: `${formatTime(g.fromMs)} – ${formatTime(g.toMs)}` })}
-            </Line>
-          ))}
-          {monitoring.map((r) => (
-            <Line key={r.ledgerId} testID={`audit-monitoring-${r.ledgerId}`} muted>
-              {`${formatTime(r.atMs)} · ${r.kind === "CLOCK" ? t("audit.clockDrift", { sec: Math.round((r.detail.driftMs ?? 0) / 1000) }) : monitoringText(r)}`}
-            </Line>
-          ))}
-        </Card>
-      </Section>
+      <SettingsGroup title={t("audit.sections.gaps")}>
+        {audit.trailGaps.length === 0 && monitoring.length === 0 ? (
+          <SettingsRow icon="pulse-outline" iconTone="success" title={t("audit.noGaps")} />
+        ) : (
+          <View style={styles.blockPad}>
+            {audit.trailGaps.map((g, i) => (
+              <Line key={`gap-${i}`} testID={`audit-gap-${i}`} muted>
+                {t(g.kind === "retention" ? "audit.gapRetention" : "audit.gapRecording", { range: `${formatTime(g.fromMs)} – ${formatTime(g.toMs)}` })}
+              </Line>
+            ))}
+            {monitoring.map((r) => (
+              <Line key={r.ledgerId} testID={`audit-monitoring-${r.ledgerId}`} muted>
+                {`${formatTime(r.atMs)} · ${r.kind === "CLOCK" ? t("audit.clockDrift", { sec: Math.round((r.detail.driftMs ?? 0) / 1000) }) : monitoringText(r)}`}
+              </Line>
+            ))}
+          </View>
+        )}
+      </SettingsGroup>
 
       {audit.notRecorded.length > 0 ? (
-        <Section title={t("audit.sections.missing")}>
-          <Card style={styles.card}>
+        <SettingsGroup title={t("audit.sections.missing")}>
+          <View style={styles.blockPad}>
             {audit.notRecorded.map((code) => (
               <Line key={code} testID={`audit-missing-${code}`} muted>
                 {`${t("audit.notRecorded")}: ${t(`audit.missing.${code}`)}`}
               </Line>
             ))}
-          </Card>
-        </Section>
+          </View>
+        </SettingsGroup>
       ) : null}
 
-      <Section title={t("audit.sections.events")}>
-        <Card style={styles.card}>
+      <SettingsGroup title={t("audit.sections.events")}>
+        <View style={styles.blockPad}>
           {visibleRows.map((r) => (
             <Line key={r.ledgerId} testID={`audit-row-${r.ledgerId}`} muted>
               {`${formatTime(r.atMs)} · ${t(`audit.origin.${r.origin}`)} · ${tLedgerIntent(r.intent)}`}
@@ -270,16 +304,15 @@ export function SessionAuditView({ audit }: { audit: SessionAudit }) {
               onPress={() => setShowAllEvents((v) => !v)}
             />
           ) : null}
-        </Card>
-      </Section>
+        </View>
+      </SettingsGroup>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { gap: TOKENS.spacing.md },
-  card: { padding: TOKENS.spacing.lg, gap: TOKENS.spacing.xs },
-  item: { gap: TOKENS.spacing.xxs, paddingVertical: TOKENS.spacing.xs },
+  blockPad: { paddingHorizontal: TOKENS.spacing.md, paddingVertical: TOKENS.spacing.sm + 2, gap: TOKENS.spacing.xs },
   badgeRow: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.sm, flexWrap: "wrap" },
   caption: { ...FONT.caption },
   line: { ...FONT.bodySmall },

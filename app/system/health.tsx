@@ -208,7 +208,8 @@ export default function HealthScreen() {
           );
         })}
       </GroupedCard>
-      {rows.map((r) => {
+      <GroupedCard style={styles.group}>
+        {rows.map((r) => {
         const guide = guidanceForHealthSensor(r.sensor, {
           platform: Platform.OS,
           apiLevel: androidApiLevel(Platform.OS, Platform.Version),
@@ -244,6 +245,7 @@ export default function HealthScreen() {
           />
         );
       })}
+      </GroupedCard>
       <GroupedCard title={t("health.review.title")} style={styles.group}>
         {reviews.length === 0 ? (
           <DetailRow icon="checkmark-circle-outline" iconTone="neutral" title={t("health.review.empty")} />

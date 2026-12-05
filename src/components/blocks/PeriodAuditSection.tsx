@@ -5,10 +5,10 @@
  * de la jornada. Solo presenta.
  */
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Card } from "../ui/Card";
+import { StyleSheet, Text, View } from "react-native";
 import { IntegrityBadge } from "../ui/IntegrityBadge";
-import { Section } from "../ui/Section";
+import { SettingsGroup } from "../ui/SettingsGroup";
+import { SettingsRow } from "../ui/SettingsRow";
 import { TOKENS, FONT } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import type { PeriodAuditRow } from "../../core/selectors";
@@ -35,40 +35,47 @@ export function PeriodAuditSection({ rows, loading, error, onOpen }: Props) {
   useLanguage();
   const { colors } = useTheme();
   return (
-    <Section title={t("audit.title")}>
-      <View testID="period-audit" style={styles.list}>
-        {loading && rows.length === 0 ? <Text style={[styles.caption, { color: colors.text.muted }]}>{t("common.loading")}</Text> : null}
-        {error ? <Text style={[styles.caption, { color: colors.statusText.warning }]}>{t("common.loadError")}</Text> : null}
-        {!loading && !error && rows.length === 0 ? <Text style={[styles.caption, { color: colors.text.muted }]}>{t("audit.period.empty")}</Text> : null}
-        {rows.map((r) => (
-          <Pressable
+    <SettingsGroup title={t("audit.title").toUpperCase()} testID="period-audit">
+      {loading && rows.length === 0 ? (
+        <View style={styles.statePad}>
+          <Text style={[styles.caption, { color: colors.text.muted }]}>{t("common.loading")}</Text>
+        </View>
+      ) : null}
+      {error ? (
+        <View style={styles.statePad}>
+          <Text style={[styles.caption, { color: colors.statusText.warning }]}>{t("common.loadError")}</Text>
+        </View>
+      ) : null}
+      {!loading && !error && rows.length === 0 ? (
+        <View style={styles.statePad}>
+          <Text style={[styles.caption, { color: colors.text.muted }]}>{t("audit.period.empty")}</Text>
+        </View>
+      ) : null}
+      {rows.map((r) => {
+        const icon = r.integrityClass === "VALID" ? "shield-checkmark-outline" : r.integrityClass === "CONFLICT" ? "alert-circle-outline" : "create-outline";
+        const iconTone = r.integrityClass === "VALID" ? "success" : r.integrityClass === "CONFLICT" ? "danger" : "warning";
+        return (
+          <SettingsRow
             key={r.sessionId}
             testID={`period-audit-${r.sessionId}`}
-            accessibilityRole="button"
+            icon={icon}
+            iconTone={iconTone}
+            title={r.dateString}
+            subtitle={summary(r)}
+            value={t(`audit.sealShort.${r.seal}`)}
+            valueTone={r.seal === "MISMATCH" ? "warning" : "default"}
+            rightSlot={<IntegrityBadge integrity={r.integrityClass} />}
+            chevron
             accessibilityLabel={`${t("audit.open")} · ${r.dateString}`}
             onPress={() => onOpen(r.sessionId)}
-          >
-            <Card style={styles.card}>
-              <View style={styles.head}>
-                <Text style={[styles.date, { color: colors.text.primary }]}>{r.dateString}</Text>
-                <IntegrityBadge integrity={r.integrityClass} />
-              </View>
-              <Text style={[styles.caption, { color: colors.text.secondary }]}>{summary(r)}</Text>
-              <Text style={[styles.caption, { color: r.seal === "MISMATCH" ? colors.statusText.warning : colors.text.muted }]}>
-                {t(`audit.sealShort.${r.seal}`)}
-              </Text>
-            </Card>
-          </Pressable>
-        ))}
-      </View>
-    </Section>
+          />
+        );
+      })}
+    </SettingsGroup>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { gap: TOKENS.spacing.sm },
-  card: { padding: TOKENS.spacing.md, gap: TOKENS.spacing.xs },
-  head: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: TOKENS.spacing.sm },
-  date: { ...FONT.bodyStrong },
+  statePad: { paddingHorizontal: TOKENS.spacing.md, paddingVertical: TOKENS.spacing.md },
   caption: { ...FONT.caption },
 });
