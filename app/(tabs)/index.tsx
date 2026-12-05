@@ -9,12 +9,14 @@
  * «Cancelar traslado» queda en su modal, abierto con un enlace de Hoy.
  */
 import { useEffect, useRef, useState } from "react";
-import { Platform, View, Text, StyleSheet, Pressable, type ScrollView } from "react-native";
+import { Platform, View, Text, StyleSheet, type ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import {
   Banner,
   Card,
   Chip,
+  DetailRow,
+  GroupedCard,
   GpsExceptionCard,
   Input,
   LiveShiftPanel,
@@ -345,10 +347,16 @@ export default function TodayScreen() {
           <Banner tone="warning" message={uiRequests.autoCloseBanner} onPress={() => void emit({ type: "AUTO_CLOSE_BANNER_SEEN", dismiss: true })} />
         ) : null}
         {!active ? (
-          <Pressable onPress={() => setModal("TRUST")} accessibilityRole="button" style={styles.footerLink}>
-            <Text style={[styles.link, { color: colors.text.secondary }]}>{t("today.trustShort")}</Text>
-            <Text style={[styles.link, { color: colors.goldText }]}>{t("today.howItWorks")}</Text>
-          </Pressable>
+          <GroupedCard>
+            <DetailRow
+              icon="shield-checkmark-outline"
+              iconTone="primary"
+              title={t("today.trustShort")}
+              subtitle={t("today.howItWorks")}
+              chevron
+              onPress={() => setModal("TRUST")}
+            />
+          </GroupedCard>
         ) : null}
         {awaitingWorkStart && active?.bookkeeping.arrivedAtMs != null ? (
           <Card testID="early-arrival-card" style={{ borderColor: colors.goldText, borderWidth: TOKENS.layout.hairline }}>
@@ -388,71 +396,95 @@ export default function TodayScreen() {
           />
         ) : null}
 
-        {sessionState === "TRASLADO" && active ? (
-          <Pressable
-            testID="today-cancel-transfer"
-            onPress={() => {
-              setCancelNote("");
-              setModal("CANCEL_TRANSFER");
-            }}
-            accessibilityRole="button"
-            style={styles.footerLink}
-          >
-            <Text style={[styles.link, { color: colors.text.primary }]}>{t("cta.cancelTransfer")}</Text>
-          </Pressable>
-        ) : null}
-
-        {canErrand && active ? (
-          <Pressable
-            onPress={() => {
-              if (active.siteId == null) return;
-              void run({ type: "START_TRANSFER", toSiteId: active.siteId, purpose: "ERRAND" });
-            }}
-            accessibilityRole="button"
-            style={styles.footerLink}
-          >
-            <Text style={[styles.link, { color: colors.text.primary }]}>{t("today.errand")}</Text>
-          </Pressable>
-        ) : null}
-
-        {canExtend ? (
-          <Pressable onPress={() => setModal("EXTEND")} accessibilityRole="button" style={styles.footerLink}>
-            <Text style={[styles.link, { color: colors.text.primary }]}>{t("today.keepWorking")}</Text>
-          </Pressable>
-        ) : null}
-
-        {sessionState === "CERRADA" && lastToday ? (
-          <View style={styles.closedActions}>
-            <Pressable onPress={() => void run({ type: "ACK_DAY_SUMMARY", sessionId: lastToday.id })} accessibilityRole="button" style={styles.footerLink}>
-              <Text style={[styles.link, { color: colors.text.primary }]}>{t("today.ackDay")}</Text>
-            </Pressable>
-            <Pressable onPress={() => router.push(`/session/${lastToday.id}`)} accessibilityRole="button" style={styles.footerLink}>
-              <Text style={[styles.link, { color: colors.text.primary }]}>{t("today.correctDay")}</Text>
-            </Pressable>
-          </View>
-        ) : null}
-
-        {active && sessionState !== "NO_INICIADA" && sessionState !== "CERRADA" ? (
-          <Pressable onPress={() => setModal("NOTE")} accessibilityRole="button" style={styles.footerLink}>
-            <Text style={[styles.link, { color: colors.text.primary }]}>{t("today.quickNote")}</Text>
-          </Pressable>
-        ) : null}
-
         {visited.length > 1 ? (
-          <View style={styles.visited}>
+          <Card style={styles.visited}>
             <Text style={[styles.sectionLabel, { color: colors.text.secondary }]}>{t("today.visitedToday")}</Text>
             <View style={styles.chips}>
               {visited.map((s) => (
                 <Chip key={s!.id} label={s!.alias} />
               ))}
             </View>
-          </View>
+          </Card>
         ) : null}
 
-        {!noSitesNoSession ? (
-          <Pressable onPress={() => router.push("/sites")} accessibilityRole="link" accessibilityHint={t("a11y.manageSitesHint")} style={styles.footerLink}>
-            <Text style={[styles.link, { color: colors.text.primary }]}>{t("cta.manageSites")}</Text>
-          </Pressable>
+        {(sessionState === "TRASLADO" && active) ||
+        (canErrand && active) ||
+        canExtend ||
+        (sessionState === "CERRADA" && lastToday) ||
+        (active && sessionState !== "NO_INICIADA" && sessionState !== "CERRADA") ||
+        !noSitesNoSession ? (
+          <GroupedCard>
+            {sessionState === "TRASLADO" && active ? (
+              <DetailRow
+                testID="today-cancel-transfer"
+                icon="close-circle-outline"
+                destructive
+                title={t("cta.cancelTransfer")}
+                chevron
+                onPress={() => {
+                  setCancelNote("");
+                  setModal("CANCEL_TRANSFER");
+                }}
+              />
+            ) : null}
+            {canErrand && active ? (
+              <DetailRow
+                icon="car-outline"
+                iconTone="info"
+                title={t("today.errand")}
+                chevron
+                onPress={() => {
+                  if (active.siteId == null) return;
+                  void run({ type: "START_TRANSFER", toSiteId: active.siteId, purpose: "ERRAND" });
+                }}
+              />
+            ) : null}
+            {canExtend ? (
+              <DetailRow
+                icon="time-outline"
+                iconTone="warning"
+                title={t("today.keepWorking")}
+                chevron
+                onPress={() => setModal("EXTEND")}
+              />
+            ) : null}
+            {sessionState === "CERRADA" && lastToday ? (
+              <>
+                <DetailRow
+                  icon="checkmark-done-outline"
+                  iconTone="success"
+                  title={t("today.ackDay")}
+                  chevron
+                  onPress={() => void run({ type: "ACK_DAY_SUMMARY", sessionId: lastToday.id })}
+                />
+                <DetailRow
+                  icon="create-outline"
+                  iconTone="primary"
+                  title={t("today.correctDay")}
+                  chevron
+                  onPress={() => router.push(`/session/${lastToday.id}`)}
+                />
+              </>
+            ) : null}
+            {active && sessionState !== "NO_INICIADA" && sessionState !== "CERRADA" ? (
+              <DetailRow
+                icon="document-text-outline"
+                iconTone="neutral"
+                title={t("today.quickNote")}
+                chevron
+                onPress={() => setModal("NOTE")}
+              />
+            ) : null}
+            {!noSitesNoSession ? (
+              <DetailRow
+                icon="location-outline"
+                iconTone="primary"
+                title={t("cta.manageSites")}
+                chevron
+                onPress={() => router.push("/sites")}
+              />
+            ) : null}
+          </GroupedCard>
         ) : null}
 
       <DailySetupModal
@@ -632,11 +664,8 @@ const styles = StyleSheet.create({
   visited: { gap: TOKENS.spacing.sm },
   sectionLabel: { ...FONT.label },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.sm },
-  closedActions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: TOKENS.spacing.sm },
   earlyTitle: { ...FONT.cardTitle, marginBottom: TOKENS.spacing.xs },
   earlyBody: { ...FONT.bodySmall, marginBottom: TOKENS.spacing.md },
-  footerLink: { alignSelf: "center", padding: TOKENS.spacing.md, minHeight: TOKENS.layout.minTouchTarget, justifyContent: "center" },
-  link: { ...FONT.bodyStrong },
 });
 
 const CLOSING_ACTIONS: readonly HeroAction[] = ["OPEN_LUNCH_CLOSE", "OPEN_LUNCH_FINISH", "OPEN_EXIT_MODAL"];
