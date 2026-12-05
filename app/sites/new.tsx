@@ -9,10 +9,9 @@ import { useState } from "react";
 import { Text, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { SiteRadiusField } from "../../src/components/sites/SiteRadiusField";
-import { Button, Card, Input, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
+import { Button, Card, DetailRow, GroupedCard, Input, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
 import { useFormFocusChain } from "../../src/components/ui/formChain";
 import { FORM_FIELDS } from "../../src/components/ui/formFields";
-import { KeyValueRow } from "../../src/components/blocks";
 import { TOKENS, FONT } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import type { Site } from "../../src/core/contracts";
@@ -81,29 +80,37 @@ export default function NewSiteScreen() {
 
   return (
     <ScreenScroll edges={SAFE_EDGES.stack}>
-      <Input {...chain.props("alias")} label={t("sites.alias")} value={alias} onChangeText={setAlias} editable={!saved} />
-      <Input {...chain.props("address")} label={`${t("sites.address")} *`} value={address} onChangeText={setAddress} editable={!saved} />
-      <Input {...chain.props("client")} label={t("sites.client")} value={client} onChangeText={setClient} editable={!saved} />
-      <Input {...chain.props("notes")} label={t("sites.notes")} value={notes} onChangeText={setNotes} multiline editable={!saved} />
-      <SiteRadiusField {...chain.props("radius")} value={radius} onChangeText={setRadius} editable={!saved} />
-      {radiusLocked ? (
-        <Text style={{ color: colors.statusText.warning }} testID="site-radius-locked">
-          {t("sites.radiusLocked")}
-        </Text>
-      ) : null}
+      <Card style={styles.formCard}>
+        <Input {...chain.props("alias")} label={t("sites.alias")} value={alias} onChangeText={setAlias} editable={!saved} />
+        <Input {...chain.props("address")} label={`${t("sites.address")} *`} value={address} onChangeText={setAddress} editable={!saved} />
+        <Input {...chain.props("client")} label={t("sites.client")} value={client} onChangeText={setClient} editable={!saved} />
+        <Input {...chain.props("notes")} label={t("sites.notes")} value={notes} onChangeText={setNotes} multiline editable={!saved} />
+        <SiteRadiusField {...chain.props("radius")} value={radius} onChangeText={setRadius} editable={!saved} />
+        {radiusLocked ? (
+          <Text style={[styles.hint, { color: colors.statusText.warning }]} testID="site-radius-locked">
+            {t("sites.radiusLocked")}
+          </Text>
+        ) : null}
+      </Card>
 
-      <Card style={styles.card}>
-        <Text style={[styles.label, { color: colors.text.secondary }]}>{t("sites.coords")}</Text>
+      <GroupedCard title={t("sites.coords")} style={styles.coordsCard}>
         {saved ? (
           saved.targetLat !== null && saved.targetLon !== null ? (
-            <KeyValueRow label={t("sites.latLon")} value={`${saved.targetLat.toFixed(5)}, ${saved.targetLon.toFixed(5)}`} mono />
+            <DetailRow
+              icon="locate-outline"
+              iconTone="success"
+              title={t("sites.latLon")}
+              value={`${saved.targetLat.toFixed(5)}, ${saved.targetLon.toFixed(5)}`}
+              valueTone="success"
+              mono
+            />
           ) : (
-            <Text style={{ color: colors.statusText.warning }}>{t("sites.coordsMissing")}</Text>
+            <DetailRow icon="warning-outline" iconTone="warning" title={t("sites.coordsMissing")} />
           )
         ) : (
-          <Text style={{ color: colors.text.muted }}>{t("sites.coordsPending")}</Text>
+          <DetailRow icon="locate-outline" iconTone="neutral" title={t("sites.coordsPending")} />
         )}
-      </Card>
+      </GroupedCard>
 
       {saved ? (
         <Button label={t("common.continue")} onPress={() => router.replace(`/sites/${saved.id}`)} />
@@ -118,6 +125,7 @@ export default function NewSiteScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { padding: TOKENS.spacing.lg, marginVertical: TOKENS.spacing.md },
-  label: { ...FONT.label, marginBottom: TOKENS.spacing.xs },
+  formCard: { padding: TOKENS.spacing.lg, gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
+  coordsCard: { marginBottom: TOKENS.spacing.md },
+  hint: { ...FONT.caption },
 });

@@ -8,12 +8,12 @@ import { Text, StyleSheet } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { ConfirmActionModal } from "../../src/components/modals";
 import { SiteRadiusField } from "../../src/components/sites/SiteRadiusField";
-import { Button, Card, NotFoundState, SAFE_EDGES, ScreenContainer, ScreenScroll, Section } from "../../src/components/ui";
+import { Button, Card, DetailRow, GroupedCard, NotFoundState, SAFE_EDGES, ScreenContainer, ScreenScroll, Section } from "../../src/components/ui";
 import { useFormFocusChain } from "../../src/components/ui/formChain";
 import { FORM_FIELDS } from "../../src/components/ui/formFields";
 import { HelpButton } from "../../src/components/support/HelpButton";
-import { KeyValueRow, ScreenStatusBanner, SessionListItem } from "../../src/components/blocks";
-import { TOKENS } from "../../src/constants/theme";
+import { ScreenStatusBanner, SessionListItem } from "../../src/components/blocks";
+import { FONT, TOKENS } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useAutoRefresh, useBusyAction, useClock, usePullToRefresh, useWorkTracker } from "../../src/core/hooks";
 import { selectComputedSessions, selectIsAdminUnlocked, selectIsHydrated, selectIsSiteInOpenSession, selectSiteById, selectSiteLastVisitAtMs, selectVisibleSessions, sessionVisitsSite } from "../../src/core/selectors";
@@ -130,61 +130,71 @@ export default function SiteDetailScreen() {
       <Stack.Screen options={{ title: site.alias || t("sites.title"), headerRight: () => <HelpButton screen="siteEdit" /> }} />
         {!site.active ? <ScreenStatusBanner status="degraded" message={t("sites.archived")} /> : null}
         {site.unreadableFields?.length ? <ScreenStatusBanner status="degraded" message={t("fieldCrypto.unreadableSite")} /> : null}
-        <Card style={styles.card}>
-          <KeyValueRow label={t("sites.address")} value={site.address} />
-          <KeyValueRow label={t("sites.clientLabel")} value={site.clientName ?? t("common.notSet")} />
-          <KeyValueRow label={t("sites.notesLabel")} value={site.notes ?? t("common.notSet")} />
-          <KeyValueRow
-            label={t("sites.coords")}
-            value={site.targetLat !== null && site.targetLon !== null ? `${site.targetLat.toFixed(5)}, ${site.targetLon.toFixed(5)}` : t("sites.coordsMissing")}
+        <GroupedCard
+          footer={
+            (site.active && moveLocked) || locateError || placeNameMissing ? (
+              <>
+                {site.active && moveLocked ? (
+                  <Text style={[styles.hint, { color: colors.text.secondary }]} testID="site-move-locked">
+                    {t("sites.moveLocked")}
+                  </Text>
+                ) : null}
+                {locateError ? (
+                  <Text style={[styles.hint, { color: colors.statusText.warning }]}>
+                    {t(
+                      locateError === "timeout"
+                        ? "sites.locateTimeout"
+                        : locateError === "permission"
+                          ? "sites.locatePermission"
+                          : locateError === "spread"
+                            ? "sites.locateSpread"
+                            : "sites.locateFailed",
+                    )}
+                  </Text>
+                ) : null}
+                {placeNameMissing ? <Text style={[styles.hint, { color: colors.statusText.warning }]}>{t("sites.placeNameUnavailable")}</Text> : null}
+              </>
+            ) : undefined
+          }
+        >
+          <DetailRow icon="location-outline" iconTone="neutral" title={t("sites.address")} value={site.address || t("common.notSet")} />
+          <DetailRow icon="business-outline" iconTone="neutral" title={t("sites.clientLabel")} value={site.clientName ?? t("common.notSet")} />
+          <DetailRow icon="document-text-outline" iconTone="neutral" title={t("sites.notesLabel")} value={site.notes ?? t("common.notSet")} />
+          <DetailRow
+            icon="locate-outline"
+            iconTone={hasPoint ? "success" : "warning"}
+            title={t("sites.coords")}
+            value={hasPoint ? `${site.targetLat!.toFixed(5)}, ${site.targetLon!.toFixed(5)}` : t("sites.coordsMissing")}
+            valueTone={hasPoint ? "default" : "warning"}
             mono
           />
-          <KeyValueRow label={t("sites.lastVisit")} value={lastVisit ? formatDate(lastVisit) : t("sites.never")} />
+          <DetailRow icon="calendar-outline" iconTone="neutral" title={t("sites.lastVisit")} value={lastVisit ? formatDate(lastVisit) : t("sites.never")} />
           {site.active ? (
-            <Button
-              label={hasPoint ? t("sites.locateConfirm") : t("sites.locateHere")}
-              size="sm"
+            <DetailRow
+              icon="navigate-outline"
+              iconTone="primary"
+              title={hasPoint ? t("sites.locateConfirm") : t("sites.locateHere")}
               disabled={busy || moveLocked}
+              locked={moveLocked}
+              chevron
               onPress={() => (hasPoint ? setConfirmMove(true) : void locate())}
             />
           ) : null}
-          {site.active && moveLocked ? (
-            <Text style={{ color: colors.text.secondary }} testID="site-move-locked">
-              {t("sites.moveLocked")}
-            </Text>
-          ) : null}
-          {locateError ? (
-            <Text style={{ color: colors.statusText.warning }}>
-              {t(
-                locateError === "timeout"
-                  ? "sites.locateTimeout"
-                  : locateError === "permission"
-                    ? "sites.locatePermission"
-                    : locateError === "spread"
-                      ? "sites.locateSpread"
-                      : "sites.locateFailed",
-              )}
-            </Text>
-          ) : null}
-          {placeNameMissing ? <Text style={{ color: colors.statusText.warning }}>{t("sites.placeNameUnavailable")}</Text> : null}
-        </Card>
+        </GroupedCard>
 
         {site.active ? (
-          <Card style={styles.card}>
-            {unlocked ? (
-              <>
-                <SiteRadiusField {...chain.props("radius")} value={radiusValue} onChangeText={setRadius} />
-                {radiusDirty ? (
-                  <Button label={t("common.save")} size="sm" disabled={radiusM === null || busy} isLoading={busy} onPress={() => void saveRadius()} />
-                ) : null}
-              </>
-            ) : (
-              <>
-                <KeyValueRow label={t("sites.radius")} value={`${storedRadius} m`} />
-                <Text style={{ color: colors.text.secondary }}>{t("notifications.thresholdsLocked")}</Text>
-              </>
-            )}
-          </Card>
+          unlocked ? (
+            <Card style={styles.card}>
+              <SiteRadiusField {...chain.props("radius")} value={radiusValue} onChangeText={setRadius} />
+              {radiusDirty ? (
+                <Button label={t("common.save")} size="sm" disabled={radiusM === null || busy} isLoading={busy} onPress={() => void saveRadius()} />
+              ) : null}
+            </Card>
+          ) : (
+            <GroupedCard footer={<Text style={[styles.hint, { color: colors.text.secondary }]}>{t("notifications.thresholdsLocked")}</Text>}>
+              <DetailRow icon="radio-button-on-outline" iconTone="neutral" title={t("sites.radius")} value={`${storedRadius} m`} locked />
+            </GroupedCard>
+          )
         ) : null}
 
         <Section title={`${t("sites.visits")} (${visits.length})`}>
@@ -215,6 +225,7 @@ export default function SiteDetailScreen() {
           title={t("sites.moveTitle")}
           description={t("sites.moveBody")}
           confirmLabel={t("sites.locateConfirm")}
+          requireSwipe
           busy={busy}
           onCancel={() => setConfirmMove(false)}
           onConfirm={() => void locate()}
@@ -224,6 +235,7 @@ export default function SiteDetailScreen() {
           title={t("sites.archiveTitle")}
           description={t("sites.archiveBody")}
           confirmLabel={t("sites.archive")}
+          requireSwipe
           busy={busy}
           onCancel={() => setConfirmArchive(false)}
           onConfirm={() => void archive()}
@@ -234,4 +246,5 @@ export default function SiteDetailScreen() {
 
 const styles = StyleSheet.create({
   card: { padding: TOKENS.spacing.lg, gap: TOKENS.spacing.xs },
+  hint: { ...FONT.caption },
 });
