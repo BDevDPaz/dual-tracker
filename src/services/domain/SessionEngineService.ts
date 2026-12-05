@@ -263,7 +263,8 @@ export const SessionEngineService = {
   async dispatch(intent: SessionIntent, origin: IntentOrigin): Promise<DispatchResult> {
     const actor: LedgerActor = ORIGIN_TO_ACTOR[origin];
     try {
-      return await ConcurrencyGuardService.withLock(SESSION_LOCK, origin, intent.type, async () => {
+      let postEffects: (() => Promise<void>) | null = null;
+      const locked = await ConcurrencyGuardService.withLock(SESSION_LOCK, origin, intent.type, async () => {
         const settings = await SettingsService.load();
         const open = await PersistenceService.getOpenSession();
         const targetId = targetIdOf(intent);
@@ -395,49 +396,7 @@ export const SessionEngineService = {
         if (out.to === "SALIDA") StoreActions.uiRequest({ openExitModal: true, exitReopened: false });
         if (out.from === "SALIDA" && out.to !== "SALIDA") StoreActions.uiRequest({ openExitModal: false, exitReopened: false });
 
-        // 6) Efectos (fallos no revierten el dominio; quedan en log).
-        for (const eff of out.effects) {
-          const effect = eff.type === "SYNC_RUNTIME" && out.isNew ? { ...eff, sessionId: saved.id } : eff;
-          try {
-            if (effect.type === "SYNC_RUNTIME") await ports.syncRuntime(effect, saved);
-            else if (effect.type === "SCHEDULE_EXIT_DECISION")
-              await ports.scheduleExitDecision(saved.id, effect.firstExitAtMs, settings.company.exitDecisionWindowMs);
-            else await ports.cancelExitDecision(saved.id);
-          } catch (error) {
-            LoggingService.log("ROJO", "ERROR_EFECTO", "ERROR", `Efecto ${effect.type} falló`, serializeError(error));
-          }
-        }
-        if (intent.type === "RESUME" && saved.domainStatus === "ACTIVA") {
-          await ports.onResumed?.(saved.id).catch((error) => {
-            LoggingService.log("ROJO", "ERROR_EFECTO", "ERROR", "Lectura al reanudar falló", serializeError(error));
-          });
-        }
-        if (intent.type === "INTEGRITY_DEGRADE") {
-          await ports.notifyIntegrity?.(saved.id).catch((error) => {
-            LoggingService.log("ROJO", "ERROR_EFECTO", "ERROR", "Aviso de integridad falló", serializeError(error));
-          });
-        }
-
-        if (out.feedback && out.feedback !== "EXIT_DETECTED") {
-          const site = intent.type === "TRANSFER_START" ? sites.find((s) => s.id === intent.toSiteId)?.alias ?? "" : "";
-          FeedbackService.emit(out.feedback, { site });
-          const kind = IN_APP_CRITICAL[out.feedback];
-          if (kind) {
-            await recordCriticalNotice({
-              sessionId: saved.id,
-              kind,
-              phase: "CREATED",
-              channel: "IN_APP",
-              acceptedByOs: null,
-              feedbackShown: false,
-              userAcknowledged: false,
-            }).catch((error) => {
-              LoggingService.log("NARANJA", "NOTIFICACION", "WARN", "No se pudo anotar el aviso de llegada", serializeError(error));
-            });
-          }
-        }
-
-        // 7) Efecto de nómina tentativo con la política del periodo (spec v1.3 §5.2 N3).
+        // 6) Efecto de nómina tentativo con la política del periodo (spec v1.3 §5.2 N3).
         const history = companyCalendar(settings.company);
         const sStart = saved.actualStartAtMs ?? saved.declaredStartAtMs;
         const pStart = workweekStartAt(sStart, history);
@@ -453,34 +412,81 @@ export const SessionEngineService = {
           nowMs,
           periodPolicy,
         );
-        if (
-          intent.type === "ARRIVAL_CONFIRMED" &&
-          saved.domainStatus === "ESPERANDO" &&
-          saved.bookkeeping.arrivedAtMs != null &&
-          saved.actualStartAtMs === null
-        ) {
-          await NotificationService.scheduleEarlyArrivalStartPrompt(
-            saved.id,
-            settings.company.scheduledShiftStartHHmm,
-            nowMs,
-          ).catch((error) => {
-            LoggingService.log("NARANJA", "NOTIFICACION", "WARN", "No se pudo programar aviso de inicio temprano", serializeError(error));
-          });
-        }
-        if (intent.type === "LUNCH_START" && out.reason === "LUNCH_STARTED" && saved.lunch.startAtMs) {
-          await NotificationService.scheduleLunchResume(saved.id, saved.lunch.startAtMs).catch((error) => {
-            LoggingService.log("NARANJA", "NOTIFICACION", "WARN", "No se pudo programar N12", serializeError(error));
-          });
-        }
-        if (saved.domainStatus === "CERRADA" && out.from !== "CERRADA" && !saved.bookkeeping.cancelled) {
-          if (intent.type === "CLOSE_DAY" || intent.type === "CONFIRM_ORPHAN_END") {
-            await NotificationService.notifyDaySummary(saved, preview).catch((error) => {
-              LoggingService.log("NARANJA", "NOTIFICACION", "WARN", "No se pudo publicar el resumen del día", serializeError(error));
+
+        // 7) Efectos de runtime fuera del candado "session" para permitir auto-entrada reentrante (ARRIVAL_CONFIRMED) sin MUTEX_BUSY.
+        postEffects = async () => {
+          for (const eff of out.effects) {
+            const effect = eff.type === "SYNC_RUNTIME" && out.isNew ? { ...eff, sessionId: saved.id } : eff;
+            try {
+              if (effect.type === "SYNC_RUNTIME") await ports.syncRuntime(effect, saved);
+              else if (effect.type === "SCHEDULE_EXIT_DECISION")
+                await ports.scheduleExitDecision(saved.id, effect.firstExitAtMs, settings.company.exitDecisionWindowMs);
+              else await ports.cancelExitDecision(saved.id);
+            } catch (error) {
+              LoggingService.log("ROJO", "ERROR_EFECTO", "ERROR", `Efecto ${effect.type} falló`, serializeError(error));
+            }
+          }
+          if (intent.type === "RESUME" && saved.domainStatus === "ACTIVA") {
+            await ports.onResumed?.(saved.id).catch((error) => {
+              LoggingService.log("ROJO", "ERROR_EFECTO", "ERROR", "Lectura al reanudar falló", serializeError(error));
             });
           }
-        }
+          if (intent.type === "INTEGRITY_DEGRADE") {
+            await ports.notifyIntegrity?.(saved.id).catch((error) => {
+              LoggingService.log("ROJO", "ERROR_EFECTO", "ERROR", "Aviso de integridad falló", serializeError(error));
+            });
+          }
+
+          if (out.feedback && out.feedback !== "EXIT_DETECTED") {
+            const site = intent.type === "TRANSFER_START" ? sites.find((s) => s.id === intent.toSiteId)?.alias ?? "" : "";
+            FeedbackService.emit(out.feedback, { site });
+            const kind = IN_APP_CRITICAL[out.feedback];
+            if (kind) {
+              await recordCriticalNotice({
+                sessionId: saved.id,
+                kind,
+                phase: "CREATED",
+                channel: "IN_APP",
+                acceptedByOs: null,
+                feedbackShown: false,
+                userAcknowledged: false,
+              }).catch((error) => {
+                LoggingService.log("NARANJA", "NOTIFICACION", "WARN", "No se pudo anotar el aviso de llegada", serializeError(error));
+              });
+            }
+          }
+
+          if (
+            intent.type === "ARRIVAL_CONFIRMED" &&
+            saved.domainStatus === "ESPERANDO" &&
+            saved.bookkeeping.arrivedAtMs != null &&
+            saved.actualStartAtMs === null
+          ) {
+            await NotificationService.scheduleEarlyArrivalStartPrompt(
+              saved.id,
+              settings.company.scheduledShiftStartHHmm,
+              nowMs,
+            ).catch((error) => {
+              LoggingService.log("NARANJA", "NOTIFICACION", "WARN", "No se pudo programar aviso de inicio temprano", serializeError(error));
+            });
+          }
+          if (intent.type === "LUNCH_START" && out.reason === "LUNCH_STARTED" && saved.lunch.startAtMs) {
+            await NotificationService.scheduleLunchResume(saved.id, saved.lunch.startAtMs).catch((error) => {
+              LoggingService.log("NARANJA", "NOTIFICACION", "WARN", "No se pudo programar N12", serializeError(error));
+            });
+          }
+          if (saved.domainStatus === "CERRADA" && out.from !== "CERRADA" && !saved.bookkeeping.cancelled) {
+            if (intent.type === "CLOSE_DAY" || intent.type === "CONFIRM_ORPHAN_END") {
+              await NotificationService.notifyDaySummary(saved, preview).catch((error) => {
+                LoggingService.log("NARANJA", "NOTIFICACION", "WARN", "No se pudo publicar el resumen del día", serializeError(error));
+              });
+            }
+          }
+        };
         return { ok: true as const, data: { session: saved, preview } };
       });
+      if (postEffects) await (postEffects as () => Promise<void>)();
+      return locked;
     } catch (error) {
       if (error instanceof FutureTimestampError) {
         LoggingService.log("AMARILLO", "INTENCION_RECHAZADA", "WARN", `${intent.type} rechazada: FUTURE_TIME`);

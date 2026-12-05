@@ -25,6 +25,12 @@ export const FORM_FIELDS = {
   settingsProfile: [
     { id: "name", kind: "name" },
     { id: "reminder", kind: "time" },
+    { id: "emergencyName", kind: "name" },
+    { id: "emergencyPhone", kind: "text" },
+  ],
+  settingsQuietHours: [
+    { id: "quietStart", kind: "time" },
+    { id: "quietEnd", kind: "time" },
   ],
   settingsPin: [{ id: "pin", kind: "pin" }],
   settingsProvision: [

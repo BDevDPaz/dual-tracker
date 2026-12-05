@@ -13,7 +13,7 @@
  */
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
-import type { DevicePreferences, PermissionState, SessionIntent, SessionPayrollPreview, SessionRecord, SpatialFact } from "../../../core/contracts";
+import type { DevicePreferences, PermissionState, PersonProfile, SessionIntent, SessionPayrollPreview, SessionRecord, SpatialFact } from "../../../core/contracts";
 import { NOTIFICATION_ACTIONS, NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS } from "../../../constants/notifications";
 import { t } from "../../../i18n";
 import { reminderTitleForHour } from "../../../i18n/labels";
@@ -49,6 +49,72 @@ interface ReregisterGuard {
   sessionId: number;
   siteId: number;
   atMs: number;
+}
+
+const WEEKDAY_MAP: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+function parseHhmmMinutes(hhmm: string | undefined, fallbackMin: number): number {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hhmm ?? "");
+  return m ? Number(m[1]) * 60 + Number(m[2]) : fallbackMin;
+}
+
+export function isQuietAtWallMinutes(
+  nowMinutes: number,
+  profile?: Pick<PersonProfile, "quietHoursEnabled" | "quietHoursStart" | "quietHoursEnd"> | null,
+): boolean {
+  if (!profile?.quietHoursEnabled) return false;
+  const start = parseHhmmMinutes(profile.quietHoursStart, 22 * 60);
+  const end = parseHhmmMinutes(profile.quietHoursEnd, 7 * 60);
+  if (start === end) return false;
+  return start < end ? nowMinutes >= start && nowMinutes < end : nowMinutes >= start || nowMinutes < end;
+}
+
+function corporateClock(ms: number, timeZone: string = activeCorporateTimezone()): { weekday: number; minutes: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    weekday: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date(ms));
+  const pick = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const weekday = WEEKDAY_MAP[pick("weekday")] ?? new Date(ms).getDay();
+  const hour = Number(pick("hour")) % 24;
+  const minute = Number(pick("minute")) || 0;
+  return { weekday, minutes: hour * 60 + minute };
+}
+
+export function isInQuietHours(
+  nowMs: number,
+  profile?: Pick<PersonProfile, "quietHoursEnabled" | "quietHoursStart" | "quietHoursEnd"> | null,
+  timeZone?: string,
+): boolean {
+  if (!profile?.quietHoursEnabled) return false;
+  return isQuietAtWallMinutes(corporateClock(nowMs, timeZone).minutes, profile);
+}
+
+export function nextWorkdayOffsetDays(
+  todayWeekday: number,
+  workDays: readonly number[],
+  nowMinutes: number,
+  targetMinutes: number,
+  skipToday: boolean,
+): number | null {
+  if (!workDays.length) return null;
+  const allowed = new Set(workDays);
+  for (let offset = 0; offset < 7; offset++) {
+    if (offset === 0 && (skipToday || nowMinutes >= targetMinutes)) continue;
+    const wd = (todayWeekday + offset) % 7;
+    if (allowed.has(wd)) return offset;
+  }
+  return allowed.has(todayWeekday) ? 7 : null;
+}
+
+async function shouldPlaySound(): Promise<boolean> {
+  const settings = await SettingsService.load().catch(() => null);
+  if (!settings) return true;
+  if (settings.profile.soundEnabled === false) return false;
+  return !isInQuietHours(TimeAuthorityService.now(), settings.profile, settings.company.timezone);
 }
 
 function corporateDateKey(ms: number): string {
@@ -135,7 +201,7 @@ function toPermissionState(p: Notifications.NotificationPermissionsStatus): Perm
  */
 async function upsertChannel(
   id: string,
-  cfg: { name: string; importance: Notifications.AndroidImportance; vibrationPattern?: number[] },
+  cfg: { name: string; importance: Notifications.AndroidImportance; vibrationPattern?: number[]; enableVibrate?: boolean },
 ): Promise<void> {
   const existing = await Notifications.getNotificationChannelAsync(id).catch(() => null);
   if (existing && existing.name !== cfg.name) {
@@ -146,14 +212,18 @@ async function upsertChannel(
 
 async function ensureChannels(): Promise<void> {
   if (Platform.OS !== "android") return;
+  const settings = await SettingsService.load().catch(() => null);
+  const vibrate = settings?.profile.vibrationEnabled !== false;
   await upsertChannel(NOTIFICATION_CHANNELS.DEFAULT, {
     name: t("notifications.channelDefault"),
     importance: Notifications.AndroidImportance.MAX,
-    vibrationPattern: [0, 250, 250, 250],
+    enableVibrate: vibrate,
+    ...(vibrate ? { vibrationPattern: [0, 250, 250, 250] } : {}),
   });
   await upsertChannel(NOTIFICATION_CHANNELS.FOREGROUND_WORK, {
     name: t("notifications.channelForeground"),
     importance: Notifications.AndroidImportance.LOW,
+    enableVibrate: false,
   });
 }
 
@@ -471,39 +541,49 @@ export const NotificationService = {
     if ((await NotificationService.getPermission()) !== "granted") return false;
     if (!opts?.force && isSpam(`daily_${timeString}`)) return true;
     await ensureCategories().catch(() => {});
+    const settings = await SettingsService.load().catch(() => null);
+    const workDays = settings?.profile.workDays ?? [1, 2, 3, 4, 5];
+    await Notifications.cancelScheduledNotificationAsync(DAILY_REMINDER_ID).catch(() => {});
+    if (workDays.length === 0) return false;
     const target = await reminderTarget();
     const body = target.name ? t("notifications.reminderAsk", { site: target.name }) : t("notifications.reminderAskPick");
+    const targetMinutes = hour * 60 + minute;
+    const sound = (settings?.profile.soundEnabled !== false) && !isQuietAtWallMinutes(targetMinutes, settings?.profile);
     const content = {
       title: reminderTitleForHour(hour),
       body,
-      sound: true,
+      sound,
       categoryIdentifier: NOTIFICATION_CATEGORIES.DAILY_REMINDER,
       data: { kind: "DAILY_REMINDER", siteId: target.siteId },
     };
-    await Notifications.cancelScheduledNotificationAsync(DAILY_REMINDER_ID).catch(() => {});
+    const nowMs = TimeAuthorityService.now();
     const silence = await PersistenceService.getKv<SilenceMark>(KV_KEYS.SILENCE_DAY).catch(() => null);
-    const today = corporateDateKey(TimeAuthorityService.now());
-    if (silence?.date === today) {
-      const next = addDaysKey(today, 1);
-      const at = fromWallClock(next.y, next.m, next.d, hour, minute);
+    const today = corporateDateKey(nowMs);
+    const skipToday = silence?.date === today;
+    if (workDays.length === 7 && !skipToday) {
       await Notifications.scheduleNotificationAsync({
         identifier: DAILY_REMINDER_ID,
         content,
         trigger: {
-          type: Notifications.SchedulableTriggerInputTypes.DATE,
-          date: new Date(at),
+          type: Notifications.SchedulableTriggerInputTypes.DAILY,
+          hour,
+          minute,
           channelId: Platform.OS === "android" ? NOTIFICATION_CHANNELS.DEFAULT : undefined,
         },
       });
       return true;
     }
+    const clock = corporateClock(nowMs, settings?.company.timezone);
+    const offset = nextWorkdayOffsetDays(clock.weekday, workDays, clock.minutes, targetMinutes, skipToday);
+    if (offset === null) return false;
+    const next = addDaysKey(today, offset);
+    const at = fromWallClock(next.y, next.m, next.d, hour, minute);
     await Notifications.scheduleNotificationAsync({
       identifier: DAILY_REMINDER_ID,
       content,
       trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.DAILY,
-        hour,
-        minute,
+        type: Notifications.SchedulableTriggerInputTypes.DATE,
+        date: new Date(at),
         channelId: Platform.OS === "android" ? NOTIFICATION_CHANNELS.DEFAULT : undefined,
       },
     });
@@ -531,9 +611,10 @@ export const NotificationService = {
     if (isSpam(`imm_${title}_${body}`)) return true;
     if (opts.categoryIdentifier) await ensureCategories().catch(() => {});
     try {
+      const sound = await shouldPlaySound();
       await Notifications.scheduleNotificationAsync({
         identifier: opts.identifier,
-        content: { title, body, data, sound: true, categoryIdentifier: opts.categoryIdentifier },
+        content: { title, body, data, sound, categoryIdentifier: opts.categoryIdentifier },
         trigger: null,
       });
       await noteOsCritical(data, true).catch((error) => {
@@ -707,7 +788,7 @@ export const NotificationService = {
           title: notice.title,
           body: notice.body,
           data: { kind: "LUNCH_RESUME", sessionId, actions: notice.actions },
-          sound: true,
+          sound: await shouldPlaySound(),
           categoryIdentifier: NOTIFICATION_CATEGORIES.LUNCH_RESUME,
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(when) },
@@ -737,7 +818,7 @@ export const NotificationService = {
           title: t("notifications.exitReminderTitle"),
           body: t("notifications.exitReminderBody", { time: formatTime(firstExitAtMs) }),
           data: { kind: "EXIT_REMINDER", sessionId, firstExitAtMs },
-          sound: true,
+          sound: await shouldPlaySound(),
           categoryIdentifier: NOTIFICATION_CATEGORIES.EXIT_DETECTION,
         },
         trigger: {

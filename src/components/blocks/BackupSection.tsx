@@ -242,6 +242,7 @@ export function BackupSection() {
         description={t("settings.backup.confirmBody")}
         confirmLabel={t("settings.backup.confirm")}
         tone="danger"
+        requireSwipe
         busy={busy}
         onCancel={() => setConfirming(false)}
         onConfirm={restore}

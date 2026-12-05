@@ -119,6 +119,7 @@ function expectSurface() {
   expect(screen.getByTestId("back-history").props.children).toBe(t("history.title"));
 }
 
+beforeEach(() => setLanguage("es"));
 afterEach(() => setLanguage("es"));
 
 describe("cambio de idioma", () => {

@@ -246,7 +246,7 @@ export type ViewIntent =
   // Ajustes
   | { type: "SAVE_SETTINGS"; patch: import("./settings").SettingsPatch }
   /** Cambia el idioma al momento y lo persiste, sin el resto del formulario de Ajustes. */
-  | { type: "SET_LANGUAGE"; language: "es" | "en" }
+  | { type: "SET_LANGUAGE"; language: "system" | "es" | "en" }
   | { type: "UNLOCK_ADMIN"; pin: string }
   | { type: "UNLOCK_ADMIN_BIOMETRIC" }
   /** Anula un cambio de calendario pendiente (antes de su entrada en vigor; admin). */

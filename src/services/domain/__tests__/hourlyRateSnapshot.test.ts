@@ -35,8 +35,8 @@ function statement(sessions: SessionRecord[]) {
 }
 
 describe("schema v9 — migración", () => {
-  test("versión 11 y columnas en el CREATE TABLE", () => {
-    expect(SCHEMA_VERSION).toBe(11);
+  test("versión 12 y columnas en el CREATE TABLE", () => {
+    expect(SCHEMA_VERSION).toBe(12);
     expect(SESSION_V8_COLUMNS).toEqual([["hourly_rate_snapshot", "REAL"]]);
     expect(CREATE_TABLES_SQL).toMatch(/hourly_rate_snapshot REAL/);
     expect(CREATE_TABLES_SQL).toMatch(/compliance_json TEXT/);
@@ -61,7 +61,7 @@ describe("schema v9 — migración", () => {
       expect(await cols()).toContain("hourly_rate_snapshot");
       expect(await cols()).toContain("compliance_json");
       const kv = await raw.getFirstAsync<{ value: string }>(`SELECT value_json AS value FROM app_kv WHERE key = ?`, [KV_KEYS.SCHEMA_VERSION]);
-      expect(JSON.parse(kv!.value)).toBe(11);
+      expect(JSON.parse(kv!.value)).toBe(12);
     });
   });
 });

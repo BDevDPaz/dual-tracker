@@ -11,6 +11,7 @@
  * Solo los servicios llaman a `StoreActions.*`. Las vistas leen vía
  * useWorkTracker + selectores.
  */
+import { VibrationPref } from "../../components/ui/motion";
 import type {
   DualTrackerState,
   EvidencePack,
@@ -137,6 +138,7 @@ export const StoreActions = {
     const packs = sameJson(state.packs, packsSlice(input.packs, input.sharedPackIds ?? state.packs.sharedIds))
       ? state.packs
       : packsSlice(input.packs, input.sharedPackIds ?? state.packs.sharedIds);
+    VibrationPref.set(input.settings.profile.vibrationEnabled !== false);
     const settings = sameJson(state.settings, input.settings) ? state.settings : input.settings;
     if (sessions === state.sessions && sites === state.sites && packs === state.packs && settings === state.settings) {
       return false;
@@ -177,6 +179,7 @@ export const StoreActions = {
   },
 
   settingsReplaced(settings: SettingsSnapshot): void {
+    VibrationPref.set(settings.profile.vibrationEnabled !== false);
     commit({ ...state, settings });
   },
 

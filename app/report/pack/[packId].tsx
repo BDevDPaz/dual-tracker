@@ -19,11 +19,12 @@ import { useAutoRefresh, useBusyAction, usePullToRefresh, useQuery, useWorkTrack
 import { selectCalendarHistory, selectLatestPackForPeriod, selectPackById, selectPackShared, selectPackTermsFrozen, selectSessionPortion } from "../../../src/core/selectors";
 import { ShareNotLatestModal, type PendingNotLatestShare, type ShareTarget } from "../../../src/components/modals/ShareNotLatestModal";
 import type { EvidencePack } from "../../../src/core/contracts";
-import { t } from "../../../src/i18n";
+import { t , useLanguage } from "../../../src/i18n";
 import { tPackFileRole, tPolicyName } from "../../../src/i18n/labels";
 import { formatCurrency, formatDate, formatDateTime, formatRange, weekPeriodId } from "../../../src/utils/dateUtils";
 
 export default function PackScreen() {
+  useLanguage();
   const { colors } = useTheme();
   const router = useRouter();
   const { packId, sealed } = useLocalSearchParams<{ packId: string; sealed?: string }>();

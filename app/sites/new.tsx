@@ -18,10 +18,11 @@ import { useTheme } from "../../src/context/ThemeContext";
 import type { Site } from "../../src/core/contracts";
 import { useBusyAction, useClock, useWorkTracker } from "../../src/core/hooks";
 import { selectIsAdminUnlocked } from "../../src/core/selectors";
-import { t } from "../../src/i18n";
+import { t , useLanguage } from "../../src/i18n";
 import { parseSiteRadius } from "../../src/utils/siteRadius";
 
 export default function NewSiteScreen() {
+  useLanguage();
   const router = useRouter();
   const { colors } = useTheme();
   const { state, emit } = useWorkTracker();

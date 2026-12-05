@@ -8,6 +8,7 @@
  * ((boot) / (onboarding) / (tabs)) la toma el gate app/index.tsx.
  */
 import { useEffect, useState } from "react";
+import { AppState } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -25,7 +26,7 @@ import { ErrorBoundary } from "../src/components/feedback/ErrorBoundary";
 import { boot, ensureRuntimeReady, registerBackgroundTasks } from "../src/core/boot";
 import { useWorkTracker } from "../src/core/hooks";
 import { selectBootError, selectIsHydrated } from "../src/core/selectors";
-import { useLanguage } from "../src/i18n";
+import { refreshSystemLanguage, useLanguage } from "../src/i18n";
 import { RootStack } from "../src/navigation/RootStack";
 
 // TaskManager.defineTask debe ejecutarse al evaluar el bundle, antes del primer render
@@ -58,7 +59,7 @@ function RootShell() {
 }
 
 export default function RootLayout() {
-  const language = useLanguage();
+  useLanguage();
   const { state } = useWorkTracker();
   const hydrated = selectIsHydrated(state);
   const bootError = selectBootError(state);
@@ -103,6 +104,13 @@ export default function RootLayout() {
   const bootSettled = hydrated || bootError != null || hydrateTimeout;
 
   useEffect(() => {
+    const sub = AppState.addEventListener("change", (next) => {
+      if (next === "active") refreshSystemLanguage();
+    });
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
     if (fontsSettled && langReady && bootSettled) SplashScreen.hideAsync().catch(() => undefined);
   }, [fontsSettled, langReady, bootSettled]);
 
@@ -112,7 +120,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <ToastProvider>
-          <RootShell key={language} />
+          <RootShell />
         </ToastProvider>
       </ThemeProvider>
     </SafeAreaProvider>

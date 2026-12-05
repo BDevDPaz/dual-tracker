@@ -123,7 +123,7 @@ describe("Ajustes · copia de seguridad", () => {
     // Todavía no se tocó nada.
     expect((await PersistenceService.listLedger()).length).toBe(ledgerBefore);
     await act(async () => {
-      fireEvent.press(screen.getByText(t("settings.backup.confirm")));
+      fireEvent(screen.getByTestId("slide-to-confirm"), "accessibilityAction", { nativeEvent: { actionName: "activate" } });
     });
     await waitFor(async () => expect((await PersistenceService.listLedger()).at(-1)?.intent).toBe("BACKUP_RESTORED"));
     await waitFor(() => expect(screen.queryByTestId("backup-preview")).toBeNull());

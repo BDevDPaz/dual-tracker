@@ -1,10 +1,13 @@
 import React from "react";
+import { StyleSheet, View } from "react-native";
 import { ModalShell, type ModalTone } from "../ui/ModalShell";
+import { SlideToConfirm } from "../ui/SlideToConfirm";
+import { TOKENS } from "../../constants/theme";
 import { t, useLanguage } from "../../i18n";
 
 /**
  * Confirmación destructiva o legal con el mismo cascarón que DeleteSessionModal:
- * ModalShell, sin X duplicada, Cancelar + acción, y loading mientras corre.
+ * ModalShell, sin X duplicada, Cancelar + acción (o deslizamiento en acciones críticas).
  */
 interface ConfirmActionModalProps {
   visible: boolean;
@@ -14,6 +17,7 @@ interface ConfirmActionModalProps {
   cancelLabel?: string;
   tone?: ModalTone;
   busy?: boolean;
+  requireSwipe?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -26,6 +30,7 @@ export function ConfirmActionModal({
   cancelLabel,
   tone = "danger",
   busy = false,
+  requireSwipe = false,
   onCancel,
   onConfirm,
 }: ConfirmActionModalProps) {
@@ -38,14 +43,28 @@ export function ConfirmActionModal({
       tone={tone}
       onClose={onCancel}
       showCloseButton={false}
-      primaryAction={{
-        label: confirmLabel,
-        onPress: onConfirm,
-        variant: tone === "danger" ? "danger" : tone === "warning" ? "warning" : tone === "success" ? "success" : "primary",
-        loading: busy,
-        disabled: busy,
-      }}
+      primaryAction={
+        requireSwipe
+          ? undefined
+          : {
+              label: confirmLabel,
+              onPress: onConfirm,
+              variant: tone === "danger" ? "danger" : tone === "warning" ? "warning" : tone === "success" ? "success" : "primary",
+              loading: busy,
+              disabled: busy,
+            }
+      }
       secondaryAction={{ label: cancelLabel ?? t("common.cancel"), onPress: onCancel }}
-    />
+    >
+      {requireSwipe ? (
+        <View style={styles.swipeWrap}>
+          <SlideToConfirm label={confirmLabel} tone={tone} busy={busy} onConfirm={onConfirm} />
+        </View>
+      ) : null}
+    </ModalShell>
   );
 }
+
+const styles = StyleSheet.create({
+  swipeWrap: { marginTop: TOKENS.spacing.xs },
+});

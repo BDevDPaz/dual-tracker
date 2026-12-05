@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { TOKENS, FONT } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
-import { t } from "../../i18n";
+import { t , useLanguage } from "../../i18n";
 import { Banner } from "./Banner";
 
 export interface AlertItem {
@@ -17,6 +17,7 @@ export interface AlertItem {
  * muestra 1 + "+N alertas" expandible. Los banners ya usan statusText / statusBorder vía Banner.
  */
 export function AlertCenter({ alerts }: { alerts: AlertItem[] }) {
+  useLanguage();
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(false);
   if (alerts.length === 0) return null;

@@ -21,11 +21,12 @@ import { useTheme } from "../../src/context/ThemeContext";
 import { useAutoRefresh, useBusyAction, useClock, usePullToRefresh, useWorkTracker } from "../../src/core/hooks";
 import { deferConflictForSession } from "../../src/core/conflictDefer";
 import { selectConflictViews, type ConflictView } from "../../src/core/selectors";
-import { t } from "../../src/i18n";
+import { t , useLanguage } from "../../src/i18n";
 import { tReviewReason } from "../../src/i18n/labels";
 import { formatCurrency, formatDate, formatTime } from "../../src/utils/dateUtils";
 
 export default function ConflictScreen() {
+  useLanguage();
   const router = useRouter();
   const navigation = useNavigation();
   const { state } = useWorkTracker();

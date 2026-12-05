@@ -17,9 +17,10 @@ import { useTheme } from "../../context/ThemeContext";
 import { boot } from "../../core/boot";
 import { LoggingService } from "../../services/persistence/LoggingService";
 import { serializeError } from "../../utils/serializeError";
-import { t } from "../../i18n";
+import { t, useLanguage } from "../../i18n";
 
 function ErrorFallback({ onRetry, errorDetail }: { onRetry: () => void; errorDetail: string | null }) {
+  useLanguage();
   const { colors } = useTheme();
   const [copied, setCopied] = useState(false);
 

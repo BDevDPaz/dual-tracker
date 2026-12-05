@@ -37,7 +37,7 @@ import {
   selectSettings,
   trimDisplayNote,
 } from "../../src/core/selectors";
-import { t, tLineKind } from "../../src/i18n";
+import { t, tLineKind , useLanguage } from "../../src/i18n";
 import { tLedgerIntent, tPolicyName } from "../../src/i18n/labels";
 import { formatCurrency, formatDate, formatTime, formatUiDecimal } from "../../src/utils/dateUtils";
 
@@ -46,6 +46,7 @@ function ledgerLabel(e: LedgerEntry): string {
 }
 
 export default function SessionDetailScreen() {
+  useLanguage();
   const router = useRouter();
   const { colors } = useTheme();
   const [vmac, setVmac] = useState(false);

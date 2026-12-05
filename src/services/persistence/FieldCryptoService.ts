@@ -37,6 +37,7 @@ export type FieldId =
   | "site.coords"
   | "spatial.coords"
   | "settings.companyEmail"
+  | "settings.emergencyContact"
   | "kv.lastFix";
 
 export type CryptoStatus = "UNINITIALIZED" | "READY" | "NEEDS_MIGRATE" | "KEY_MISSING" | "UNAVAILABLE";

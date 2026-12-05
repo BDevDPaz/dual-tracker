@@ -1,10 +1,7 @@
 /**
  * ConsentActions — H-5: retirar el consentimiento y repetir el alta, cada uno
- * con confirmación. Va en el aviso de solo lectura (app/legal/disclosure.tsx)
- * y en la sección legal de Ajustes. Retirar solo aparece con el aviso vigente
- * aceptado y repetir solo con el alta completa. Tras confirmar se vuelve al
- * gate («/»), que pide el aviso o el alta antes de operar. Con jornada abierta
- * el router rechaza (BACKUP_OPEN_SESSION) y el aviso de rechazo lo explica.
+ * con confirmación por deslizamiento. Se integra como filas SettingsRow en Ajustes
+ * y en app/legal/disclosure.tsx.
  */
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -15,7 +12,7 @@ import { useBusyAction, useWorkTracker } from "../../core/hooks";
 import { selectActiveSession, selectNeedsDisclaimer, selectNeedsOnboarding } from "../../core/selectors";
 import { t, useLanguage } from "../../i18n";
 import { ConfirmActionModal } from "../modals/ConfirmActionModal";
-import { Button } from "../ui/Button";
+import { SettingsRow } from "../ui/SettingsRow";
 
 type Pending = "WITHDRAW_CONSENT" | "REPEAT_ONBOARDING" | null;
 
@@ -48,10 +45,24 @@ export function ConsentActions() {
         </Text>
       ) : null}
       {canRepeat ? (
-        <Button label={t("legal.repeat")} variant="secondary" size="sm" disabled={busy} onPress={() => setPending("REPEAT_ONBOARDING")} testID="consent-repeat" />
+        <SettingsRow
+          icon="refresh-outline"
+          iconTone="warning"
+          title={t("legal.repeat")}
+          chevron
+          onPress={busy ? undefined : () => setPending("REPEAT_ONBOARDING")}
+          testID="consent-repeat"
+        />
       ) : null}
       {canWithdraw ? (
-        <Button label={t("legal.withdraw")} variant="danger" size="sm" disabled={busy} onPress={() => setPending("WITHDRAW_CONSENT")} testID="consent-withdraw" />
+        <SettingsRow
+          icon="alert-circle-outline"
+          iconTone="danger"
+          title={t("legal.withdraw")}
+          chevron
+          onPress={busy ? undefined : () => setPending("WITHDRAW_CONSENT")}
+          testID="consent-withdraw"
+        />
       ) : null}
       <ConfirmActionModal
         visible={pending === "WITHDRAW_CONSENT"}
@@ -59,6 +70,7 @@ export function ConsentActions() {
         description={t("legal.withdrawBody")}
         confirmLabel={t("legal.withdrawConfirm")}
         tone="danger"
+        requireSwipe
         busy={busy}
         onCancel={() => setPending(null)}
         onConfirm={() => void confirm()}
@@ -69,6 +81,7 @@ export function ConsentActions() {
         description={t("legal.repeatBody")}
         confirmLabel={t("legal.repeatConfirm")}
         tone="warning"
+        requireSwipe
         busy={busy}
         onCancel={() => setPending(null)}
         onConfirm={() => void confirm()}
@@ -78,6 +91,6 @@ export function ConsentActions() {
 }
 
 const styles = StyleSheet.create({
-  root: { gap: TOKENS.spacing.sm, marginTop: TOKENS.spacing.md },
-  hint: { ...FONT.caption },
+  root: { gap: TOKENS.spacing.xs },
+  hint: { ...FONT.caption, paddingHorizontal: TOKENS.spacing.md, paddingTop: TOKENS.spacing.xs },
 });

@@ -43,6 +43,30 @@ const systemQueue: QueuedSystem[] = [];
 const auditQueue: QueuedAudit[] = [];
 let db: SQLite.SQLiteDatabase | null = null;
 let criticalListener: ((entry: SystemLogEntry) => void) | null = null;
+let logWriteChain: Promise<void> = Promise.resolve();
+
+function isLocked(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error ?? "");
+  return /database is locked|SQLITE_BUSY/i.test(msg);
+}
+
+function enqueueLogWrite(work: () => Promise<void>): Promise<void> {
+  const run = async () => {
+    const delays = [100, 250, 500];
+    for (let i = 0; ; i++) {
+      try {
+        await work();
+        return;
+      } catch (e) {
+        if (!isLocked(e) || i >= delays.length) throw e;
+        await new Promise((r) => setTimeout(r, delays[i]));
+      }
+    }
+  };
+  const next = logWriteChain.then(run, run);
+  logWriteChain = next.catch(() => undefined);
+  return next;
+}
 
 const ICONS: Record<LogColor, string> = {
   VERDE: "🟢",
@@ -97,7 +121,9 @@ function safeMetadata(metadata: unknown): string | null {
 async function writeSystem(entry: QueuedSystem): Promise<void> {
   if (!db) return;
   try {
-    await db.runAsync(
+    await enqueueLogWrite(async () => {
+      if (!db) return;
+      await db.runAsync(
       `INSERT INTO system_logs (
         timestamp, timestamp_str, color, categoria, severidad, mensaje, metadata,
         session_id, event_type, trigger_source, reason, from_state, to_state, sync_status
@@ -117,7 +143,8 @@ async function writeSystem(entry: QueuedSystem): Promise<void> {
         entry.fromState ?? null,
         entry.toState ?? null,
       ],
-    );
+      );
+    });
   } catch (e) {
     if (__DEV__) console.error("❌ LoggingService: fallo guardando system_log", e);
   }
@@ -126,10 +153,13 @@ async function writeSystem(entry: QueuedSystem): Promise<void> {
 async function writeAudit(entry: QueuedAudit): Promise<void> {
   if (!db) return;
   try {
-    await db.runAsync(
-      `INSERT INTO audit_logs (session_id, action_type, details, timestamp) VALUES (?, ?, ?, ?)`,
-      [entry.sessionId, entry.actionType, entry.details, entry.timestamp],
-    );
+    await enqueueLogWrite(async () => {
+      if (!db) return;
+      await db.runAsync(
+        `INSERT INTO audit_logs (session_id, action_type, details, timestamp) VALUES (?, ?, ?, ?)`,
+        [entry.sessionId, entry.actionType, entry.details, entry.timestamp],
+      );
+    });
   } catch (e) {
     if (__DEV__) console.error("❌ LoggingService: fallo guardando audit_log", e);
   }

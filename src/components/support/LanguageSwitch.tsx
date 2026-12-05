@@ -1,51 +1,54 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { TOKENS, FONT } from "../../constants/theme";
-import { useTheme } from "../../context/ThemeContext";
+import { StyleSheet, View } from "react-native";
 import { useToastOptional } from "../../context/ToastContext";
-import { Chip } from "../ui/Chip";
 import { useWorkTracker } from "../../core/hooks";
 import { selectSettings } from "../../core/selectors";
-import { setLanguage as setActiveLanguage, t, useLanguage } from "../../i18n";
+import {
+  getLanguagePreference,
+  setLanguagePreference,
+  t,
+  useLanguage,
+  useLanguagePreference,
+  type LanguagePreference,
+} from "../../i18n";
+import { SegmentedControl } from "../ui/SegmentedControl";
 
-/** Mismo selector que Ajustes: el idioma cambia al pulsar y las guías se repintan. */
+/** Selector de idioma (Sistema | Español | English): cambia al instante en toda la app. */
 export function LanguageSwitch() {
-  const language = useLanguage();
-  const { colors } = useTheme();
+  useLanguage();
+  const activePref = useLanguagePreference();
   const toast = useToastOptional();
   const { state, emit } = useWorkTracker();
-  const saved = selectSettings(state).profile.language;
+  const savedProfile = selectSettings(state).profile;
+  const savedPref: LanguagePreference = savedProfile.languagePreference ?? savedProfile.language ?? "system";
 
-  const onLanguage = async (next: "es" | "en") => {
-    if (next === language && next === saved) return;
-    setActiveLanguage(next);
+  const onLanguage = async (next: LanguagePreference) => {
+    if (next === activePref && next === savedPref) return;
+    const prevPref = getLanguagePreference();
+    setLanguagePreference(next);
     const res = await emit({ type: "SET_LANGUAGE", language: next });
     if (!res.ok) {
-      setActiveLanguage(saved);
+      setLanguagePreference(prevPref);
       toast?.showToast(t("common.actionFailed"), "error", undefined, (lang) => ({ title: t("common.actionFailed", {}, lang) }));
     }
   };
 
   return (
     <View style={styles.wrap}>
-      <Text style={[styles.label, { color: colors.text.secondary }]}>{t("onboarding.language")}</Text>
-      <View style={styles.row}>
-        {(["es", "en"] as const).map((code) => (
-          <Chip
-            key={code}
-            testID={`language-${code}`}
-            label={t(code === "es" ? "onboarding.languageEs" : "onboarding.languageEn")}
-            selected={language === code}
-            onPress={() => void onLanguage(code)}
-          />
-        ))}
-      </View>
+      <SegmentedControl
+        label={t("onboarding.language")}
+        value={activePref}
+        onChange={(next) => void onLanguage(next)}
+        options={[
+          { value: "system", label: t("onboarding.languageSystem"), testID: "language-system" },
+          { value: "es", label: t("onboarding.languageEs"), testID: "language-es" },
+          { value: "en", label: t("onboarding.languageEn"), testID: "language-en" },
+        ]}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: TOKENS.spacing.xs },
-  label: { ...FONT.label },
-  row: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.sm },
+  wrap: { width: "100%" },
 });

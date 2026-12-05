@@ -23,7 +23,8 @@ export const DB_NAME = "dual_tracker_v1.db";
 // v9: sessions.compliance_json (renuncias de comida y respuesta de descanso). NULL si no hay.
 // v10: sessions.gps_async_json (asincronía GPS explícita, DT-05). NULL si no hay espera activa.
 // v11: sessions.arrived_at_ms (llegada temprana pendiente de confirmación de inicio, DT-06).
-export const SCHEMA_VERSION = 11;
+// v12: settings.profile ampliado (contacto de emergencia cifrado, días laborales, horario de silencio, sonido y vibración).
+export const SCHEMA_VERSION = 12;
 
 /**
  * Época de instalación (PR2, D18). Si la base de prueba ya tiene jornadas o

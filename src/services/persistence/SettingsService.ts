@@ -25,11 +25,13 @@ import {
   DEFAULT_EXIT_DECISION_WINDOW_MS,
   DEFAULT_TRACE_RETENTION_DAYS,
 } from "../../config/provisional";
-import { bootstrapLocaleTag, resolveInitialLanguage } from "../../i18n/locale";
+import { bootstrapLocaleTag, resolveLanguagePreference, type LanguagePreference } from "../../i18n/locale";
 import { invalidCompanyFields, sanitizeCompanyPolicy } from "../domain/policyValidation";
+import { DEFAULT_WORK_DAYS, isValidEmergencyPhone } from "../../utils/adminDraftValidation";
 import { DEFAULT_PAYROLL_POLICY_ID } from "../domain/payrollPolicies";
 import { setCorporateTimezone } from "../../utils/dateUtils";
 import { markPersisted } from "../../core/refresh/dataRevision";
+import { VibrationPref } from "../../components/ui/motion";
 import { FieldCryptoService } from "./FieldCryptoService";
 import { PersistenceService } from "./PersistenceService";
 import { KV_KEYS } from "./schema";
@@ -46,6 +48,14 @@ export const DEFAULT_PROFILE: PersonProfile = {
   // en oscuro: ThemeContext trata el ausente como "dark".
   theme: "system",
   highContrast: false,
+  emergencyContactName: "",
+  emergencyContactPhone: "",
+  workDays: [...DEFAULT_WORK_DAYS],
+  quietHoursEnabled: false,
+  quietHoursStart: "22:00",
+  quietHoursEnd: "07:00",
+  soundEnabled: true,
+  vibrationEnabled: true,
 };
 
 export const DEFAULT_COMPANY_POLICY: CompanyPolicy = {
@@ -83,11 +93,36 @@ export const DEFAULT_DEVICE_PREFS: DevicePreferences = {
 };
 
 type StoredCompany = Omit<CompanyPolicy, "companyEmail"> & { companyEmailSealed: string | null };
+type StoredProfile = Omit<PersonProfile, "emergencyContactName" | "emergencyContactPhone"> & {
+  emergencyContactSealed?: string | null;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+};
+
+const HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+function sanitizeWorkDays(raw: unknown): number[] {
+  if (!Array.isArray(raw)) return [...DEFAULT_WORK_DAYS];
+  const seen = new Set<number>();
+  for (const d of raw) {
+    if (typeof d === "number" && Number.isInteger(d) && d >= 0 && d <= 6) seen.add(d);
+  }
+  return Array.from(seen).sort((a, b) => a - b);
+}
+
+function isValidWorkDays(raw: unknown): boolean {
+  if (!Array.isArray(raw) || raw.length > 7) return false;
+  const seen = new Set<number>();
+  for (const d of raw) {
+    if (typeof d !== "number" || !Number.isInteger(d) || d < 0 || d > 6 || seen.has(d)) return false;
+    seen.add(d);
+  }
+  return true;
+}
 
 export const SettingsService = {
   async load(): Promise<SettingsSnapshot> {
-    const [profile, storedCompany, device] = await Promise.all([
-      PersistenceService.getKv<PersonProfile>(KV_KEYS.PROFILE),
+    const [storedProfile, storedCompany, device] = await Promise.all([
+      PersistenceService.getKv<StoredProfile>(KV_KEYS.PROFILE),
       PersistenceService.getKv<StoredCompany>(KV_KEYS.COMPANY),
       PersistenceService.getKv<DevicePreferences>(KV_KEYS.DEVICE),
     ]);
@@ -105,19 +140,69 @@ export const SettingsService = {
     }
     setCorporateTimezone(company.timezone);
 
+    let emergencyName = storedProfile?.emergencyContactName ?? "";
+    let emergencyPhone = storedProfile?.emergencyContactPhone ?? "";
+    if (storedProfile?.emergencyContactSealed) {
+      const dec = await FieldCryptoService.decryptJson<{ name?: string; phone?: string }>(
+        "settings.emergencyContact",
+        KV_KEYS.PROFILE,
+        storedProfile.emergencyContactSealed,
+      ).catch(() => null);
+      if (dec) {
+        emergencyName = typeof dec.name === "string" ? dec.name : "";
+        emergencyPhone = typeof dec.phone === "string" ? dec.phone : "";
+      }
+    }
+    const { emergencyContactSealed: _ignoredSealed, ...profileRest } = storedProfile ?? {};
+
+    const explicitPref: LanguagePreference | undefined =
+      storedProfile?.languagePreference === "system" || storedProfile?.languagePreference === "es" || storedProfile?.languagePreference === "en"
+        ? storedProfile.languagePreference
+        : undefined;
+    const effectivePref: LanguagePreference | undefined =
+      explicitPref ?? (storedProfile?.language === "es" || storedProfile?.language === "en" ? storedProfile.language : "system");
+    const resolvedProfile: PersonProfile = {
+      ...DEFAULT_PROFILE,
+      ...profileRest,
+      emergencyContactName: emergencyName,
+      emergencyContactPhone: emergencyPhone,
+      workDays: sanitizeWorkDays(storedProfile?.workDays),
+      quietHoursEnabled: storedProfile?.quietHoursEnabled === true,
+      quietHoursStart:
+        typeof storedProfile?.quietHoursStart === "string" && HHMM_RE.test(storedProfile.quietHoursStart)
+          ? storedProfile.quietHoursStart
+          : DEFAULT_PROFILE.quietHoursStart,
+      quietHoursEnd:
+        typeof storedProfile?.quietHoursEnd === "string" && HHMM_RE.test(storedProfile.quietHoursEnd)
+          ? storedProfile.quietHoursEnd
+          : DEFAULT_PROFILE.quietHoursEnd,
+      soundEnabled: storedProfile?.soundEnabled !== false,
+      vibrationEnabled: storedProfile?.vibrationEnabled !== false,
+      ...(explicitPref ? { languagePreference: explicitPref } : {}),
+      language: resolveLanguagePreference(effectivePref, bootstrapLocaleTag()),
+    };
+    VibrationPref.set(resolvedProfile.vibrationEnabled !== false);
     return {
-      profile: {
-        ...DEFAULT_PROFILE,
-        ...(profile ?? {}),
-        language: resolveInitialLanguage(profile?.language, bootstrapLocaleTag()),
-      },
+      profile: resolvedProfile,
       company,
       device: { ...DEFAULT_DEVICE_PREFS, ...(device ?? {}) },
     };
   },
 
   async saveProfile(profile: PersonProfile): Promise<void> {
-    await PersistenceService.setKv(KV_KEYS.PROFILE, profile);
+    const { emergencyContactName, emergencyContactPhone, ...rest } = profile;
+    const name = (emergencyContactName ?? "").trim();
+    const phone = (emergencyContactPhone ?? "").trim();
+    const emergencyContactSealed =
+      name || phone
+        ? (await FieldCryptoService.encryptJson("settings.emergencyContact", KV_KEYS.PROFILE, { name, phone })).stored
+        : null;
+    const stored: StoredProfile = {
+      ...rest,
+      emergencyContactSealed,
+    };
+    VibrationPref.set(profile.vibrationEnabled !== false);
+    await PersistenceService.setKv(KV_KEYS.PROFILE, stored);
     markPersisted("settings");
   },
 
@@ -176,6 +261,30 @@ export const SettingsService = {
       return { ok: false, code: "INVALID_VALUE" };
     }
     if (next.profile.comprobanteTheme !== undefined && next.profile.comprobanteTheme !== "light" && next.profile.comprobanteTheme !== "dark") {
+      return { ok: false, code: "INVALID_VALUE" };
+    }
+    if (next.profile.quietHoursEnabled !== undefined && typeof next.profile.quietHoursEnabled !== "boolean") {
+      return { ok: false, code: "INVALID_VALUE" };
+    }
+    if (next.profile.quietHoursStart !== undefined && !HHMM_RE.test(next.profile.quietHoursStart)) {
+      return { ok: false, code: "INVALID_VALUE" };
+    }
+    if (next.profile.quietHoursEnd !== undefined && !HHMM_RE.test(next.profile.quietHoursEnd)) {
+      return { ok: false, code: "INVALID_VALUE" };
+    }
+    if (next.profile.soundEnabled !== undefined && typeof next.profile.soundEnabled !== "boolean") {
+      return { ok: false, code: "INVALID_VALUE" };
+    }
+    if (next.profile.vibrationEnabled !== undefined && typeof next.profile.vibrationEnabled !== "boolean") {
+      return { ok: false, code: "INVALID_VALUE" };
+    }
+    if (next.profile.workDays !== undefined && !isValidWorkDays(next.profile.workDays)) {
+      return { ok: false, code: "INVALID_VALUE" };
+    }
+    if (next.profile.emergencyContactName !== undefined && next.profile.emergencyContactName.trim().length > 80) {
+      return { ok: false, code: "INVALID_VALUE" };
+    }
+    if (next.profile.emergencyContactPhone !== undefined && !isValidEmergencyPhone(next.profile.emergencyContactPhone)) {
       return { ok: false, code: "INVALID_VALUE" };
     }
 

@@ -13,9 +13,10 @@ import { FONT } from "../../../src/constants/theme";
 import { useTheme } from "../../../src/context/ThemeContext";
 import { useAutoRefresh, usePullToRefresh, useQuery, useWorkTracker } from "../../../src/core/hooks";
 import { selectIsHydrated, selectLedgerHealth, selectSessionAudit, selectSessionById } from "../../../src/core/selectors";
-import { t } from "../../../src/i18n";
+import { t , useLanguage } from "../../../src/i18n";
 
 export default function SessionAuditScreen() {
+  useLanguage();
   const router = useRouter();
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();

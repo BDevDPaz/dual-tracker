@@ -16,13 +16,14 @@ import { useTheme } from "../../../src/context/ThemeContext";
 import type { SpatialFact } from "../../../src/core/contracts";
 import { useAutoRefresh, usePullToRefresh, useQuery, useWorkTracker } from "../../../src/core/hooks";
 import { selectIsHydrated, selectSessionById, selectSiteById } from "../../../src/core/selectors";
-import { t } from "../../../src/i18n";
+import { t , useLanguage } from "../../../src/i18n";
 import { tSpatialType } from "../../../src/i18n/labels";
 import { formatTime } from "../../../src/utils/dateUtils";
 
 type Layer = "PERIMETER" | "BREADCRUMB";
 
 export default function TraceScreen() {
+  useLanguage();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();

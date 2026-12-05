@@ -13,10 +13,11 @@ import { PRIVACY_CONTACT_EMAIL, PRIVACY_POLICY_URL } from "../../src/constants/a
 import { TOKENS, FONT } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useWorkTracker } from "../../src/core/hooks";
-import { getLanguage, t } from "../../src/i18n";
+import { getLanguage, t , useLanguage } from "../../src/i18n";
 import { formatDate } from "../../src/utils/dateUtils";
 
 export default function LegalDisclosureScreen() {
+  useLanguage();
   const { colors } = useTheme();
   const { state, queries } = useWorkTracker();
   const acceptedAt = state.settings.device.disclosureAcceptedAtMs;
