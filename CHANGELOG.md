@@ -18,6 +18,16 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Guardia PIN en borrado, `SlideToConfirm` en flujos críticos y coherencia de alta (PR #92, `e995499`)** (2026-12-04; verificado en Termux sobre `main`: `npm run gm` limpio con `test:domain` 74/74 suites, 573/573 tests y `expo-doctor` 18/18; `npm test` **190/190 suites, 1362/1362 tests, 2/2 snapshots**).
+  - `SlideToConfirm` extendido a cancelación/cierre de jornada (`app/(tabs)/index.tsx`, `LunchModal.tsx` vía `requireSwipe`), sellado de expedientes en Reportes (`app/(tabs)/reports.tsx`) y resolución de conflictos (`app/system/conflict.tsx`).
+  - `DELETE_SESSION` protegido por PIN/biometría cuando hay PIN administrativo configurado (`intentRouter.ts` devuelve `ADMIN_LOCKED` si está bloqueado; `DeleteSessionModal.tsx` y `app/session/[id].tsx` exigen desbloqueo antes de mostrar `SlideToConfirm`).
+  - `COMPLETE_ONBOARDING` conserva `languagePreference` (`"system"`) y `app/(onboarding)/ready.tsx` usa ayuda contextual dedicada (`HelpButton screen="ready"`).
+  - Cobertura añadida en `src/services/application/__tests__/deleteSessionGuard.test.ts` y flujos actualizados (`cancelDay.confirm.test.tsx`, `today.d9.flow.test.tsx`, `reportsGates.flow.test.tsx`).
+- **Rediseño de Ajustes en 2 pestañas, tema/idioma instantáneos y fixes SQLite/mutex (PR #91, `5bfdf9a`)** (2026-12-04; verificado en Termux: `npm run gm` 73/73 suites, 571/571 tests y `expo-doctor` 18/18; `npm test` **189/189 suites, 1360/1360 tests, 2/2 snapshots**; verificado en dispositivo Android Dev Build `ff865270-b247-4f96-9f65-7078b3ee214d`).
+  - Ajustes reorganizado en pestañas `Trabajador` y `Administrador` (`AdminZonePanel.tsx`), controles nuevos (`SegmentedControl`, `SettingsGroup`, `SettingsRow`, `StepperRow`, `SlideToConfirm`) y `settings.worker.flow.test.tsx`.
+  - Idioma (`es | en | system`) y tema (`light | dark | system` + alto contraste, Obsidian Slate / Crisp Porcelain, `userInterfaceStyle: "automatic"`) instantáneos sin remontar `RootShell`.
+  - Estabilización SQLite (`WAL` + `busy_timeout`) y fixes de mutex/geocerca en inicio automático de jornada en sitio.
+- **Sincronización documental (PR #90, `8727fc3`)** (2026-12-04): actualización de `CHANGELOG.md`, `PROJECT_STATE.md` y `docs/DEUDA_TECNICA.md` con PRs #82–#89.
 - **Deuda técnica DT-09 (`PR-O3B`, PR #89, `0f3d40e`) — Historial y poda de copias `.dtbackup`** (2026-12-04; verificado en Termux sobre la cabeza de rama: `npm run gm` limpio con `test:domain` 73/73 suites, 571/571 tests y `expo-doctor` 18/18; `npm test` **188/188 suites, 1355/1355 tests, 2/2 snapshots**).
   - Nueva clave `KV_KEYS.BACKUP_HISTORY` (`backup.history`, máx. `BACKUP_HISTORY_MAX = 5`) y opción `DevicePreferences.backupRetentionCount` (`settings.ts`).
   - `confirmBackupSaved` registra `{ createdAtMs, schemaVersion, sessions, packs, filename }` sin secretos ni rutas absolutas; `exportAppBackup` invoca `pruneCachedBackups` conservando siempre la copia recién creada.
