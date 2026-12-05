@@ -9,10 +9,9 @@
 import { useState } from "react";
 import { Text, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
-import { Button, Input, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
+import { Button, Card, DetailRow, GroupedCard, Input, SAFE_EDGES, ScreenScroll, StepperRow } from "../../src/components/ui";
 import { HelpButton } from "../../src/components/support/HelpButton";
-import { TOKENS, FONT, ICON } from "../../src/constants/theme";
+import { TOKENS, FONT } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useBusyAction, useWorkTracker } from "../../src/core/hooks";
 import { selectAdmin, selectSettings } from "../../src/core/selectors";
@@ -58,48 +57,49 @@ export default function ProfileScreen() {
         <Text style={[styles.title, styles.titleFlex, { color: colors.text.primary }]}>{t("onboarding.profileTitle")}</Text>
         <HelpButton screen="profile" />
       </View>
-      <Input
-        label={t("onboarding.employeeName")}
-        value={name}
-        onChangeText={(value) => {
-          setName(value);
-          if (showNameError) setShowNameError(nameNeedsError(value));
-        }}
-        error={showNameError && invalidName ? t("onboarding.nameMinError") : undefined}
-        onSubmitEditing={onContinue}
-      />
-      <View style={styles.rate}>
-        <View style={styles.rateRow}>
-          <Ionicons name="lock-closed-outline" size={ICON.md} color={colors.text.secondary} />
-          <Text style={[styles.rateLabel, { color: colors.text.secondary }]}>{t("onboarding.hourlyRate")}</Text>
-          <Text style={[styles.rateValue, { color: colors.text.primary }]}>
-            {t("onboarding.rateLockedValue", { amount: lockedRateAmount(profile.hourlyRate) })}
-          </Text>
-        </View>
-        <Text style={[styles.help, { color: colors.text.secondary }]}>{t("onboarding.rateLockedHelp")}</Text>
-        {!admin.hasPin ? <Text style={[styles.help, { color: colors.text.secondary }]}>{t("onboarding.rateLockedSelfHint")}</Text> : null}
-      </View>
-      <View style={styles.reminder}>
-        <Text style={[styles.rateLabel, { color: colors.text.secondary }]}>{t("onboarding.reminderTime")}</Text>
-        <View style={styles.stepper}>
-          <Button
-            label="−"
-            variant="secondary"
-            accessibilityLabel={t("onboarding.reminderStepDown")}
-            onPress={() => setReminder((current) => stepReminderTime(current, -1))}
-          />
-          <Text style={[styles.clock, { color: colors.text.primary }]} accessibilityLabel={formatReminderClock(reminder, hour24)}>
-            {formatReminderClock(reminder, hour24)}
-          </Text>
-          <Button
-            label="+"
-            variant="secondary"
-            accessibilityLabel={t("onboarding.reminderStepUp")}
-            onPress={() => setReminder((current) => stepReminderTime(current, 1))}
-          />
-        </View>
-        <Text style={[styles.help, { color: colors.text.secondary }]}>{t("onboarding.reminderHelp")}</Text>
-      </View>
+      <Card style={styles.card}>
+        <Input
+          label={t("onboarding.employeeName")}
+          value={name}
+          onChangeText={(value) => {
+            setName(value);
+            if (showNameError) setShowNameError(nameNeedsError(value));
+          }}
+          error={showNameError && invalidName ? t("onboarding.nameMinError") : undefined}
+          onSubmitEditing={onContinue}
+        />
+      </Card>
+      <GroupedCard
+        footer={
+          <View style={styles.footerStack}>
+            <Text style={[styles.help, { color: colors.text.secondary }]}>{t("onboarding.rateLockedHelp")}</Text>
+            {!admin.hasPin ? <Text style={[styles.help, { color: colors.text.secondary }]}>{t("onboarding.rateLockedSelfHint")}</Text> : null}
+          </View>
+        }
+      >
+        <DetailRow
+          icon="lock-closed-outline"
+          iconTone="neutral"
+          title={t("onboarding.hourlyRate")}
+          value={t("onboarding.rateLockedValue", { amount: lockedRateAmount(profile.hourlyRate) })}
+          locked
+        />
+      </GroupedCard>
+      <GroupedCard
+        footer={<Text style={[styles.help, { color: colors.text.secondary }]}>{t("onboarding.reminderHelp")}</Text>}
+      >
+        <StepperRow
+          icon="alarm-outline"
+          title={t("onboarding.reminderTime")}
+          valueLabel={formatReminderClock(reminder, hour24)}
+          canDecrement
+          canIncrement
+          decrementLabel={t("onboarding.reminderStepDown")}
+          incrementLabel={t("onboarding.reminderStepUp")}
+          onDecrement={() => setReminder((current) => stepReminderTime(current, -1))}
+          onIncrement={() => setReminder((current) => stepReminderTime(current, 1))}
+        />
+      </GroupedCard>
     </ScreenScroll>
   );
 }
@@ -108,12 +108,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.sm },
   title: { ...FONT.h2, marginBottom: TOKENS.spacing.lg },
   titleFlex: { flex: 1 },
-  rate: { gap: TOKENS.spacing.xs },
-  rateRow: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.sm, minHeight: TOKENS.layout.minTouchTarget },
-  rateLabel: { ...FONT.label, flex: 1 },
-  rateValue: { ...FONT.bodyStrong },
+  card: { padding: TOKENS.spacing.lg },
+  footerStack: { gap: TOKENS.spacing.xxs },
   help: { ...FONT.caption },
-  reminder: { gap: TOKENS.spacing.sm },
-  stepper: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.md },
-  clock: { ...FONT.h2, flex: 1, textAlign: "center" },
 });

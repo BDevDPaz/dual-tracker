@@ -5,7 +5,7 @@
  */
 import { View, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-import { AppBrandTitle, Button, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
+import { AppBrandTitle, Button, Card, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
 import { HelpButton } from "../../src/components/support/HelpButton";
 import { LanguageSwitch } from "../../src/components/support/LanguageSwitch";
 import { ThemeSwitch } from "../../src/components/support/ThemeSwitch";
@@ -24,12 +24,15 @@ export default function WelcomeScreen() {
         <AppBrandTitle />
         <HelpButton screen="welcome" />
       </View>
-      <LanguageSwitch />
-      <ThemeSwitch />
+      <Card style={styles.card}>
+        <LanguageSwitch />
+        <ThemeSwitch />
+      </Card>
     </ScreenScroll>
   );
 }
 
 const styles = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: TOKENS.spacing.sm },
+  card: { padding: TOKENS.spacing.lg, gap: TOKENS.spacing.md },
 });
