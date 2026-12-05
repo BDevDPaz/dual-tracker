@@ -46,3 +46,5 @@ export { ScreenContainer as Screen } from "./ScreenContainer";
 export { PageHeader as Header } from "./PageHeader";
 export { Input as FormField } from "./Input";
 export { ModalShell as ModalSheet } from "./ModalShell";
+export { SettingsGroup as GroupedCard } from "./SettingsGroup";
+export { SettingsRow as DetailRow } from "./SettingsRow";

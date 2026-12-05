@@ -7,6 +7,8 @@ import { useTheme } from "../../context/ThemeContext";
 interface SettingsGroupProps {
   title?: string;
   subtitle?: string;
+  headerRight?: React.ReactNode;
+  footer?: React.ReactNode;
   collapsible?: boolean;
   expanded?: boolean;
   onToggle?: () => void;
@@ -15,10 +17,12 @@ interface SettingsGroupProps {
   testID?: string;
 }
 
-/** Contenedor agrupado estilo Ajustes con superficie limpia y divisores internos. */
+/** Contenedor agrupado con superficie limpia, cabecera opcional y divisores internos. */
 export function SettingsGroup({
   title,
   subtitle,
+  headerRight,
+  footer,
   collapsible = false,
   expanded = true,
   onToggle,
@@ -46,29 +50,38 @@ export function SettingsGroup({
           style={styles.headerRow}
         >
           {header}
-          <Ionicons
-            name={expanded ? "chevron-up" : "chevron-down"}
-            size={ICON.md}
-            color={colors.text.muted}
-          />
+          <View style={styles.headerActions}>
+            {headerRight}
+            <Ionicons
+              name={expanded ? "chevron-up" : "chevron-down"}
+              size={ICON.md}
+              color={colors.text.muted}
+            />
+          </View>
         </Pressable>
-      ) : (
-        header
-      )}
-      {expanded ? (
-        <View
-          style={[
-            styles.card,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          {items.map((child, idx) => (
-            <React.Fragment key={idx}>
-              {idx > 0 ? <View style={[styles.divider, { backgroundColor: colors.divider }]} /> : null}
-              {child}
-            </React.Fragment>
-          ))}
+      ) : header || headerRight ? (
+        <View style={styles.staticHeaderRow}>
+          <View style={styles.headerGrow}>{header}</View>
+          {headerRight}
         </View>
+      ) : null}
+      {expanded ? (
+        <>
+          <View
+            style={[
+              styles.card,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            {items.map((child, idx) => (
+              <React.Fragment key={idx}>
+                {idx > 0 ? <View style={[styles.divider, { backgroundColor: colors.divider }]} /> : null}
+                {child}
+              </React.Fragment>
+            ))}
+          </View>
+          {footer ? <View style={styles.footer}>{footer}</View> : null}
+        </>
       ) : null}
     </View>
   );
@@ -83,6 +96,14 @@ const styles = StyleSheet.create({
     minHeight: TOKENS.layout.minTouchTarget,
     paddingHorizontal: TOKENS.spacing.xxs,
   },
+  staticHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: TOKENS.spacing.sm,
+  },
+  headerGrow: { flex: 1 },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.xs },
   headerText: { gap: TOKENS.spacing.xxs, paddingHorizontal: TOKENS.spacing.xxs },
   title: { ...FONT.label },
   subtitle: { ...FONT.caption },
@@ -94,5 +115,8 @@ const styles = StyleSheet.create({
   divider: {
     height: TOKENS.layout.hairline,
     marginHorizontal: TOKENS.spacing.md,
+  },
+  footer: {
+    paddingHorizontal: TOKENS.spacing.xxs,
   },
 });
