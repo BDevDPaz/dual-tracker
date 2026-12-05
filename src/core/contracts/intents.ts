@@ -270,7 +270,7 @@ export type ViewIntent =
    * solo al fijar la primera clave, si el build no trae una clave anclada.
    */
   | { type: "PROVISION_ADMIN_PIN"; code: string; fingerprint?: string }
-  | { type: "COMPLETE_ONBOARDING"; profile: { employeeName: string; hourlyRate: number; language: "es" | "en"; dailyReminderTime: string } }
+  | { type: "COMPLETE_ONBOARDING"; profile: { employeeName: string; hourlyRate: number; language: "es" | "en"; languagePreference?: "es" | "en" | "system"; dailyReminderTime: string } }
   | { type: "ACCEPT_DISCLOSURE"; version: string }
   /**
    * H-1: guarda el paso del alta recién completado (marcador `onboardingStep`)

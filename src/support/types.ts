@@ -19,6 +19,7 @@ export const SCREEN_IDS = [
   "onboardingDisclosure",
   "permissions",
   "profile",
+  "ready",
   "legalDisclosure",
   "legalRetention",
   "notFound",

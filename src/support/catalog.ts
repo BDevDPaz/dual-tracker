@@ -99,6 +99,7 @@ export const SCREEN_GUIDES: Record<ScreenId, ScreenGuide> = {
   onboardingDisclosure: screen("onboardingDisclosure", [], ["onboarding.acceptCheckbox", "settings.disclosure"]),
   permissions: screen("permissions", ["startGeofence"], ["onboarding.permBgTitle", "onboarding.permNotifTitle"]),
   profile: screen("profile", [], ["onboarding.language", "onboarding.enter"]),
+  ready: screen("ready", [], ["onboarding.readyStart", "common.back"]),
   legalDisclosure: screen("legalDisclosure", [], ["settings.disclosure", "common.back"]),
   legalRetention: screen("legalRetention", [], ["settings.retentionPolicy", "common.back"]),
   notFound: screen("notFound", [], ["notFound.goHome", "a11y.back"]),

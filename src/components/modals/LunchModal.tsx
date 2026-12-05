@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { ModalShell } from "../ui/ModalShell";
+import { SlideToConfirm } from "../ui/SlideToConfirm";
 import { SelectableCard } from "../ui/SelectableCard";
 import { Input } from "../ui/Input";
 import { useFormFocusChain } from "../ui/formChain";
@@ -31,6 +32,7 @@ type LunchModalProps =
       sessionStartMs?: number;
       sessionEndMs?: number;
       busy?: boolean;
+      requireSwipe?: boolean;
       /** Minutos y estimado actuales, solo para la vista previa. */
       netMinutes?: number;
       grossEstimate?: number;
@@ -46,6 +48,7 @@ type LunchModalProps =
       startLabel: string;
       endLabel: string;
       busy?: boolean;
+      requireSwipe?: boolean;
       onCancel: () => void;
       onConfirm: () => void;
     };
@@ -104,16 +107,34 @@ export function LunchModal(props: LunchModalProps) {
         onClose={props.onCancel}
         showCloseButton={false}
         testID="lunch-done"
-        primaryAction={{
-          label: t("cta.finishDay"),
-          onPress: () => {
-            if (!busy) props.onConfirm();
-          },
-          disabled: busy,
-          loading: busy,
-        }}
+        primaryAction={
+          props.requireSwipe
+            ? undefined
+            : {
+                label: t("cta.finishDay"),
+                onPress: () => {
+                  if (!busy) props.onConfirm();
+                },
+                disabled: busy,
+                loading: busy,
+              }
+        }
         secondaryAction={{ label: t("common.cancel"), onPress: props.onCancel }}
-      />
+      >
+        {props.requireSwipe ? (
+          <View style={styles.swipeWrap}>
+            <SlideToConfirm
+              label={t("cta.finishDay")}
+              tone="info"
+              busy={busy}
+              disabled={busy}
+              onConfirm={() => {
+                if (!busy) props.onConfirm();
+              }}
+            />
+          </View>
+        ) : null}
+      </ModalShell>
     );
   }
 
@@ -140,12 +161,16 @@ export function LunchModal(props: LunchModalProps) {
       icon={ICONS.domain.lunch}
       onClose={props.onCancel}
       showCloseButton={false}
-      primaryAction={{
-        label: t("cta.finishDay"),
-        onPress: () => props.onConfirm(selected, needsStart ? startHHmm.trim() : null),
-        disabled: selected === null || (needsStart && !HHMM.test(startHHmm.trim())) || !!lunchError || props.busy === true,
-        loading: props.busy === true,
-      }}
+      primaryAction={
+        props.requireSwipe
+          ? undefined
+          : {
+              label: t("cta.finishDay"),
+              onPress: () => props.onConfirm(selected, needsStart ? startHHmm.trim() : null),
+              disabled: selected === null || (needsStart && !HHMM.test(startHHmm.trim())) || !!lunchError || props.busy === true,
+              loading: props.busy === true,
+            }
+      }
       secondaryAction={{ label: t("common.cancel"), onPress: props.onCancel }}
     >
       <View style={styles.optionsGrid} testID="lunch-options">
@@ -176,6 +201,17 @@ export function LunchModal(props: LunchModalProps) {
           <Text style={[styles.hint, { color: colors.text.muted }]}>{t("modals.lunchStartHint")}</Text>
         </View>
       ) : null}
+      {props.requireSwipe ? (
+        <View style={styles.swipeWrap}>
+          <SlideToConfirm
+            label={t("cta.finishDay")}
+            tone="info"
+            busy={props.busy === true}
+            disabled={selected === null || (needsStart && !HHMM.test(startHHmm.trim())) || !!lunchError || props.busy === true}
+            onConfirm={() => props.onConfirm(selected, needsStart ? startHHmm.trim() : null)}
+          />
+        </View>
+      ) : null}
     </ModalShell>
   );
 }
@@ -194,4 +230,5 @@ const styles = StyleSheet.create({
   },
   startRow: { marginTop: TOKENS.spacing.md, gap: TOKENS.spacing.xs },
   hint: { ...FONT.caption, marginTop: TOKENS.spacing.sm },
+  swipeWrap: { marginTop: TOKENS.spacing.md },
 });
