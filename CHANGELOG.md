@@ -18,6 +18,17 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Añadido
 
+- **Fase 5 — Alineación visual de Onboarding (PR #103, `3cab75e`)** (2026-12-05; verificado en Termux: `npm run gm` 74/74 dominio, `expo-doctor` 18/18, y 19 suites de flujo / 86 tests en verde).
+  - `app/(onboarding)/welcome.tsx`, `profile.tsx` y `ready.tsx`: selectores de bienvenida en `Card`, tarifa bloqueada en `GroupedCard` + `DetailRow`, recordatorio migrado a `StepperRow` y resumen de `Listo` agrupado en `GroupedCard` + `DetailRow`.
+- **Fase 4.2 — Alineación visual de Soporte y Legal (PR #102, `06ebc38`)** (2026-12-05; verificado en Termux: `npm run gm` 74/74 dominio, `expo-doctor` 18/18, `support.test.ts` y `disclosureB2.test.tsx` 15/15).
+  - `app/support/index.tsx`, `guide/[id].tsx`, `app/legal/disclosure.tsx` y `DisclosureContent.tsx`: manual, guías, acciones, enlaces de privacidad y bloques legales unificados con `GroupedCard`, `DetailRow`, `TOKENS.radius.lg` y `colors.goldText`.
+- **Fase 4.1 — Alineación visual de Salud y Resolver conflicto (PR #101, `a3acddc`)** (2026-12-05; verificado en Termux: `npm run gm` 74/74 dominio, `expo-doctor` 18/18).
+  - `app/system/health.tsx` y `app/system/conflict.tsx`: estado operativo, cobertura, confianza, componentes, revisiones, enlace de backup y comparación Hecho A vs B migrados a `GroupedCard` + `DetailRow`.
+- **Fase 3.2 — Alineación visual de Destinos (PR #100, `53b7ab4`)** (2026-12-05; verificado en Termux: `npm run gm` 74/74 dominio, `expo-doctor` 18/18, `SiteRadiusField.test.tsx` 2/2).
+  - `app/sites/index.tsx`, `new.tsx` y `[id].tsx`: catálogo con tarjetas y cápsula de ícono, formulario/coordenadas en `Card` + `GroupedCard` + `DetailRow` y `requireSwipe` en mover punto y archivar sitio.
+- **Fase 3.1 — Alineación visual de Detalle de sesión y Rastro (PR #99, `06a2329`)** (2026-12-05; verificado en Termux: `npm run gm` 74/74 dominio, `expo-doctor` 18/18, `sessionDetail.hhFixes` + `editSession` + `quarantineNotice` 3/3).
+  - `app/session/[id].tsx` y `trace.tsx`: totales, líneas laborales, auditoría/rastro, notas, capas y distancia migrados a `GroupedCard` + `DetailRow` + `Card`.
+- **Sincronización documental Fases 1–2 (PR #98, `9842e92`)** (2026-12-05): actualización de `CHANGELOG.md` y `PROJECT_STATE.md` con PRs #93–#97.
 - **Fase 2.3 — Alineación visual de Reportes (PR #97, `642a805`)** (2026-12-04; verificado en Termux: `npm run gm` limpio con `test:domain` 74/74 suites, 573/573 tests y `expo-doctor` 18/18; `termsNotFrozen.flow.test.tsx` en verde).
   - `app/(tabs)/reports.tsx`: selector semanal y fechas personalizadas enmarcados en `Card`, filtros de periodo migrados a `SegmentedControl scrollable`, y resumen del periodo, desglose multi-semana, exportaciones rápidas PDF/CSV y lista de expedientes migrados a `GroupedCard` + `DetailRow`.
 - **Fase 2.2 — Alineación visual de Historial (PR #96, `ded5b4c`)** (2026-12-04; verificado en Termux: `history.screen.test.tsx` y `npm test` 190/191 en corrida completa + `settings.admin.flow.test.tsx` 3/3 aislado).
