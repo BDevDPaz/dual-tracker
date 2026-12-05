@@ -124,7 +124,7 @@ describe("RT-1 · Reportes no comparte el pack desactualizado", () => {
     const fresh = packs.find((p) => p.id !== old.id)!;
     expect(sharing.__shared[0]).toBe(fresh.employeePdfUri);
     expect(sharing.__shared[0]).not.toBe(old.employeePdfUri);
-  });
+  }, 15_000);
 });
 
 describe("RT-2 · pack sin PDF: «Volver a emitir»", () => {

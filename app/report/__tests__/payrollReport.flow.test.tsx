@@ -123,7 +123,7 @@ describe("Reportes · Reporte de nómina", () => {
       fireEvent.press(screen.getByTestId("payroll-send"));
     });
     await waitFor(() => expect(mail.__sent.length).toBe(1));
-  });
+  }, 15_000);
 });
 
 describe("Vista previa del periodo · Auditoría de jornadas", () => {

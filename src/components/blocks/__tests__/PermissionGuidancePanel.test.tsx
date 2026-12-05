@@ -20,7 +20,8 @@ describe("PermissionGuidancePanel", () => {
       />,
     );
     expect(screen.getByText(t("onboarding.permNotifBlockedBody"))).toBeTruthy();
-    expect(screen.getByText(`1. ${t("onboarding.permNotifStepSettings")}`)).toBeTruthy();
+    expect(screen.getByText("1")).toBeTruthy();
+    expect(screen.getByText(t("onboarding.permNotifStepSettings"))).toBeTruthy();
     const button = screen.getByRole("button", { name: label });
     const style = StyleSheet.flatten(button.props.style) as { minHeight: number };
     expect(style.minHeight).toBeGreaterThanOrEqual(44);

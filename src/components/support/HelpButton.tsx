@@ -1,13 +1,13 @@
 import React from "react";
-import { Pressable, Text, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { FONT, ICON, TOKENS } from "../../constants/theme";
+import { ICON, TOKENS } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { t, useLanguage } from "../../i18n";
 import type { ScreenId } from "../../support/types";
 
-/** «?» abre la guía de esa pantalla. El signo no es una frase: la etiqueta accesible sí. */
+/** Ayuda contextual en cabecera: abre la guía de esa pantalla. */
 export function HelpButton({ screen }: { screen: ScreenId }) {
   const router = useRouter();
   const { colors } = useTheme();
@@ -20,7 +20,7 @@ export function HelpButton({ screen }: { screen: ScreenId }) {
       hitSlop={TOKENS.spacing.sm}
       style={styles.hit}
     >
-      <Text style={[styles.mark, { color: colors.text.primary }]}>?</Text>
+      <Ionicons name="help-circle-outline" size={ICON.xl} color={colors.text.primary} />
     </Pressable>
   );
 }
@@ -49,5 +49,4 @@ export function HeaderActions({ screen }: { screen: ScreenId }) {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center" },
   hit: { minWidth: TOKENS.layout.minTouchTarget, minHeight: TOKENS.layout.minTouchTarget, alignItems: "center", justifyContent: "center" },
-  mark: { ...FONT.h3 },
 });

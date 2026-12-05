@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { ArrivalMark } from "../brand/ArrivalMark";
 import { Button, Card } from "../ui";
@@ -49,6 +50,7 @@ export function Walkthrough({ title, steps, practiceFlow, emblem }: WalkthroughP
           </Text>
           <Text style={[styles.look, { color: colors.text.muted }]}>{t("support.walk.lookFor")}</Text>
           <View accessible accessibilityRole="text" testID="walk-mark" style={[styles.mark, { backgroundColor: colors.statusBg.primary }]}>
+            <Ionicons name="compass-outline" size={ICON.sm} color={colors.goldText} accessibilityElementsHidden importantForAccessibility="no" />
             <Text style={[styles.markText, { color: colors.text.primary }]}>{t(step.mark)}</Text>
           </View>
         </View>
@@ -56,13 +58,13 @@ export function Walkthrough({ title, steps, practiceFlow, emblem }: WalkthroughP
       <View style={styles.row}>
         {index > 0 ? <Button label={t("support.walk.back")} variant="ghost" onPress={() => setIndex((n) => Math.max(0, n - 1))} /> : null}
         {last ? (
-          <Button label={t("support.walk.done")} onPress={() => (router.canGoBack() ? router.back() : router.replace("/support"))} />
+          <Button label={t("support.walk.done")} iconName="checkmark-outline" onPress={() => (router.canGoBack() ? router.back() : router.replace("/support"))} />
         ) : (
-          <Button label={t("support.walk.next")} onPress={() => setIndex((n) => Math.min(steps.length - 1, n + 1))} />
+          <Button label={t("support.walk.next")} iconName="arrow-forward" onPress={() => setIndex((n) => Math.min(steps.length - 1, n + 1))} />
         )}
       </View>
       {last && practiceFlow ? (
-        <Button label={t("support.walk.practice")} variant="secondary" onPress={() => router.push("/support/practice")} />
+        <Button label={t("support.walk.practice")} iconName="school-outline" variant="secondary" onPress={() => router.push("/support/practice")} />
       ) : null}
     </View>
   );
@@ -77,10 +79,12 @@ const styles = StyleSheet.create({
   body: { ...FONT.body },
   look: { ...FONT.caption, marginTop: TOKENS.spacing.sm },
   mark: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: TOKENS.spacing.xs,
     borderRadius: TOKENS.radius.sm,
     paddingVertical: TOKENS.spacing.sm,
     paddingHorizontal: TOKENS.spacing.md,
-    alignItems: "flex-start",
   },
   markText: { ...FONT.bodyStrong },
   row: { flexDirection: "row", justifyContent: "flex-end", gap: TOKENS.spacing.sm },

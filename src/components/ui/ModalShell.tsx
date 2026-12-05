@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
   iconWrapper: {
     width: TOKENS.layout.minTouchTarget,
     height: TOKENS.layout.minTouchTarget,
-    borderRadius: TOKENS.radius.round,
+    borderRadius: TOKENS.radius.md,
     justifyContent: "center",
     alignItems: "center",
   },

@@ -50,6 +50,7 @@ export function ShareNotLatestModal({
       title={t("reports.notLatestTitle")}
       description={t("reports.notLatestBody")}
       tone="warning"
+      icon="document-text-outline"
       onClose={onCancel}
       showCloseButton={false}
       testID="share-not-latest"
