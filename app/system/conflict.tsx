@@ -12,10 +12,9 @@ import { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useNavigation, useRouter } from "expo-router";
 import { ConfirmActionModal } from "../../src/components/modals";
-import { Button, Card, EmptyState, Input, IntegrityBadge, ModalShell, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
+import { Button, Card, DetailRow, EmptyState, GroupedCard, Input, IntegrityBadge, ModalShell, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
 import { useFormFocusChain } from "../../src/components/ui/formChain";
 import { FORM_FIELDS } from "../../src/components/ui/formFields";
-import { KeyValueRow } from "../../src/components/blocks";
 import { TOKENS, FONT } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useAutoRefresh, useBusyAction, useClock, usePullToRefresh, useWorkTracker } from "../../src/core/hooks";
@@ -108,11 +107,30 @@ function ConflictCard({ view, onOpenSession }: { view: ConflictView; onOpenSessi
         <IntegrityBadge integrity={view.session.integrityClass} blocked={(view.session.bookkeeping.certificationBlockers ?? []).length > 0} />
       </View>
       <Text style={[styles.caption, { color: colors.text.muted }]}>{tReviewReason(view.reason)}</Text>
-      <KeyValueRow label={t("conflict.factA")} value={range(view.factA)} />
-      <KeyValueRow label={t("conflict.factB")} value={range(view.factB)} />
-      <KeyValueRow label={t("conflict.diff")} value={view.diffMinutes !== null ? `${view.diffMinutes > 0 ? "+" : ""}${view.diffMinutes} ${t("common.minutes")}` : "—"} />
-      <KeyValueRow label={t("conflict.payrollImpact")} value={view.payrollImpact !== null ? formatCurrency(view.payrollImpact) : "—"} emphasis />
-      <Button label={t("cta.reviewSession")} size="sm" variant="ghost" onPress={onOpenSession} />
+      <GroupedCard>
+        <DetailRow icon="locate-outline" iconTone="info" title={t("conflict.factA")} value={range(view.factA)} />
+        <DetailRow icon="create-outline" iconTone="warning" title={t("conflict.factB")} value={range(view.factB)} />
+        <DetailRow
+          icon="swap-horizontal-outline"
+          iconTone="neutral"
+          title={t("conflict.diff")}
+          value={view.diffMinutes !== null ? `${view.diffMinutes > 0 ? "+" : ""}${view.diffMinutes} ${t("common.minutes")}` : "—"}
+        />
+        <DetailRow
+          icon="cash-outline"
+          iconTone="primary"
+          title={t("conflict.payrollImpact")}
+          value={view.payrollImpact !== null ? formatCurrency(view.payrollImpact) : "—"}
+          valueTone="primary"
+        />
+        <DetailRow
+          icon="open-outline"
+          iconTone="primary"
+          title={t("cta.reviewSession")}
+          chevron
+          onPress={onOpenSession}
+        />
+      </GroupedCard>
 
       <Input {...chain.props("note")} placeholder={t("conflict.notePlaceholder")} value={note} onChangeText={setNote} multiline />
       <Button label={t("conflict.keepGps")} disabled={busy || !view.factA} onPress={() => setPendingAction("KEEP_GPS")} />

@@ -7,12 +7,12 @@
  * Intenciones: REQUEST_PERMISSION, OPEN_OS_SETTINGS.
  */
 import { useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as Device from "expo-device";
 import { HealthRow, PermissionGuidancePanel, ScreenStatusBanner } from "../../src/components/blocks";
 import { ScreenTips } from "../../src/components/support/ScreenTips";
-import { Button, Card, Input, SAFE_EDGES, ScreenScroll, Section } from "../../src/components/ui";
+import { Button, Card, DetailRow, GroupedCard, Input, SAFE_EDGES, ScreenScroll, Section } from "../../src/components/ui";
 import { useFormFocusChain } from "../../src/components/ui/formChain";
 import { FORM_FIELDS } from "../../src/components/ui/formFields";
 import { PIN_MIN_LENGTH } from "../../src/constants/security";
@@ -140,57 +140,74 @@ export default function HealthScreen() {
         hasSplitRow={false}
         hasZeroOmitted={false}
       />
-      <Text style={[styles.mode, { color: sys.degraded ? colors.statusText.warning : colors.statusText.success }]}>
-        {t(`health.modes.${sys.traceMode}`)}
-        {sys.degraded ? ` · ${t("screen.degraded")}` : ""}
-      </Text>
+      <GroupedCard style={styles.group}>
+        <DetailRow
+          icon={sys.degraded ? "warning-outline" : "pulse-outline"}
+          iconTone={sys.degraded ? "warning" : "success"}
+          title={t(`health.modes.${sys.traceMode}`)}
+          value={sys.degraded ? t("screen.degraded") : t("health.ok")}
+          valueTone={sys.degraded ? "warning" : "success"}
+        />
+      </GroupedCard>
       {foreground.approximate ? <ScreenStatusBanner status="degraded" message={t("health.approximateWarning")} /> : null}
-      <Section title={t("health.coverage.title")}>
-        <Card style={styles.card}>
-          {h.monitoringCoverage ? (
-            <>
-              <Text style={[styles.label, { color: colors.text.primary }]}>
-                {h.monitoringCoverage.coveragePercent === null
-                  ? t("health.coverage.unknown")
-                  : t("health.coverage.line", {
-                      percent: h.monitoringCoverage.coveragePercent,
-                      minutes: Math.round((h.monitoringCoverage.unmonitoredMs / 60_000) * 10) / 10,
-                    })}
-              </Text>
+      <GroupedCard
+        title={t("health.coverage.title")}
+        style={styles.group}
+        footer={
+          h.monitoringCoverage ? (
+            <View style={styles.footerStack}>
               <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("health.coverage.hint")}</Text>
               <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("health.notices.androidDisplay")}</Text>
-            </>
-          ) : (
-            <Text style={[styles.hint, { color: colors.text.muted }]}>{t("health.coverage.empty")}</Text>
-          )}
-        </Card>
-      </Section>
-      <Section title={t("health.trust.title")}>
-        <Card style={styles.card}>
-          {h.locationTrust ? (
-            <>
-              <Text style={[styles.label, { color: colors.text.primary }]}>
-                {t("health.trust.score", { score: h.locationTrust.score, label: t(`health.trust.labels.${h.locationTrust.label}`) })}
-              </Text>
-              <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("health.trust.hint")}</Text>
-            </>
-          ) : (
-            <Text style={[styles.hint, { color: colors.text.muted }]}>{t("health.trust.empty")}</Text>
-          )}
-        </Card>
-      </Section>
-      <Section title={t("health.components.title")}>
-        <Card style={styles.card}>
-          {SERVICE_COMPONENTS.map((component) => {
-            const beat = h.serviceHealth.find((row) => row.component === component);
-            return (
-              <Text key={component} style={[styles.hint, { color: colors.text.secondary }]}>
-                {t(`health.components.${component}`)} · {beat ? formatDateTime(beat.lastHeartbeatMs) : t("health.components.never")}
-              </Text>
-            );
-          })}
-        </Card>
-      </Section>
+            </View>
+          ) : undefined
+        }
+      >
+        <DetailRow
+          icon="analytics-outline"
+          iconTone={h.monitoringCoverage ? "info" : "neutral"}
+          title={
+            h.monitoringCoverage
+              ? h.monitoringCoverage.coveragePercent === null
+                ? t("health.coverage.unknown")
+                : t("health.coverage.line", {
+                    percent: h.monitoringCoverage.coveragePercent,
+                    minutes: Math.round((h.monitoringCoverage.unmonitoredMs / 60_000) * 10) / 10,
+                  })
+              : t("health.coverage.empty")
+          }
+        />
+      </GroupedCard>
+
+      <GroupedCard
+        title={t("health.trust.title")}
+        style={styles.group}
+        footer={h.locationTrust ? <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("health.trust.hint")}</Text> : undefined}
+      >
+        <DetailRow
+          icon="shield-checkmark-outline"
+          iconTone={h.locationTrust ? "primary" : "neutral"}
+          title={
+            h.locationTrust
+              ? t("health.trust.score", { score: h.locationTrust.score, label: t(`health.trust.labels.${h.locationTrust.label}`) })
+              : t("health.trust.empty")
+          }
+        />
+      </GroupedCard>
+
+      <GroupedCard title={t("health.components.title")} style={styles.group}>
+        {SERVICE_COMPONENTS.map((component) => {
+          const beat = h.serviceHealth.find((row) => row.component === component);
+          return (
+            <DetailRow
+              key={component}
+              icon={beat ? "checkmark-circle-outline" : "ellipse-outline"}
+              iconTone={beat ? "success" : "neutral"}
+              title={t(`health.components.${component}`)}
+              value={beat ? formatDateTime(beat.lastHeartbeatMs) : t("health.components.never")}
+            />
+          );
+        })}
+      </GroupedCard>
       {rows.map((r) => {
         const guide = guidanceForHealthSensor(r.sensor, {
           platform: Platform.OS,
@@ -227,30 +244,28 @@ export default function HealthScreen() {
           />
         );
       })}
-      <Section title={t("health.review.title")}>
-        <Card style={styles.card}>
-          {reviews.length === 0 ? (
-            <Text style={[styles.hint, { color: colors.text.muted }]}>{t("health.review.empty")}</Text>
-          ) : (
-            reviews.map((session) => {
-              const when = formatDateTime(session.actualStartAtMs ?? session.declaredStartAtMs);
-              const reason = tReviewReason(session.bookkeeping.integrityReason);
-              return (
-                <Pressable
-                  key={session.id}
-                  onPress={() => router.push(`/session/${session.id}`)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${when}. ${reason}`}
-                  style={styles.reviewHit}
-                >
-                  <Text style={[styles.label, { color: colors.text.primary }]}>{when}</Text>
-                  <Text style={[styles.hint, { color: colors.statusText.warning }]}>{reason}</Text>
-                </Pressable>
-              );
-            })
-          )}
-        </Card>
-      </Section>
+      <GroupedCard title={t("health.review.title")} style={styles.group}>
+        {reviews.length === 0 ? (
+          <DetailRow icon="checkmark-circle-outline" iconTone="neutral" title={t("health.review.empty")} />
+        ) : (
+          reviews.map((session) => {
+            const when = formatDateTime(session.actualStartAtMs ?? session.declaredStartAtMs);
+            const reason = tReviewReason(session.bookkeeping.integrityReason);
+            return (
+              <DetailRow
+                key={session.id}
+                icon="alert-circle-outline"
+                iconTone="warning"
+                title={when}
+                subtitle={reason}
+                chevron
+                accessibilityLabel={`${when}. ${reason}`}
+                onPress={() => router.push(`/session/${session.id}`)}
+              />
+            );
+          })
+        )}
+      </GroupedCard>
       <Section title={t("health.diag.title")}>
         <Card style={styles.card}>
           <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("health.diag.hint")}</Text>
@@ -328,31 +343,26 @@ export default function HealthScreen() {
           ) : null}
         </Card>
       </Section>
-      <Section title={t("settings.backup.title")}>
-        <Card style={styles.card}>
-          <Pressable
-            onPress={() => router.navigate("/(tabs)/settings")}
-            accessibilityRole="link"
-            accessibilityLabel={t("settings.backup.title")}
-            accessibilityHint={t("a11y.linkHint")}
-            style={styles.reviewHit}
-            testID="health-backup-link"
-          >
-            <Text style={[styles.hint, { color: lastBackup ? colors.text.secondary : colors.statusText.warning }]}>
-              {lastBackup ? t("health.backupLast", { date: formatDateTime(lastBackup) }) : t("health.backupNever")}
-            </Text>
-            {(backup.data?.history.length ?? 0) > 0 ? (
-              <Text style={[styles.hint, { color: colors.text.muted }]}>
-                {t("settings.backup.historyItem", {
+      <GroupedCard title={t("settings.backup.title")} style={styles.group}>
+        <DetailRow
+          testID="health-backup-link"
+          icon="cloud-done-outline"
+          iconTone={lastBackup ? "success" : "warning"}
+          title={lastBackup ? t("health.backupLast", { date: formatDateTime(lastBackup) }) : t("health.backupNever")}
+          subtitle={
+            (backup.data?.history.length ?? 0) > 0
+              ? t("settings.backup.historyItem", {
                   date: formatDateTime(backup.data!.history[0].createdAtMs),
                   sessions: backup.data!.history[0].sessions,
                   packs: backup.data!.history[0].packs,
-                })}
-              </Text>
-            ) : null}
-          </Pressable>
-        </Card>
-      </Section>
+                })
+              : undefined
+          }
+          chevron
+          accessibilityLabel={t("settings.backup.title")}
+          onPress={() => router.navigate("/(tabs)/settings")}
+        />
+      </GroupedCard>
       {h.checkedAtMs ? (
         <Text style={[styles.caption, { color: colors.text.muted }]}>
           {formatDateTime(h.checkedAtMs)}
@@ -363,11 +373,11 @@ export default function HealthScreen() {
 }
 
 const styles = StyleSheet.create({
-  mode: { ...FONT.bodyStrong, marginBottom: TOKENS.spacing.md },
+  group: { marginBottom: TOKENS.spacing.md },
+  footerStack: { gap: TOKENS.spacing.xxs },
   caption: { ...FONT.caption, marginTop: TOKENS.spacing.md, textAlign: "right" },
   card: { padding: TOKENS.spacing.lg, gap: TOKENS.spacing.sm },
   hint: { ...FONT.caption },
   diagRow: { gap: TOKENS.spacing.xxs, paddingTop: TOKENS.spacing.sm },
   label: { ...FONT.bodyStrong },
-  reviewHit: { minHeight: TOKENS.layout.minTouchTarget, justifyContent: "center" },
 });
