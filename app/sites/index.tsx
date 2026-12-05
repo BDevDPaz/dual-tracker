@@ -91,8 +91,17 @@ export default function SitesIndexScreen() {
             accessibilityRole="button"
             accessibilityLabel={`${alias}. ${meta}. ${t("sites.lastVisit")}: ${visit}`}
             accessibilityHint={t("a11y.linkHint")}
-            style={[styles.row, { borderColor: colors.border }]}
+            style={[styles.rowCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
           >
+            <View style={[styles.iconWrap, { backgroundColor: item.targetLat === null ? colors.statusBg.warning : colors.statusBg.primary }]}>
+              <Ionicons
+                name={item.targetLat === null ? "warning-outline" : "location-outline"}
+                size={ICON.md}
+                color={item.targetLat === null ? colors.statusText.warning : colors.goldText}
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+              />
+            </View>
             <View style={styles.flex}>
               <Text style={[styles.alias, { color: colors.text.primary }]}>{alias}</Text>
               <Text style={[styles.meta, { color: colors.text.secondary }]}>{meta}</Text>
@@ -114,8 +123,9 @@ export default function SitesIndexScreen() {
 const styles = StyleSheet.create({
   empty: { flexGrow: 1 },
   list: { flex: 1 },
-  listContent: { flexGrow: 1 },
-  row: { flexDirection: "row", alignItems: "center", minHeight: TOKENS.layout.minTouchTarget, paddingVertical: TOKENS.spacing.md, borderBottomWidth: TOKENS.layout.hairline, gap: TOKENS.spacing.md },
+  listContent: { flexGrow: 1, gap: TOKENS.spacing.xs, paddingTop: TOKENS.spacing.xs },
+  rowCard: { flexDirection: "row", alignItems: "center", minHeight: TOKENS.layout.minTouchTarget, padding: TOKENS.spacing.md, borderRadius: TOKENS.radius.lg, borderWidth: TOKENS.layout.hairline, gap: TOKENS.spacing.md },
+  iconWrap: { width: 34, height: 34, borderRadius: TOKENS.radius.sm + 2, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },
   alias: { ...FONT.bodyStrong },
   meta: { ...FONT.caption, marginTop: TOKENS.spacing.xxs },
