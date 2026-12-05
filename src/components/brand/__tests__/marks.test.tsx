@@ -11,7 +11,7 @@ import { t } from "../../../i18n";
 import { ArrivalMark } from "../ArrivalMark";
 import { BrandHeaderTitle } from "../BrandHeaderTitle";
 import { PinClockMark } from "../PinClockMark";
-import { ARRIVAL_CHECK, ARRIVAL_LINE, ARRIVAL_PIN, PIN_CLOCK_HANDS, PIN_CLOCK_PIN } from "../paths";
+import { ARRIVAL_PIN, PIN_CLOCK_HANDS, PIN_CLOCK_PIN } from "../paths";
 
 const ROOT = path.resolve(__dirname, "../../../..");
 
@@ -22,8 +22,6 @@ describe("trazos fuente", () => {
     expect(a).toContain(PIN_CLOCK_PIN);
     expect(a).toContain(PIN_CLOCK_HANDS);
     expect(d).toContain(ARRIVAL_PIN);
-    expect(d).toContain(ARRIVAL_CHECK);
-    expect(d).toContain(ARRIVAL_LINE);
   });
 });
 

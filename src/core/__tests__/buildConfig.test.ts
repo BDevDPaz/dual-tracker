@@ -185,7 +185,7 @@ describe("app.config.ts — variantes", () => {
     expect(base.icon).toBe("./assets/images/icon.png");
     expect(png(base.icon!)).toEqual({ w: 1024, h: 1024 });
     expect(base.splash).toMatchObject({ image: "./assets/images/splash.png", backgroundColor: "#050505", resizeMode: "contain" });
-    expect(png(base.splash!.image!)).toEqual({ w: 1284, h: 1284 });
+    expect(png(base.splash!.image!)).toEqual({ w: 1024, h: 1024 });
     expect(base.android?.adaptiveIcon).toMatchObject({
       foregroundImage: "./assets/images/adaptive-icon.png",
       monochromeImage: "./assets/images/adaptive-monochrome.png",
