@@ -52,6 +52,8 @@ interface OperationalHeroCardProps {
   progress?: { fraction: number; label: string } | null;
   /** Tiempo transcurrido de la pausa activa. */
   pauseElapsed?: string | null;
+  /** Hora de entrada/inicio visible en Nivel 1. */
+  startedLabel?: string | null;
 }
 
 export const OperationalHeroCard = React.memo(function OperationalHeroCard({
@@ -72,6 +74,7 @@ export const OperationalHeroCard = React.memo(function OperationalHeroCard({
   systemHealth = null,
   progress = null,
   pauseElapsed = null,
+  startedLabel = null,
 }: OperationalHeroCardProps) {
   const { colors } = useTheme();
   const language = useLanguage();
@@ -133,6 +136,12 @@ export const OperationalHeroCard = React.memo(function OperationalHeroCard({
             {destination ?? t("today.noDestination")}
           </Text>
         )}
+
+        {startedLabel ? (
+          <Text style={[styles.startedLine, { color: colors.text.secondary }]} testID="hero-started-at" numberOfLines={1}>
+            {startedLabel}
+          </Text>
+        ) : null}
 
         {/* P9/P10: tiempo domina apilado vertical, earnings línea secundaria dorada */}
         {hasTimer ? (
@@ -262,6 +271,7 @@ const styles = StyleSheet.create({
   counter: { ...FONT.caption, marginLeft: "auto" },
   destinationHit: { minHeight: TOKENS.layout.minTouchTarget, justifyContent: "center", marginBottom: TOKENS.spacing.xs },
   destinationText: { ...FONT.caption },
+  startedLine: { ...FONT.caption, marginTop: -TOKENS.spacing.xxs },
   timerStack: { marginVertical: TOKENS.spacing.lg, gap: TOKENS.spacing.xs },
   metricLabel: { ...FONT.label },
   timerValue: { ...FONT.timer },

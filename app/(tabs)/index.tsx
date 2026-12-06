@@ -26,6 +26,9 @@ import {
   SAFE_EDGES,
   ScreenScroll,
   EmptyState,
+  SessionTimeline,
+  filterHumanMilestones,
+  ledgerToTimeline,
   selectGpsExceptionKind,
   type GpsExceptionKind,
 } from "../../src/components/ui";
@@ -63,6 +66,7 @@ import {
   type HeroAction,
 } from "../../src/core/selectors";
 import { t , useLanguage } from "../../src/i18n";
+import { tLedgerIntent } from "../../src/i18n/labels";
 import { legalFlags } from "../../src/utils/companyPolicy";
 import { homeBannerSettingsTarget, homeOptionalBanners } from "../../src/onboarding/flow";
 import { formatDate, formatDuration, formatTime, wallMinutesOnOrAfter } from "../../src/utils/dateUtils";
@@ -107,6 +111,11 @@ export default function TodayScreen() {
   const uiRequests = selectUiRequests(state);
   const ledger = selectLedgerHealth(state);
   const crypto = selectCryptoHealth(state);
+  const todayLedger = useQuery(
+    () => (active ? queries.loadSessionLedger(active.id) : Promise.resolve([])),
+    [active?.id],
+    ["ledger"],
+  );
   const exitDeadline = useQuery(() => queries.exitDecisionDeadline(), [modal === "EXIT", active?.id ?? null, active?.bookkeeping.firstExitAtMs ?? null]);
 
   // H-5: el banner de cierre automático ya se vio: la clave KV se borra para que
@@ -393,6 +402,17 @@ export default function TodayScreen() {
             busy={busy}
             onPrimary={() => onGpsPrimary(gpsKind)}
             onSecondary={() => onGpsSecondary(gpsKind)}
+          />
+        ) : null}
+
+        {active ? (
+          <SessionTimeline
+            events={ledgerToTimeline(filterHumanMilestones(todayLedger.data ?? []), (e) => tLedgerIntent(e.intent))}
+            loading={todayLedger.loading}
+            compact
+            showBrandMark
+            onViewDetails={() => router.push(`/session/${active.id}`)}
+            viewDetailsLabel={t("today.viewSession")}
           />
         ) : null}
 

@@ -9,6 +9,7 @@ import type { LedgerEntry } from "../../core/contracts";
 import { t, useLanguage } from "../../i18n";
 import { formatTime } from "../../utils/dateUtils";
 import { ArrivalMark } from "../brand/ArrivalMark";
+import { PinClockMark } from "../brand/PinClockMark";
 import { LoadingState } from "./LoadingState";
 import { useMotionPreference, REDUCED_FADE_MS } from "./motion";
 
@@ -73,6 +74,28 @@ export function timelineEventTitle(entry: Pick<LedgerEntry, "intent" | "reason" 
   return fallback;
 }
 
+const HUMAN_MILESTONE_INTENTS = new Set<LedgerEntry["intent"]>([
+  "START_DAY",
+  "ARRIVAL_CONFIRMED",
+  "LUNCH_START",
+  "RESUME",
+  "TRANSFER_START",
+  "TRANSFER_CANCEL",
+  "EXIT_DETECTED",
+  "STAY_WORKING",
+  "CLOSE_DAY",
+  "AUTO_CLOSE",
+  "MANUAL_PATCH",
+  "RESOLVE_KEEP_GPS",
+  "RESOLVE_MANUAL",
+  "RESOLVE_SPLIT",
+]);
+
+/** Filtra hitos de jornada relevantes para el trabajador (oculta ruido técnico en Hoy). */
+export function filterHumanMilestones(entries: readonly LedgerEntry[]): LedgerEntry[] {
+  return entries.filter((e) => HUMAN_MILESTONE_INTENTS.has(e.intent));
+}
+
 export function ledgerToTimeline(entries: LedgerEntry[], labelFor: (e: LedgerEntry) => string): TimelineEvent[] {
   return entries.map((e) => ({
     id: String(e.id),
@@ -109,9 +132,14 @@ interface SessionTimelineProps {
   compact?: boolean;
   /** Empieza expandido. Por defecto false. */
   defaultExpanded?: boolean;
+  /** Muestra el isotipo compacto de marca junto al título. */
+  showBrandMark?: boolean;
+  /** Enlace directo al detalle completo (/session/[id]). */
+  onViewDetails?: () => void;
+  viewDetailsLabel?: string;
 }
 
-export function SessionTimeline({ events, title, emptyText, loading = false, inset = false, compact = true, defaultExpanded = false }: SessionTimelineProps) {
+export function SessionTimeline({ events, title, emptyText, loading = false, inset = false, compact = true, defaultExpanded = false, showBrandMark = false, onViewDetails, viewDetailsLabel }: SessionTimelineProps) {
   const { colors } = useTheme();
   useLanguage();
   const reduceMotion = useMotionPreference();
@@ -139,11 +167,26 @@ export function SessionTimeline({ events, title, emptyText, loading = false, ins
     <View
       style={[styles.timelineBlock, inset && styles.inset, { backgroundColor: colors.surface }]}
     >
-      <Text
-        style={[styles.sectionTitle, { color: colors.text.primary }]}
-      >
-        {title ?? t("session.activityTitle")}
-      </Text>
+      <View style={styles.headerRow}>
+        <View style={styles.titleLeft}>
+          {showBrandMark ? <PinClockMark size={ICON.sm} /> : null}
+          <Text style={[styles.sectionTitle, styles.sectionTitleFlex, { color: colors.text.primary }]}>
+            {title ?? t("session.activityTitle")}
+          </Text>
+        </View>
+        {onViewDetails && viewDetailsLabel ? (
+          <Pressable
+            onPress={onViewDetails}
+            accessibilityRole="link"
+            hitSlop={8}
+            style={styles.detailsLink}
+            testID="timeline-view-details"
+          >
+            <Text style={[styles.detailsLinkText, { color: colors.goldText }]}>{viewDetailsLabel}</Text>
+            <Ionicons name="chevron-forward" size={ICON.xs} color={colors.goldText} />
+          </Pressable>
+        ) : null}
+      </View>
 
       {loading && events.length === 0 ? (
         <LoadingState />
@@ -249,7 +292,12 @@ const styles = StyleSheet.create({
     borderRadius: TOKENS.radius.lg,
     marginBottom: TOKENS.spacing.xl,
   },
-  sectionTitle: { ...FONT.h3, marginBottom: TOKENS.spacing.md },
+  headerRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
+  titleLeft: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.xs, flex: 1 },
+  sectionTitle: { ...FONT.h3 },
+  sectionTitleFlex: { flexShrink: 1 },
+  detailsLink: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.xxs },
+  detailsLinkText: { ...FONT.caption, fontWeight: "600" },
   emptyText: { ...FONT.bodySmall, fontStyle: "italic" },
   timeline: { marginTop: TOKENS.spacing.sm },
   timelineNode: {

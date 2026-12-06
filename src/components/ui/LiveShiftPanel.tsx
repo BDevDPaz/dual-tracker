@@ -90,6 +90,11 @@ export function LiveShiftPanel({
           : t("today.noLocation"),
     status: hasLocationTracking ? healthDesc.status : "UNCHECKED",
   };
+  const startedLabel = active
+    ? active.actualStartAtMs != null
+      ? t("today.arrivedAt", { time: formatTime(active.actualStartAtMs) })
+      : t("today.startedAt", { time: formatTime(active.declaredStartAtMs) })
+    : null;
   const pauseElapsed =
     ui.state === "PAUSADA"
       ? t("today.pauseElapsed", { time: formatDuration(selectLunchElapsedMs(state, nowMs)) })
@@ -114,6 +119,7 @@ export function LiveShiftPanel({
         progress={progress}
         systemHealth={systemHealth}
         pauseElapsed={pauseElapsed}
+        startedLabel={startedLabel}
       />
       {gpsAsync ? (
         <View

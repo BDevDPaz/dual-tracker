@@ -68,4 +68,10 @@ describe("OperationalHeroCard", () => {
       setLanguage("es");
     }
   });
+
+  test("startedLabel muestra la hora de entrada o inicio en Nivel 1", () => {
+    mockDims.mockReturnValue({ width: 390, height: 800, scale: 2, fontScale: 1 });
+    render(<OperationalHeroCard {...props("ACTIVA")} startedLabel="Entrada 06:40 PM" />);
+    expect(screen.getByTestId("hero-started-at")).toHaveTextContent("Entrada 06:40 PM");
+  });
 });

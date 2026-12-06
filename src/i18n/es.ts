@@ -217,6 +217,9 @@ export const es = {
   },
   today: {
     noDestination: "Sin destino",
+    arrivedAt: "Entrada {{time}}",
+    startedAt: "Inicio {{time}}",
+    viewSession: "Ver detalle",
     summaryTitle: "Resumen del día",
     netHours: "Horas registradas",
     elapsed: "Tiempo transcurrido",
