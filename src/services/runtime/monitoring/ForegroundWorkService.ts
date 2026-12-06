@@ -39,6 +39,7 @@ let lastFailureKey: string | null = null;
 let appliedBody: string | null = null;
 /** Causa del texto. Un cambio de idioma no la mueve: hace falta relabel. */
 let appliedCue: string | null = null;
+let syncChain: Promise<unknown> = Promise.resolve();
 
 export type ForegroundSyncReason = "NOT_REQUIRED" | "UNCHANGED" | "STARTED" | "BACKGROUND_DENIED" | "START_FAILED";
 
@@ -125,7 +126,18 @@ export const ForegroundWorkService = {
    * `relabel` reinicia la notificación persistente para aplicar el idioma
    * activo (el texto queda fijado al arrancar el FGS).
    */
-  async sync(
+  sync(
+    status: SessionRecordStatus | "NO_INICIADA",
+    mode: TraceMode,
+    opts?: { relabel?: boolean; battery?: number | null; notice?: ForegroundNotice | null },
+  ): Promise<ForegroundSyncResult> {
+    const run = () => ForegroundWorkService._syncOnce(status, mode, opts);
+    const next = syncChain.then(run, run);
+    syncChain = next.catch(() => undefined);
+    return next;
+  },
+
+  async _syncOnce(
     status: SessionRecordStatus | "NO_INICIADA",
     mode: TraceMode,
     opts?: { relabel?: boolean; battery?: number | null; notice?: ForegroundNotice | null },
@@ -185,7 +197,14 @@ export const ForegroundWorkService = {
       return { status: "running", reason: "STARTED", errorName: null };
     } catch (error) {
       const errorName = errorNameOf(error);
-      LoggingService.log("ROJO", "ERROR_CRITICO", "ERROR", "No se pudo iniciar el servicio en primer plano", serializeError(error));
+      const key = `START_FAILED:${errorName}`;
+      if (lastFailureKey !== key) {
+        LoggingService.log("ROJO", "ERROR_CRITICO", "ERROR", "No se pudo iniciar el servicio en primer plano", {
+          error: serializeError(error),
+          status,
+          mode,
+        });
+      }
       await recordStartFailure("START_FAILED", errorName);
       return { status: "stopped", reason: "START_FAILED", errorName };
     }
@@ -206,5 +225,6 @@ export const ForegroundWorkService = {
     lastFailureKey = null;
     appliedBody = null;
     appliedCue = null;
+    syncChain = Promise.resolve();
   },
 };
