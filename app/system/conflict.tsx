@@ -11,7 +11,7 @@
 import { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { useNavigation, useRouter } from "expo-router";
-import { ConfirmActionModal } from "../../src/components/modals";
+import { ConfirmActionModal, EditSessionModal } from "../../src/components/modals";
 import { Button, Card, DetailRow, EmptyState, GroupedCard, Input, IntegrityBadge, ModalShell, SAFE_EDGES, ScreenScroll } from "../../src/components/ui";
 import { useFormFocusChain } from "../../src/components/ui/formChain";
 import { FORM_FIELDS } from "../../src/components/ui/formFields";
@@ -19,7 +19,7 @@ import { TOKENS, FONT } from "../../src/constants/theme";
 import { useTheme } from "../../src/context/ThemeContext";
 import { useAutoRefresh, useBusyAction, useClock, usePullToRefresh, useWorkTracker } from "../../src/core/hooks";
 import { deferConflictForSession } from "../../src/core/conflictDefer";
-import { selectConflictViews, type ConflictView } from "../../src/core/selectors";
+import { selectConflictViews, selectSettings, type ConflictView } from "../../src/core/selectors";
 import { t , useLanguage } from "../../src/i18n";
 import { tReviewReason } from "../../src/i18n/labels";
 import { formatCurrency, formatDate, formatTime } from "../../src/utils/dateUtils";
@@ -65,7 +65,7 @@ export default function ConflictScreen() {
     <>
       <ScreenScroll edges={SAFE_EDGES.stack} refreshControl={refreshControl}>
         {views.map((v) => (
-          <ConflictCard key={v.session.id} view={v} onOpenSession={() => router.push(`/session/${v.session.id}`)} />
+          <ConflictCard key={v.session.id} view={v} nowMs={nowMs} onOpenSession={() => router.push(`/session/${v.session.id}`)} />
         ))}
         <Button label={t("conflict.later")} variant="ghost" onPress={later} />
       </ScreenScroll>
@@ -81,13 +81,19 @@ export default function ConflictScreen() {
   );
 }
 
-function ConflictCard({ view, onOpenSession }: { view: ConflictView; onOpenSession: () => void }) {
+function ConflictCard({ view, nowMs, onOpenSession }: { view: ConflictView; nowMs: number; onOpenSession: () => void }) {
   const { colors } = useTheme();
-  const { emit } = useWorkTracker();
+  const { state, emit, queries } = useWorkTracker();
+  const settings = selectSettings(state);
   const [note, setNote] = useState(view.session.bookkeeping.manualNote ?? "");
+  const [editOpen, setEditOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<"KEEP_GPS" | "MANUAL" | "SPLIT" | null>(null);
   const { busy, run: guard } = useBusyAction();
   const chain = useFormFocusChain(FORM_FIELDS.conflictNote);
+  useEffect(() => {
+    const savedNote = view.session.bookkeeping.manualNote?.trim() ?? "";
+    if (savedNote && note.trim().length === 0) setNote(savedNote);
+  }, [view.session.bookkeeping.manualNote, note]);
   const range = (r: { startAtMs: number; endAtMs: number | null } | null) =>
     r ? `${formatTime(r.startAtMs)} – ${r.endAtMs ? formatTime(r.endAtMs) : "…"}` : "—";
 
@@ -139,13 +145,30 @@ function ConflictCard({ view, onOpenSession }: { view: ConflictView; onOpenSessi
       </GroupedCard>
 
       <Input {...chain.props("note")} placeholder={t("conflict.notePlaceholder")} value={note} onChangeText={setNote} multiline />
-      <Button label={t("conflict.keepGps")} disabled={busy || !view.factA} onPress={() => setPendingAction("KEEP_GPS")} />
-      <Button
-        label={t("conflict.acceptManual")}
-        variant="secondary"
-        disabled={busy || note.trim().length === 0}
-        onPress={() => setPendingAction("MANUAL")}
-      />
+      <Button label={t("conflict.keepGps")} disabled={busy} onPress={() => setPendingAction("KEEP_GPS")} />
+      {view.factA === null ? (
+        <Button
+          label={t("conflict.acceptManual")}
+          variant="secondary"
+          disabled={busy}
+          onPress={() => setEditOpen(true)}
+        />
+      ) : (
+        <>
+          <Button
+            label={t("conflict.applyManual")}
+            variant="secondary"
+            disabled={busy || note.trim().length === 0}
+            onPress={() => setPendingAction("MANUAL")}
+          />
+          <Button
+            label={t("conflict.editTime")}
+            variant="ghost"
+            disabled={busy}
+            onPress={() => setEditOpen(true)}
+          />
+        </>
+      )}
       {view.canSplit ? (
         <Button
           label={t("conflict.split")}
@@ -154,6 +177,31 @@ function ConflictCard({ view, onOpenSession }: { view: ConflictView; onOpenSessi
           onPress={() => setPendingAction("SPLIT")}
         />
       ) : null}
+      <EditSessionModal
+        visible={editOpen}
+        session={view.session}
+        busy={busy}
+        rates={{ hourlyRate: settings.profile.hourlyRate, overtimeMultiplier: settings.company.overtimeMultiplier }}
+        company={settings.company}
+        nowMs={nowMs}
+        onCancel={() => setEditOpen(false)}
+        checkOverlap={queries.checkOverlap}
+        currentNote={note.trim() || view.session.bookkeeping.manualNote || undefined}
+        onSave={(p) => {
+          void run({
+            type: "PATCH_SESSION",
+            sessionId: view.session.id,
+            declaredStartAtMs: p.declaredStartAtMs,
+            endAtMs: p.endAtMs,
+            note: p.note,
+          }).then((res) => {
+            if (res && typeof res === "object" && "ok" in res && res.ok) {
+              setEditOpen(false);
+              if (p.note.trim()) setNote(p.note.trim());
+            }
+          });
+        }}
+      />
       <ConfirmActionModal
         visible={pendingAction !== null}
         title={pendingAction === "SPLIT" ? t("conflict.splitTitle") : t("conflict.resolveConfirmTitle")}

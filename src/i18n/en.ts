@@ -1067,6 +1067,8 @@ export const en: Dictionary = {
     payrollImpact: "Estimated payroll impact",
     keepGps: "It's correct",
     acceptManual: "Correct the time",
+    applyManual: "Accept manual edit",
+    editTime: "Edit hours",
     resolveConfirmTitle: "Confirm resolution",
     resolveKeepGpsBody: "GPS times will be kept and the conflict will be resolved.",
     resolveManualBody: "Manual times with your justification will be applied and the conflict will be resolved.",
