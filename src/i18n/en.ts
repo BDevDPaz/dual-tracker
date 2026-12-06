@@ -842,6 +842,7 @@ export const en: Dictionary = {
       email: "Enter a valid email, like name@company.com.",
     },
     adminUnsaved: "The admin zone locked with unsaved changes. They are still here: enter the PIN and tap Save.",
+    discardAdminChanges: "Discard admin changes",
     profile: "Work profile",
     monitoring: "Monitoring",
     traceMode: "Trail mode",
