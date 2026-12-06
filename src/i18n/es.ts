@@ -1065,6 +1065,8 @@ export const es = {
     payrollImpact: "Impacto estimado en nómina",
     keepGps: "Es correcta",
     acceptManual: "Corregir hora",
+    applyManual: "Aceptar ajuste manual",
+    editTime: "Editar horario",
     resolveConfirmTitle: "Confirmar resolución",
     resolveKeepGpsBody: "Se conservarán las horas del GPS y se cerrará el conflicto.",
     resolveManualBody: "Se aplicará el horario manual con tu justificación y se cerrará el conflicto.",
