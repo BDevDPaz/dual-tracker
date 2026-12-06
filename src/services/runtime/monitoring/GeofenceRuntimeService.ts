@@ -99,6 +99,24 @@ interface RegionSpec {
 let lastProcessed: { sessionId: number; siteId: number; type: "ENTER" | "EXIT"; atMs: number } | null = null;
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 let registeredKey: string | null = null;
+let startChain: Promise<boolean> = Promise.resolve(false);
+let arrivalInFlightSessionId: number | null = null;
+
+async function dispatchArrivalOnce(sessionId: number, fact: SpatialFact) {
+  if (arrivalInFlightSessionId === sessionId) {
+    return { ok: false as const, code: "ARRIVAL_IN_FLIGHT" };
+  }
+  const latest = await PersistenceService.getSession(sessionId);
+  if (!latest || (latest.domainStatus !== "ESPERANDO" && latest.domainStatus !== "TRASLADO")) {
+    return { ok: false as const, code: "ALREADY_ARRIVED" };
+  }
+  arrivalInFlightSessionId = sessionId;
+  try {
+    return await SessionEngineService.dispatch({ type: "ARRIVAL_CONFIRMED", fact }, "GEOFENCE");
+  } finally {
+    if (arrivalInFlightSessionId === sessionId) arrivalInFlightSessionId = null;
+  }
+}
 
 export function geofenceIdentifier(sessionId: number, siteId: number): string {
   return `SESSION_${sessionId}_SITE_${siteId}`;
@@ -339,7 +357,7 @@ async function consumeArrivalHold(session: SessionRecord, siteId: number, kind: 
     return { action: "waiting" };
   }
   await PersistenceService.deleteKv(KV_KEYS.ARRIVAL_DWELL);
-  const r = await SessionEngineService.dispatch({ type: "ARRIVAL_CONFIRMED", fact: pending.fact }, "GEOFENCE");
+  const r = await dispatchArrivalOnce(session.id, pending.fact);
   if (r.ok) await NotificationService.notifyArrivalRegistered(session.id, formatTime(pending.fact.timestampMs)).catch(() => {});
   await appendGeofenceDiag({
     kind,
@@ -433,7 +451,7 @@ async function commitArrival(
     await rememberArrivalHold(session, fact, kind);
     return false;
   }
-  const r = await SessionEngineService.dispatch({ type: "ARRIVAL_CONFIRMED", fact }, "GEOFENCE");
+  const r = await dispatchArrivalOnce(session.id, fact);
   if (r.ok) await NotificationService.notifyArrivalRegistered(session.id, formatTime(fact.timestampMs)).catch(() => {});
   await appendGeofenceDiag({
     kind,
@@ -641,7 +659,14 @@ async function maybeNotifyOffsite(session: SessionRecord, fix: Fix, target: Targ
 
 export const GeofenceRuntimeService = {
   /** Arranca la geocerca del sitio objetivo y, en sitio o en salida, la de los demás destinos. */
-  async startMonitoring(sessionId: number, siteId: number): Promise<boolean> {
+  startMonitoring(sessionId: number, siteId: number): Promise<boolean> {
+    const run = () => GeofenceRuntimeService._startMonitoringOnce(sessionId, siteId);
+    const next = startChain.then(run, run);
+    startChain = next.catch(() => false);
+    return next;
+  },
+
+  async _startMonitoringOnce(sessionId: number, siteId: number): Promise<boolean> {
     const site = await PersistenceService.getSite(siteId);
     if (!site || !isValidCoordinate(site.targetLat, site.targetLon)) {
       LoggingService.log("AMARILLO", "UBICACION", "WARN", "geocerca no iniciada: sitio sin coordenadas", { siteId });
@@ -892,7 +917,7 @@ export const GeofenceRuntimeService = {
           await rememberArrivalHold(session, fact, "ENTER");
           return;
         }
-        const r = await SessionEngineService.dispatch({ type: "ARRIVAL_CONFIRMED", fact }, "GEOFENCE");
+        const r = await dispatchArrivalOnce(session.id, fact);
         if (r.ok) await NotificationService.notifyArrivalRegistered(session.id, formatTime(fact.timestampMs)).catch(() => {});
         await appendGeofenceDiag({
           kind: "ENTER",
