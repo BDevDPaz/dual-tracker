@@ -219,6 +219,9 @@ export const en: Dictionary = {
   },
   today: {
     noDestination: "No job site",
+    arrivedAt: "Arrived {{time}}",
+    startedAt: "Started {{time}}",
+    viewSession: "View details",
     summaryTitle: "Today's summary",
     netHours: "Hours recorded",
     elapsed: "Elapsed time",
