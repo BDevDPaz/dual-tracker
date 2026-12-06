@@ -108,21 +108,27 @@ function ConflictCard({ view, onOpenSession }: { view: ConflictView; onOpenSessi
       </View>
       <Text style={[styles.caption, { color: colors.text.muted }]}>{tReviewReason(view.reason)}</Text>
       <GroupedCard>
-        <DetailRow icon="locate-outline" iconTone="info" title={t("conflict.factA")} value={range(view.factA)} />
+        {view.factA !== null ? (
+          <DetailRow icon="locate-outline" iconTone="info" title={t("conflict.factA")} value={range(view.factA)} />
+        ) : null}
         <DetailRow icon="create-outline" iconTone="warning" title={t("conflict.factB")} value={range(view.factB)} />
-        <DetailRow
-          icon="swap-horizontal-outline"
-          iconTone="neutral"
-          title={t("conflict.diff")}
-          value={view.diffMinutes !== null ? `${view.diffMinutes > 0 ? "+" : ""}${view.diffMinutes} ${t("common.minutes")}` : "—"}
-        />
-        <DetailRow
-          icon="cash-outline"
-          iconTone="primary"
-          title={t("conflict.payrollImpact")}
-          value={view.payrollImpact !== null ? formatCurrency(view.payrollImpact) : "—"}
-          valueTone="primary"
-        />
+        {view.diffMinutes !== null ? (
+          <DetailRow
+            icon="swap-horizontal-outline"
+            iconTone="neutral"
+            title={t("conflict.diff")}
+            value={`${view.diffMinutes > 0 ? "+" : ""}${view.diffMinutes} ${t("common.minutes")}`}
+          />
+        ) : null}
+        {view.payrollImpact !== null ? (
+          <DetailRow
+            icon="cash-outline"
+            iconTone="primary"
+            title={t("conflict.payrollImpact")}
+            value={formatCurrency(view.payrollImpact)}
+            valueTone="primary"
+          />
+        ) : null}
         <DetailRow
           icon="open-outline"
           iconTone="primary"
