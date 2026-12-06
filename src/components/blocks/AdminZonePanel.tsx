@@ -91,6 +91,7 @@ interface AdminZonePanelProps {
   run: <T>(fn: () => Promise<T> | T) => Promise<T | undefined>;
   canSave: boolean;
   onSave: () => Promise<unknown>;
+  onDiscardAdminChanges?: () => void;
 }
 
 function formatCountdown(ms: number): string {
@@ -108,6 +109,7 @@ export function AdminZonePanel({
   run,
   canSave,
   onSave,
+  onDiscardAdminChanges,
 }: AdminZonePanelProps) {
   useLanguage();
   const { colors } = useTheme();
@@ -209,9 +211,19 @@ export function AdminZonePanel({
         <>
           <Card style={styles.card}>
             {adminUnsaved ? (
-              <Text style={[styles.hint, { color: colors.statusText.warning }]} testID="settings-admin-unsaved">
-                {t("settings.adminUnsaved")}
-              </Text>
+              <>
+                <Text style={[styles.hint, { color: colors.statusText.warning }]} testID="settings-admin-unsaved">
+                  {t("settings.adminUnsaved")}
+                </Text>
+                {onDiscardAdminChanges ? (
+                  <Button
+                    label={t("settings.discardAdminChanges")}
+                    variant="ghost"
+                    size="sm"
+                    onPress={onDiscardAdminChanges}
+                  />
+                ) : null}
+              </>
             ) : null}
             <View style={styles.lockHeader}>
               <View style={[styles.lockBadge, { backgroundColor: colors.surfaceElevated }]}>

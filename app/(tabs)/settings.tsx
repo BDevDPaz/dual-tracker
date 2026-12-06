@@ -155,7 +155,14 @@ export default function SettingsScreen() {
   const { busy, run } = useBusyAction();
 
   const seen = useRef(initial);
+  const resetAfterSaveRef = useRef(false);
   useEffect(() => {
+    if (resetAfterSaveRef.current) {
+      resetAfterSaveRef.current = false;
+      setDraft(initial);
+      seen.current = initial;
+      return;
+    }
     const base = seen.current;
     setDraft((prev) => {
       const next: SettingsDraft = { ...initial };
@@ -168,6 +175,16 @@ export default function SettingsScreen() {
     });
     seen.current = initial;
   }, [initial]);
+
+  const discardAdminChanges = () => {
+    setDraft((prev) => {
+      const next = { ...prev };
+      for (const k of ADMIN_DRAFT_KEYS) {
+        (next as Record<keyof SettingsDraft, SettingsDraft[keyof SettingsDraft]>)[k] = initial[k];
+      }
+      return next;
+    });
+  };
 
   const set = <K extends keyof SettingsDraft>(k: K, v: SettingsDraft[K]) => setDraft((d) => ({ ...d, [k]: v }));
   const dirty = (Object.keys(draft) as (keyof SettingsDraft)[]).some((k) => !sameDraftValue(draft[k], initial[k]));
@@ -240,7 +257,11 @@ export default function SettingsScreen() {
         scheduledShiftStartHHmm: scheduledStartTrimmed || null,
       };
     }
-    return run(() => emit({ type: "SAVE_SETTINGS", patch }));
+    const res = await run(() => emit({ type: "SAVE_SETTINGS", patch }));
+    if (res && typeof res === "object" && "ok" in res && (res as { ok: boolean }).ok) {
+      resetAfterSaveRef.current = true;
+    }
+    return res;
   };
 
   const profileChain = useFormFocusChain(FORM_FIELDS.settingsProfile, {
@@ -266,9 +287,18 @@ export default function SettingsScreen() {
         dirty ? (
           <>
             {adminUnsaved ? (
-              <Text style={[styles.hint, { color: colors.statusText.warning }]} testID="settings-footer-admin-unsaved">
-                {t("settings.adminUnsaved")}
-              </Text>
+              <>
+                <Text style={[styles.hint, { color: colors.statusText.warning }]} testID="settings-footer-admin-unsaved">
+                  {t("settings.adminUnsaved")}
+                </Text>
+                <Button
+                  label={t("settings.discardAdminChanges")}
+                  variant="ghost"
+                  size="sm"
+                  testID="settings-discard-admin-changes"
+                  onPress={discardAdminChanges}
+                />
+              </>
             ) : null}
             <PrimaryButton label={t("common.save")} disabled={!canSave} isLoading={busy} onPress={() => void onSave()} />
           </>
@@ -651,6 +681,7 @@ export default function SettingsScreen() {
             run={run}
             canSave={canSave}
             onSave={onSave}
+            onDiscardAdminChanges={discardAdminChanges}
           />
         </Section>
       )}

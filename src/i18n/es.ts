@@ -840,6 +840,7 @@ export const es = {
       email: "Escribe un correo válido, como nombre@empresa.com.",
     },
     adminUnsaved: "La zona de administración se cerró con cambios sin guardar. Siguen aquí: introduce el PIN y pulsa Guardar.",
+    discardAdminChanges: "Descartar cambios de admin",
     profile: "Perfil laboral",
     monitoring: "Monitoreo",
     traceMode: "Modo de rastro",

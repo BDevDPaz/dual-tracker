@@ -174,4 +174,47 @@ describe("Ajustes · zona de administración", () => {
     });
     await waitFor(async () => expect((await SettingsService.load()).company.employerName).toBe("Leon's Electrical"));
   });
+
+  test("TP-5: guardar con normalización + bloquear no traba Trabajador, y descartar libera el bloqueo sin recargar", async () => {
+    await openAdmin();
+    renderScreen();
+    fireEvent.press(await screen.findByText(t("settings.tabs.admin")));
+    fireEvent.changeText(await screen.findByDisplayValue("25"), "25.00");
+    fireEvent.changeText(field(t("settings.employerName")), "  Acme Corp  ");
+    await act(async () => {
+      fireEvent.press(saveButton());
+    });
+    await waitFor(async () => expect((await SettingsService.load()).profile.hourlyRate).toBe(25));
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, BUSY_HOLD_MS + 50));
+    });
+
+    // Bloquear y cambiar a Trabajador: no debe quedar ningún adminUnsaved fantasma.
+    await act(async () => {
+      fireEvent.press(screen.getByText(t("settings.lock")));
+    });
+    fireEvent.press(screen.getByText(t("settings.tabs.worker")));
+    expect(screen.queryByTestId("settings-footer-admin-unsaved")).toBeNull();
+
+    // Si sí queda un cambio admin sin guardar al bloquear, Trabajador permite descartarlo y guardar su perfil.
+    fireEvent.press(screen.getByText(t("settings.tabs.admin")));
+    await act(async () => {
+      expect((await SecurityService.unlock("123456")).ok).toBe(true);
+    });
+    fireEvent.changeText(await screen.findByLabelText(t("settings.employerName")), "Sin Guardar");
+    await act(async () => {
+      fireEvent.press(screen.getByText(t("settings.lock")));
+    });
+    fireEvent.press(screen.getByText(t("settings.tabs.worker")));
+    fireEvent.changeText(await screen.findByLabelText(t("onboarding.employeeName")), "Byron De Paz");
+    expect(screen.getByTestId("settings-footer-admin-unsaved")).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId("settings-discard-admin-changes"));
+    expect(screen.queryByTestId("settings-footer-admin-unsaved")).toBeNull();
+    await act(async () => {
+      fireEvent.press(saveButton());
+    });
+    await waitFor(async () => expect((await SettingsService.load()).profile.employeeName).toBe("Byron De Paz"));
+    expect((await SettingsService.load()).company.employerName).toBe("Acme Corp");
+  });
 });
