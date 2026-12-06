@@ -107,4 +107,22 @@ describe("ForegroundWorkService", () => {
     expect(await ForegroundWorkService.sync("TRASLADO", "PERIMETER")).toMatchObject({ status: "stopped", reason: "BACKGROUND_DENIED" });
     expect(LocationMock.__state.locationUpdates.size).toBe(0);
   });
+
+  test("llamadas concurrentes a sync se serializan y solo arrancan FGS una vez", async () => {
+    const Location = require("expo-location") as typeof import("expo-location");
+    const spy = jest.spyOn(Location, "startLocationUpdatesAsync");
+    try {
+      const results = await Promise.all([
+        ForegroundWorkService.sync("ACTIVA", "BREADCRUMB"),
+        ForegroundWorkService.sync("ACTIVA", "BREADCRUMB"),
+        ForegroundWorkService.sync("ACTIVA", "BREADCRUMB"),
+      ]);
+      expect(results[0]).toMatchObject({ status: "running", reason: "STARTED" });
+      expect(results[1]).toMatchObject({ status: "running", reason: "UNCHANGED" });
+      expect(results[2]).toMatchObject({ status: "running", reason: "UNCHANGED" });
+      expect(spy).toHaveBeenCalledTimes(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });

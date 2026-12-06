@@ -192,10 +192,10 @@ export const LoggingService = {
 
     if (__DEV__) {
       const msg = `[${full.timestampStr}] ${ICONS[entry.color]} [${entry.category}] ${entry.message}`;
-      const meta = entry.metadata === undefined ? "" : entry.metadata;
-      if (entry.severity === "ERROR") console.error(msg, meta);
-      else if (entry.severity === "WARN") console.warn(msg, meta);
-      else console.log(msg, meta);
+      const hasMeta = entry.metadata !== undefined && entry.metadata !== null && entry.metadata !== "null";
+      const logFn = entry.severity === "ERROR" ? console.error : entry.severity === "WARN" ? console.warn : console.log;
+      if (hasMeta) logFn(msg, entry.metadata);
+      else logFn(msg);
     }
 
     if (db) void writeSystem(full);
