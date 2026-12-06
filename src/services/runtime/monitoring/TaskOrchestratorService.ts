@@ -183,10 +183,11 @@ export const TaskOrchestratorService = {
     if (!appStateSub) {
       appStateSub = AppState.addEventListener("change", (s: AppStateStatus) => {
         if (s === "active") {
+          // Refresca el reflejo UI de inmediato sin bloquearse tras recoverMonitoring/FGS.
+          onForeground();
           void (async () => {
-            await recoverMonitoring("foreground");
-            await TaskOrchestratorService.heartbeat();
-            onForeground();
+            await recoverMonitoring("foreground").catch(() => {});
+            await TaskOrchestratorService.heartbeat().catch(() => {});
           })();
         }
       });
