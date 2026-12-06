@@ -166,7 +166,7 @@ async function onForeground(): Promise<void> {
   // Primero el reflejo: una tarea headless pudo cerrar la jornada o anotar
   // un EXIT mientras la UI estaba suspendida. Si no, la deriva de reloj
   // actuaría sobre una sesión que ya no está abierta.
-  await refreshMirror().catch(() => {});
+  await refreshMirror({ force: true }).catch(() => {});
   await observeClock("FOREGROUND").catch(() => {});
   const drift = TimeAuthorityService.isDriftExceeded();
   if (drift && Store.getState().sessions.activeSessionId !== null) {

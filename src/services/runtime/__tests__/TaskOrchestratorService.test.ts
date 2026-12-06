@@ -76,4 +76,23 @@ describe("TaskOrchestratorService", () => {
     await TaskOrchestratorService.scheduleExitDecision(7, 1000, 30 * MIN);
     expect(await PersistenceService.getKv("runtime.exit_decision")).toEqual({ sessionId: 7, firstExitAtMs: 1000, deadlineMs: time.now() + 30 * MIN });
   });
+
+  test("startForegroundLoop llama onForeground al instante al pasar a active sin esperar recuperación", async () => {
+    const { AppState } = require("react-native") as typeof import("react-native");
+    let listener: ((s: string) => void) | null = null;
+    const spy = jest.spyOn(AppState, "addEventListener").mockImplementation((_ev, cb) => {
+      listener = cb as (s: string) => void;
+      return { remove: jest.fn() };
+    });
+    const onForeground = jest.fn();
+    TaskOrchestratorService.startForegroundLoop(onForeground);
+    try {
+      expect(listener).not.toBeNull();
+      listener!("active");
+      expect(onForeground).toHaveBeenCalledTimes(1);
+    } finally {
+      TaskOrchestratorService.stopForegroundLoop();
+      spy.mockRestore();
+    }
+  });
 });
