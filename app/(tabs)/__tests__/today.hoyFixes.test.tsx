@@ -124,6 +124,24 @@ describe("Hoy · H-2b texto de EXTEND (T-7)", () => {
   });
 });
 
+describe("Hoy · REM-04 sugerencia de traslado", () => {
+  test("muestra tarjeta de traslado sugerido y al ignorar la oculta sin mutar sitio", async () => {
+    const { siteA, siteB } = await seedWorld();
+    const s = await startAndArrive(siteA);
+    act(() => {
+      StoreActions.uiRequest({
+        transferSuggestion: { sessionId: s.id, toSiteId: siteB, toSiteAlias: "Sitio B", detectedAtMs: time.now() },
+      });
+    });
+    renderToday();
+    expect(screen.getByTestId("transfer-suggestion-card")).toBeTruthy();
+    expect(screen.getByText(t("today.transferSuggestTitle", { site: "Sitio B" }))).toBeTruthy();
+    fireEvent.press(screen.getByText(t("today.transferSuggestDismiss")));
+    await waitFor(() => expect(screen.queryByTestId("transfer-suggestion-card")).toBeNull(), { timeout: 4000 });
+    expect((await PersistenceService.getSession(s.id))?.siteId).toBe(siteA);
+  });
+});
+
 describe("Hoy · H-17 hora de nueva revisión (T-8)", () => {
   test("la hoja EXIT usa el plazo guardado (programación + exitDecisionWindowMs), no firstExit + 15 min", async () => {
     const { siteA } = await seedWorld();

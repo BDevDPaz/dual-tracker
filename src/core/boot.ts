@@ -225,6 +225,30 @@ export function boot(): Promise<void> {
       }
       const autoCloseBanner = await PersistenceService.getKv<string>(KV_KEYS.AUTO_CLOSE_BANNER).catch(() => null);
       if (typeof autoCloseBanner === "string" && autoCloseBanner) StoreActions.uiRequest({ autoCloseBanner });
+      const transferSuggestion = await PersistenceService.getKv<{
+        sessionId: number;
+        toSiteId: number;
+        toSiteAlias: string;
+        detectedAtMs: number;
+        dismissedAtMs?: number | null;
+      }>(KV_KEYS.TRANSFER_SUGGESTION).catch(() => null);
+      if (
+        transferSuggestion &&
+        open &&
+        transferSuggestion.sessionId === open.id &&
+        !transferSuggestion.dismissedAtMs &&
+        (open.domainStatus === "ACTIVA" || open.domainStatus === "SALIDA") &&
+        transferSuggestion.toSiteId !== open.siteId
+      ) {
+        StoreActions.uiRequest({
+          transferSuggestion: {
+            sessionId: transferSuggestion.sessionId,
+            toSiteId: transferSuggestion.toSiteId,
+            toSiteAlias: transferSuggestion.toSiteAlias,
+            detectedAtMs: transferSuggestion.detectedAtMs,
+          },
+        });
+      }
 
       const supervision = await RuntimeSupervisor.run("boot", {
         runRecovery: async () => {

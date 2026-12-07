@@ -46,6 +46,10 @@ export const NOTIFICATION_ACTIONS = {
   FINISH_SHIFT: "ACTION_FINISH_SHIFT",
   /** DT-06: confirma el inicio efectivo tras llegada temprana. */
   CONFIRM_WORK_START: "ACTION_CONFIRM_WORK_START",
+  /** REM-04: confirma traslado sugerido al detectar entrada en otro sitio. */
+  TRANSFER_SUGGEST_CONFIRM: "ACTION_TRANSFER_SUGGEST_CONFIRM",
+  /** REM-04: ignora la sugerencia de traslado. */
+  TRANSFER_SUGGEST_DISMISS: "ACTION_TRANSFER_SUGGEST_DISMISS",
 } as const;
 
 export const NOTIFICATION_CATEGORIES = {
@@ -63,6 +67,7 @@ export const NOTIFICATION_CATEGORIES = {
   OFFSITE: "CATEGORY_OFFSITE",
   RETURN_OR_FINISH: "CATEGORY_RETURN_OR_FINISH",
   EARLY_ARRIVAL_START: "CATEGORY_EARLY_ARRIVAL_START",
+  TRANSFER_SUGGESTION: "CATEGORY_TRANSFER_SUGGESTION",
 } as const;
 
 export const NOTIFICATION_CHANNELS = {

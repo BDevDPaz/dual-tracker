@@ -315,7 +315,11 @@ export type ViewIntent =
    * AUTO_CLOSE_BANNER para que no vuelva en cada arranque en frío. Con
    * `dismiss`, además se quita de la pantalla.
    */
-  | { type: "AUTO_CLOSE_BANNER_SEEN"; dismiss?: boolean };
+  | { type: "AUTO_CLOSE_BANNER_SEEN"; dismiss?: boolean }
+  /** REM-04: confirma el traslado sugerido al entrar en otro sitio guardado. */
+  | { type: "CONFIRM_SUGGESTED_TRANSFER"; sessionId: number; toSiteId: number }
+  /** REM-04: ignora la sugerencia de traslado actual (aplica cooldown). */
+  | { type: "DISMISS_TRANSFER_SUGGESTION"; sessionId: number; toSiteId: number };
 
 export type ViewIntentType = ViewIntent["type"];
 
