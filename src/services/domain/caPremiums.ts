@@ -12,7 +12,8 @@ export const FIRST_MEAL_NOTICE_MIN = 270;
 export const SECOND_MEAL_AFTER_MIN = 600;
 export const SECOND_WAIVER_MAX_MIN = 720;
 export const FIRST_WAIVER_MAX_MIN = 360;
-export const REST_NOTICE_MIN = 210;
+export const REST_NOTICE_MIN = 120;
+export const REST_ENTITLEMENT_MIN = 210;
 export const REST_BLOCK_MIN = 240;
 export const PREMIUM_MINUTES = 60;
 const MIN_MS = 60_000;
@@ -77,7 +78,7 @@ export function workedMinutesBefore(items: readonly PremiumAllocItem[], atMs: nu
 
 /** Descansos de 10 min exigidos: 0 bajo 3 h 30; luego uno por cada 4 h o fracción mayor. */
 export function requiredRestBreaks(workedMinutes: number): number {
-  if (workedMinutes < REST_NOTICE_MIN) return 0;
+  if (workedMinutes < REST_ENTITLEMENT_MIN) return 0;
   return Math.ceil((workedMinutes - 120) / REST_BLOCK_MIN);
 }
 

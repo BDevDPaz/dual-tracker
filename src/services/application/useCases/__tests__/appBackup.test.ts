@@ -245,7 +245,7 @@ describe("copia de seguridad: restaurar en otro teléfono", () => {
     expect(before.manifest.manifestVersion).toBe(6);
     expect(before.manifest.payrollTerms).toEqual({
       overtimeMultiplier: 1.5,
-      payrollLegalFlags: { transitionWeeklyThreshold: "FULL", caDoubleTime: false, caSeventhDay: false },
+      payrollLegalFlags: { transitionWeeklyThreshold: "FULL", caDoubleTime: true, caSeventhDay: true },
     });
     const publicKey = before.manifest.signature!.publicKey;
     const uri = await exportFile();

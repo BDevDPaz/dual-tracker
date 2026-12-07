@@ -146,6 +146,8 @@ describe("PR2 §12.3", () => {
 
   test("T04 la entrada automática usa la hora de la primera lectura", async () => {
     const { siteA } = await seedWorld();
+    const cur = await SettingsService.load();
+    await SettingsService.saveCompany({ ...cur.company, requireStartConfirmationOnArrival: false });
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     const firstReading = time.now();
     time.travel(2 * MIN);
@@ -161,6 +163,8 @@ describe("PR2 §12.3", () => {
 
   test("T05 la entrada manual queda MANUAL_ARRIVAL_CONFIRMED", async () => {
     const { siteA } = await seedWorld();
+    const cur = await SettingsService.load();
+    await SettingsService.saveCompany({ ...cur.company, requireStartConfirmationOnArrival: false });
     await mustDispatch({ type: "START_DAY", siteId: siteA });
     const at = time.now();
     const arrived = await mustDispatch({ type: "ARRIVAL_CONFIRMED" }, "UI");
@@ -542,14 +546,14 @@ describe("PR2 §12.3", () => {
     expect((await IntegrityLedgerService.listForSession(s.id)).some((e) => e.reason === "SHIFT_EXTENDED")).toBe(true);
 
     const closed = { ...(await PersistenceService.getSession(s.id))!, domainStatus: "CERRADA" as const, endAtMs: (s.actualStartAtMs ?? s.declaredStartAtMs) + 13 * HOUR };
-    // Por defecto el doble tiempo está apagado: el tramo > 12 h sigue a 1.5×.
+    // Por defecto el doble tiempo CA está activo: el tramo > 12 h va a 2×.
     const byDefault = statementOf(closed);
-    expect(byDefault.overtimeDoubleHours).toBeUndefined();
-    expect(byDefault.lines.some((l) => l.kind === "OVERTIME_DOUBLE")).toBe(false);
-    // Con caDoubleTime activado por la empresa, el tramo > 12 h va a 2×.
-    const long = statementOf(closed, { ...COMPANY, payrollLegalFlags: { caDoubleTime: true } });
-    expect(long.overtimeDoubleHours).toBe(1);
-    expect(long.lines.some((l) => l.kind === "OVERTIME_DOUBLE" && l.rate === RATES.hourlyRate * 2)).toBe(true);
+    expect(byDefault.overtimeDoubleHours).toBe(1);
+    expect(byDefault.lines.some((l) => l.kind === "OVERTIME_DOUBLE" && l.rate === RATES.hourlyRate * 2)).toBe(true);
+    // Con caDoubleTime apagado explícitamente, el tramo > 12 h queda a 1.5×.
+    const off = statementOf(closed, { ...COMPANY, payrollLegalFlags: { caDoubleTime: false } });
+    expect(off.overtimeDoubleHours).toBeUndefined();
+    expect(off.lines.some((l) => l.kind === "OVERTIME_DOUBLE")).toBe(false);
   });
 
   test("N15 N17 las acciones de huérfana y el texto del cierre automático", async () => {

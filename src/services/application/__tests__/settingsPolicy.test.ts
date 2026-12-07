@@ -58,10 +58,10 @@ describe("Ajustes · política de nómina (TP-1)", () => {
     await loadStore();
     await unlock();
     time.travel(MIN);
-    expect((await routeIntent({ type: "SAVE_SETTINGS", patch: { company: { payrollLegalFlags: { caSeventhDay: true } } } })).ok).toBe(true);
+    expect((await routeIntent({ type: "SAVE_SETTINGS", patch: { company: { payrollLegalFlags: { caSeventhDay: false } } } })).ok).toBe(true);
     const [entry] = await policyEntries();
-    expect(entry.data.changes.payrollLegalFlags.from).toMatchObject({ caSeventhDay: false, caDoubleTime: false });
-    expect(entry.data.changes.payrollLegalFlags.to).toMatchObject({ caSeventhDay: true, caDoubleTime: false });
+    expect(entry.data.changes.payrollLegalFlags.from).toMatchObject({ caSeventhDay: true, caDoubleTime: true });
+    expect(entry.data.changes.payrollLegalFlags.to).toMatchObject({ caSeventhDay: false, caDoubleTime: true });
   });
 
   test("guardar otros campos de empresa sin tocar la política no deja asiento", async () => {

@@ -25,10 +25,10 @@ function statement(sessions: SessionRecord[]) {
 }
 
 describe("descanso", () => {
-  test("N20 el aviso sale a las 3 h 30 y «Lo tomé» no descuenta nada", () => {
+  test("N20 el aviso sale a las 2 h 00 y «Lo tomé» no descuenta nada", () => {
     const at = planMealRestNotices({
-      nowMs: MONDAY_8AM + 210 * MIN,
-      workedMinutes: 210,
+      nowMs: MONDAY_8AM + 120 * MIN,
+      workedMinutes: 120,
       mealAlreadyStarted: true,
       restAcknowledged: false,
       formatTime: () => "",
@@ -36,7 +36,7 @@ describe("descanso", () => {
     expect(at.map((n) => n.code)).toEqual(["N20"]);
     const before = planMealRestNotices({
       nowMs: MONDAY_8AM,
-      workedMinutes: 209,
+      workedMinutes: 119,
       mealAlreadyStarted: true,
       restAcknowledged: false,
       formatTime: () => "",
