@@ -114,6 +114,18 @@ export default function SessionDetailScreen() {
 
   // P1: banners de estado en un solo AlertCenter (1 + +N), no apilados.
   const alerts: React.ComponentProps<typeof AlertCenter>["alerts"] = [];
+  if (ledger.error || trace.error || lines.error) {
+    alerts.push({
+      key: "queryError",
+      message: t("common.loadError"),
+      tone: "danger",
+      onPress: () => {
+        if (ledger.error) ledger.reload();
+        if (trace.error) trace.reload();
+        if (lines.error) lines.reload();
+      },
+    });
+  }
   if (deleted) {
     alerts.push({ key: "deleted", message: t("session.deletedBanner"), tone: "warning" });
   } else {

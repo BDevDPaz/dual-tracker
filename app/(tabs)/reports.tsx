@@ -177,7 +177,7 @@ export default function ReportsScreen() {
 
   const closedCount = combined?.sessionIds.length ?? 0;
   const openCount = rows.filter((c) => c.session.domainStatus !== "CERRADA" && c.session.domainStatus !== "CUARENTENA" && !c.session.bookkeeping.cancelled).length;
-  const status = !requested || customError ? "ready" : preview.loading && !preview.data ? "loading" : rows.length === 0 && weeks.every((w) => w.statement.sessionIds.length === 0) ? "empty" : "ready";
+  const status = !requested || customError ? "ready" : preview.loading && !preview.data ? "loading" : preview.error && !preview.data ? "error" : rows.length === 0 && weeks.every((w) => w.statement.sessionIds.length === 0) ? "empty" : "ready";
   const fresh = freshness.data;
   const canSealWeek = (st: PayrollStatement) => st.sessionIds.length > 0 && !sealing;
   const rangeChain = useFormFocusChain(FORM_FIELDS.reportsRange, { canSubmit: preset === "CUSTOM" && !customError });
@@ -285,8 +285,15 @@ export default function ReportsScreen() {
         {!single && weeks.length > 1 ? <ScreenStatusBanner status="degraded" message={t("reports.weekMath")} /> : null}
 
         {status !== "ready" ? (
-          <ScreenStatusBanner status={status} message={status === "empty" ? t("reports.empty") : t("common.loading")} emptyDescription={status === "empty" ? t("reports.emptyBody") : undefined} emptyIcon="document-outline" />
+          <ScreenStatusBanner
+            status={status}
+            message={status === "error" ? t("common.loadError") : status === "empty" ? t("reports.empty") : t("common.loading")}
+            emptyDescription={status === "empty" ? t("reports.emptyBody") : undefined}
+            emptyIcon="document-outline"
+            onPress={status === "error" ? preview.reload : undefined}
+          />
         ) : null}
+        {single && freshness.error ? <ScreenStatusBanner status="error" message={t("common.loadError")} onPress={freshness.reload} /> : null}
 
         {status === "ready" && combined && closedCount === 0 && !customError ? (
           <ScreenStatusBanner status="degraded" message={openCount > 0 ? t("reports.openOnly") : t("reports.noClosed")} />

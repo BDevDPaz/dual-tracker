@@ -52,6 +52,13 @@ export default function PackScreen() {
       </ScreenContainer>
     );
   }
+  if (!pack && loaded.error) {
+    return (
+      <ScreenContainer edges={SAFE_EDGES.stack}>
+        <ScreenStatusBanner status="error" message={t("common.loadError")} onPress={loaded.reload} />
+      </ScreenContainer>
+    );
+  }
   if (!pack) {
     return (
       <ScreenScroll edges={SAFE_EDGES.stack} refreshControl={refreshControl}>
@@ -102,6 +109,7 @@ export default function PackScreen() {
     <View style={styles.root}>
     <SealAnimation visible={showSeal} onDone={() => setShowSeal(false)} />
     <ScreenScroll edges={SAFE_EDGES.stack} refreshControl={refreshControl}>
+      {sessions.error ? <ScreenStatusBanner status="error" message={t("common.loadError")} onPress={sessions.reload} /> : null}
       {!m.certified ? <ScreenStatusBanner status="conflict" message={t("report.uncertified")} /> : null}
       {m.sealedAtMs <= m.periodEnd ? <ScreenStatusBanner status="degraded" message={t("reports.packEarly")} /> : null}
       {m.sealWarnings?.length ? <ScreenStatusBanner status="degraded" message={t("fieldCrypto.sealWarning")} /> : null}
@@ -258,7 +266,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   card: { padding: TOKENS.spacing.lg, gap: TOKENS.spacing.xs },
   label: { ...FONT.label },
-  hash: { ...FONT.caption, fontFamily: "monospace" },
+  hash: { ...FONT.caption, ...FONT.mono },
   caption: { ...FONT.caption },
   switchRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: TOKENS.spacing.sm, minHeight: TOKENS.layout.minTouchTarget },
 });
