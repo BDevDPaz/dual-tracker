@@ -23,7 +23,9 @@
         ],
         "NSLocationWhenInUseUsageDescription": "Dual Tracker necesita tu ubicación para registrar el inicio y fin de tus jornadas laborales de forma precisa. Solo se usa mientras tienes una jornada abierta.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Dual Tracker requiere tu ubicación en segundo plano, solo con jornada abierta, para detectar cuándo entras o sales del sitio de trabajo (geocerca) y certificar tus horas. No hay rastreo fuera de jornada.",
-        "UIUserInterfaceStyle": "Automatic"
+        "UIUserInterfaceStyle": "Automatic",
+        "NSLocationAlwaysUsageDescription": "Dual Tracker requiere tu ubicación en segundo plano, solo con jornada abierta, para detectar entradas o salidas del sitio de trabajo (geocerca) y certificar tus horas. No hay rastreo fuera de jornada.",
+        "NSFaceIDUsageDescription": "Permite a Dual Tracker usar Face ID para desbloquear la zona administrativa y proteger los ajustes de nómina y el borrado de jornadas."
       }
     },
     "android": {
@@ -82,7 +84,13 @@
       "expo-secure-store",
       "expo-font",
       "expo-sqlite",
-      "./plugins/withDataExtractionRules.js"
+      "./plugins/withDataExtractionRules.js",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Permite a Dual Tracker usar Face ID para desbloquear la zona administrativa y proteger los ajustes de nómina y el borrado de jornadas."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
