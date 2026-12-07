@@ -207,6 +207,11 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Corregido
 
+- **REM-18: Verificación de expediente en UI y verificador CLI independiente** (2026-12-06, rama `feat/rem18-pack-verifier`).
+  - `src/core/hooks/useWorkTracker.ts` y `app/report/pack/[packId].tsx`: botón «Verificar expediente» (`pack-verify`) que invoca `EvidencePackService.verify()` y muestra el resultado (`pack-verify-result`).
+  - `scripts/verify-pack.ts`: verificador CLI autónomo (Node `crypto`/`fs`/`path`, sin dependencias de Expo/SQLite) para validar `manifest_*.json` exportados fuera del teléfono.
+  - `src/services/evidence/__tests__/verifyPackScript.test.ts`, `src/i18n/es.ts` y `src/i18n/en.ts`.
+
 - **REM-17: Bloqueo progresivo del PIN en 4 escalones y longitud mínima de 6 dígitos** (2026-12-06, rama `fix/rem17-pin-lockout`).
   - `src/config/provisional.ts`: `PIN_MIN_LENGTH` pasa de `4` a `6` (6 a 8 dígitos) y `PIN_LOCKOUT_STEPS` pasa a `[[3, 30s], [5, 5m], [8, 30m], [10, 24h]]`, alineado con `docs/PIN_APROVISIONAMIENTO.md`.
   - Actualizados `inicioJornada.blueprint.test.ts`, `deleteSessionGuard.test.ts`, `pinProvision.test.ts` y `docs/REMEDIATION-PLAN-V1.0.0.md`.
