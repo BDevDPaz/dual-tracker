@@ -67,6 +67,8 @@ export const NOTIFICATION_CATEGORIES = {
 
 export const NOTIFICATION_CHANNELS = {
   DEFAULT: "default",
+  /** Canal sin vibración para Android 8+ cuando vibrationEnabled === false. */
+  DEFAULT_SILENT: "default-silent",
   /** Canal de baja importancia para la notificación persistente del FGS. */
   FOREGROUND_WORK: "foreground-work",
 } as const;

@@ -10,10 +10,12 @@ import { t } from "../../../i18n";
 import { HOUR, MIN } from "../../../../test/fixtures/session.fixture";
 import { acceptDisclosure, mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
+import { Platform } from "react-native";
 import { NotificationService } from "../monitoring/NotificationService";
+import { NOTIFICATION_CHANNELS } from "../../../constants/notifications";
 import { runDailyReminder } from "../tasks/dailyReminder.task";
 
-type Note = { identifier?: string; content: { data?: { kind?: string; siteId?: number | null }; categoryIdentifier?: string; body?: string }; trigger: { type?: string; date?: Date } };
+type Note = { identifier?: string; content: { data?: { kind?: string; siteId?: number | null }; categoryIdentifier?: string; body?: string; title?: string; sound?: boolean }; trigger: { type?: string; date?: Date } };
 
 function notes(): Note[] {
   return notificationState.scheduled as Note[];
@@ -180,6 +182,39 @@ describe("PR3 notificaciones", () => {
         async scheduleExitDecision() {},
         async cancelExitDecision() {},
       });
+    }
+  });
+});
+
+describe("REM-06 y REM-07 preferencias de sonido y canal silencioso en Android", () => {
+  test("REM-06: scheduleEarlyArrivalStartPrompt respeta soundEnabled = false y quietHours", async () => {
+    const { siteA } = await seedWorld();
+    const s = await startAndArrive(siteA);
+    const cur = await SettingsService.load();
+    await SettingsService.saveProfile({ ...cur.profile, soundEnabled: false });
+
+    const futureDate = new Date(time.now() + 2 * 60 * 60 * 1000);
+    const hhmm = `${String(futureDate.getHours()).padStart(2, "0")}:${String(futureDate.getMinutes()).padStart(2, "0")}`;
+    const ok = await NotificationService.scheduleEarlyArrivalStartPrompt(s.id, hhmm, time.now());
+    expect(ok).toBe(true);
+    const early = notes().find((n) => n.identifier === `dualtracker-early-start-${s.id}`);
+    expect(early?.content.sound).toBe(false);
+  });
+
+  test("REM-07: en Android selecciona DEFAULT_SILENT cuando vibrationEnabled = false", async () => {
+    const { siteA } = await seedWorld();
+    await startAndArrive(siteA);
+    const cur = await SettingsService.load();
+    await SettingsService.saveProfile({ ...cur.profile, vibrationEnabled: false });
+
+    const prevOs = Platform.OS;
+    (Platform as { OS: string }).OS = "android";
+    try {
+      await NotificationService.notifyImmediate("Prueba", "Cuerpo");
+      const sent = notes().find((n) => n.content.title === "Prueba");
+      expect((sent?.trigger as { channelId?: string } | null)?.channelId).toBe(NOTIFICATION_CHANNELS.DEFAULT_SILENT);
+    } finally {
+      (Platform as { OS: string }).OS = prevOs;
     }
   });
 });

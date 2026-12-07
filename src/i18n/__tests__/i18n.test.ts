@@ -103,3 +103,18 @@ describe("idioma inicial", () => {
     expect(languageFromLocaleTag(tag)).toBe(tag.toLowerCase().startsWith("en") ? "en" : "es");
   });
 });
+
+describe("REM-05 claves UI previamente faltantes", () => {
+  test.each([
+    "audit.hideEvents",
+    "audit.showAllEvents",
+    "settings.adminPin",
+    "settings.weakPinWarning",
+    "sites.osLimitHint",
+    "sites.showMoreVisits",
+    "notifications.channelDefaultSilent",
+  ])("la clave %s está traducida en es y en", (key) => {
+    expect(t(key, { count: 3, active: 2, limit: 20 }, "es")).not.toBe(key);
+    expect(t(key, { count: 3, active: 2, limit: 20 }, "en")).not.toBe(key);
+  });
+});
