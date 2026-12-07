@@ -423,3 +423,32 @@ describe("copia de seguridad: fallo a mitad → ROLLBACK", () => {
     expect(await ledgerDeleteBlocked()).toBe(true);
   });
 });
+
+describe("REM-01 contacto de emergencia en .dtbackup entre teléfonos", () => {
+  test("descifra emergencyContactSealed al exportar y lo re-cifra con la clave del teléfono nuevo", async () => {
+    await seedWorld();
+    const s0 = await SettingsService.load();
+    await SettingsService.saveProfile({
+      ...s0.profile,
+      emergencyContactName: "Laura Gómez",
+      emergencyContactPhone: "+1 (213) 555-0144",
+    });
+
+    const exported = await exportAppBackup(PASS);
+    expect(exported.ok).toBe(true);
+    if (!exported.ok) return;
+
+    await newPhone();
+    pick(exported.data!.uri);
+    const preview = await previewBackupImport(PASS);
+    expect(preview.ok).toBe(true);
+    if (!preview.ok) return;
+
+    const imported = await importAppBackup(preview.data!.token);
+    expect(imported.ok).toBe(true);
+
+    const restored = await SettingsService.load();
+    expect(restored.profile.emergencyContactName).toBe("Laura Gómez");
+    expect(restored.profile.emergencyContactPhone).toBe("+1 (213) 555-0144");
+  });
+});

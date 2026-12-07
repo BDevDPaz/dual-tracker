@@ -202,6 +202,10 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Corregido
 
+- **REM-01 (Fase 1A): Contacto de emergencia en copias `.dtbackup` entre dispositivos** (2026-12-05, rama `fix/rem01-backup-emergency-contact` sobre `1f8df24`).
+  - `src/services/persistence/backupStore.ts`: `exportBackupData` descifra `emergencyContactSealed` de `KV_KEYS.PROFILE` (usando `"settings.emergencyContact"`) y `replaceAllFromBackup` lo re-cifra con la Master Key del dispositivo destino, evitando pérdida de datos al restaurar en otro teléfono.
+  - `src/services/application/useCases/__tests__/appBackup.test.ts`: test de round-trip con rotación de teléfono/Master Key (`newPhone()`).
+
 - **Solicitud 8, PR 1 (Reportes: D6 + D4 + D5)**, rama `feat/reportes-d6-d4-d5` sobre `main` en `dd2878a09`, #72, fusionada por squash como `3b4b1ac`. Decisiones de Byron del 2026-11-27.
   - D6: «último pack del periodo» con un solo criterio, `createdAtMs` descendente y, si empatan, `id` ascendente (`compareNewestPackFirst`, `src/services/domain/payrollTerms.ts:70`), en `latestPeriodPack`, `latestPackFor` y en SQL en `packBasisForPeriod` (`ORDER BY created_at_ms DESC, id ASC`). Antes, dos packs del mismo periodo sellados en el mismo milisegundo (la reemisión) podían dar ganadores distintos según el orden de lectura. `listPacks` no cambia. `packPolicyForPeriod` no tiene llamadores y se deja.
   - Reportes y la vista previa del periodo calculan el último pack con ese criterio (`selectLatestPackForPeriod`), no por `sealedAtMs`.

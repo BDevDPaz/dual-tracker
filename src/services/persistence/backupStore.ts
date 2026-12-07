@@ -107,7 +107,30 @@ export async function dumpForBackup(): Promise<BackupData> {
     }
     tables[table] = rows;
   }
-  const profile = await PersistenceService.getKv<unknown>(KV_KEYS.PROFILE);
+  const rawProfile = await PersistenceService.getKv<Record<string, unknown>>(KV_KEYS.PROFILE);
+  let profile: Record<string, unknown> | null = null;
+  if (rawProfile) {
+    const { emergencyContactSealed, ...rest } = rawProfile;
+    if (typeof emergencyContactSealed === "string") {
+      const dec = await FieldCryptoService.decryptJson<{ name?: string; phone?: string }>(
+        "settings.emergencyContact",
+        KV_KEYS.PROFILE,
+        emergencyContactSealed,
+      ).catch(() => null);
+      if (dec) {
+        profile = {
+          ...rest,
+          emergencyContactName: typeof dec.name === "string" ? dec.name : "",
+          emergencyContactPhone: typeof dec.phone === "string" ? dec.phone : "",
+        };
+      } else {
+        unreadable.push({ table: "sessions" as BackupTable, id: 0, column: "emergencyContactSealed" });
+        profile = { ...rawProfile };
+      }
+    } else {
+      profile = { ...rest };
+    }
+  }
   const stored = await PersistenceService.getKv<Record<string, unknown>>(KV_KEYS.COMPANY);
   let company: Record<string, unknown> | null = null;
   if (stored) {
@@ -197,7 +220,26 @@ export async function replaceAllFromBackup(d: SQLite.SQLiteDatabase, data: Backu
   const marks = RUNTIME_KEYS_TO_CLEAR.map(() => "?").join(", ");
   await d.runAsync(`DELETE FROM app_kv WHERE key IN (${marks})`, RUNTIME_KEYS_TO_CLEAR);
   await d.runAsync(`DELETE FROM app_kv WHERE key LIKE ?`, [`${KV_KEYS.EXIT_DECISION}.%`]);
-  if (data.kv.profile) await PersistenceService.setKv(KV_KEYS.PROFILE, data.kv.profile, d);
+  if (data.kv.profile && typeof data.kv.profile === "object") {
+    const raw = data.kv.profile as Record<string, unknown>;
+    const { emergencyContactName, emergencyContactPhone, emergencyContactSealed, ...rest } = raw;
+    const hasPlain = typeof emergencyContactName === "string" || typeof emergencyContactPhone === "string";
+    if (hasPlain) {
+      const name = typeof emergencyContactName === "string" ? emergencyContactName.trim() : "";
+      const phone = typeof emergencyContactPhone === "string" ? emergencyContactPhone.trim() : "";
+      let nextSealed: string | null = null;
+      if (name || phone) {
+        const enc = await FieldCryptoService.encryptJson("settings.emergencyContact", KV_KEYS.PROFILE, { name, phone });
+        if (enc.degraded) degradedFields++;
+        nextSealed = enc.stored;
+      }
+      await PersistenceService.setKv(KV_KEYS.PROFILE, { ...rest, emergencyContactSealed: nextSealed }, d);
+    } else if (typeof emergencyContactSealed === "string") {
+      await PersistenceService.setKv(KV_KEYS.PROFILE, raw, d);
+    } else {
+      await PersistenceService.setKv(KV_KEYS.PROFILE, rest, d);
+    }
+  }
   if (data.kv.company) {
     const { companyEmail, ...rest } = data.kv.company;
     const enc = await FieldCryptoService.encrypt("settings.companyEmail", KV_KEYS.COMPANY, typeof companyEmail === "string" ? companyEmail : "");
