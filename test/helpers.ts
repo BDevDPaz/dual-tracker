@@ -58,5 +58,9 @@ export async function mustDispatch(intent: SessionIntent, origin: Parameters<typ
 export async function startAndArrive(siteId: number, arriveAfterMs = 10 * 60_000): Promise<SessionRecord> {
   const s = await mustDispatch({ type: "START_DAY", siteId });
   time.travel(arriveAfterMs);
-  return mustDispatch({ type: "ARRIVAL_CONFIRMED", fact: makeEnter({ sessionId: s.id, siteId, timestampMs: time.now() }) }, "GEOFENCE");
+  const arrived = await mustDispatch({ type: "ARRIVAL_CONFIRMED", fact: makeEnter({ sessionId: s.id, siteId, timestampMs: time.now() }) }, "GEOFENCE");
+  if (arrived.domainStatus === "ESPERANDO") {
+    return mustDispatch({ type: "CONFIRM_WORK_START" }, "UI");
+  }
+  return arrived;
 }

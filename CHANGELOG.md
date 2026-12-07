@@ -207,6 +207,10 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Corregido
 
+- **REM-19: Confirmación de inicio tras llegada (`requireStartConfirmationOnArrival: true` por defecto)** (2026-12-06, rama `fix/rem19-arrival-confirmation-default`).
+  - `src/services/persistence/SettingsService.ts`: `DEFAULT_COMPANY_POLICY.requireStartConfirmationOnArrival` cambia a `true` (llegar al sitio no inicia tiempo trabajado hasta confirmar inicio; el switch en Ajustes → Administrador sigue disponible).
+  - Actualizados `test/helpers.ts`, `earlyArrivalConfirmation.test.ts`, `sessionMachine.test.ts`, `geofence.task.test.ts` y `geofenceH5.task.test.ts`.
+
 - **REM-18: Verificación de expediente en UI y verificador CLI independiente** (2026-12-06, rama `feat/rem18-pack-verifier`).
   - `src/core/hooks/useWorkTracker.ts` y `app/report/pack/[packId].tsx`: botón «Verificar expediente» (`pack-verify`) que invoca `EvidencePackService.verify()` y muestra el resultado (`pack-verify-result`).
   - `scripts/verify-pack.ts`: verificador CLI autónomo (Node `crypto`/`fs`/`path`, sin dependencias de Expo/SQLite) para validar `manifest_*.json` exportados fuera del teléfono.

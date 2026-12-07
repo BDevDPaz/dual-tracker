@@ -16,6 +16,7 @@ import { runGeofenceTask } from "../geofence.task";
 import { HOUR, MIN } from "../../../../../test/fixtures/session.fixture";
 import { SITE_LAT, SITE_LON } from "../../../../../test/fixtures/spatial.fixture";
 import { mustDispatch, seedWorld, startAndArrive } from "../../../../../test/helpers";
+import { SettingsService } from "../../../persistence/SettingsService";
 import { LocationMock, TaskManagerMock, watchStatusWrites } from "../../../../../test/runtimeHarness";
 import { time } from "../../../../../test/time";
 
@@ -23,11 +24,13 @@ const ENTER = 1;
 const EXIT = 2;
 const region = (sessionId: number, siteId: number) => ({ identifier: geofenceIdentifier(sessionId, siteId), latitude: SITE_LAT, longitude: SITE_LON, radius: 100 });
 
+async function seedWorldAuto() { const w = await seedWorld(); const st = await SettingsService.load(); await SettingsService.saveCompany({ ...st.company, requireStartConfirmationOnArrival: false }); return w; }
+
 describe("geofence.task", () => {
   beforeAll(() => TaskOrchestratorService.defineTasks(async () => {}));
 
   test("[obligatorio #11] ENTER no llama PersistenceService.updateStatus (updateSession) fuera del motor", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     time.travel(10 * 60_000);
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 10);
@@ -45,7 +48,7 @@ describe("geofence.task", () => {
   });
 
   test("[obligatorio #11] ENTER en ACTIVA solo emite SpatialFact: ni dispatch ni UPDATE", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(HOUR);
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 10);
@@ -57,7 +60,7 @@ describe("geofence.task", () => {
   });
 
   test("EXIT en ACTIVA no cierra la jornada: queda salida pendiente con la primera hora", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(8 * HOUR);
     const exitAt = time.now();
@@ -75,7 +78,7 @@ describe("geofence.task", () => {
   });
 
   test("debounce vencido → EXIT_DETECTED con la PRIMERA salida → SALIDA (no CERRADA)", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(8 * HOUR);
     const exitAt = time.now();
@@ -92,7 +95,7 @@ describe("geofence.task", () => {
   });
 
   test("ENTER en el destino no se traga una salida pendiente del sitio anterior", async () => {
-    const { siteA, siteB } = await seedWorld();
+    const { siteA, siteB } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(HOUR);
     await PersistenceService.setKv(KV_KEYS.PENDING_EXIT, {
@@ -114,7 +117,7 @@ describe("geofence.task", () => {
   });
 
   test("rearmar la geocerca del mismo sitio conserva la salida pendiente; otro sitio la descarta", async () => {
-    const { siteA, siteB } = await seedWorld();
+    const { siteA, siteB } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(HOUR);
     LocationMock.__setPosition(SITE_LAT + 0.01, SITE_LON, 10);
@@ -127,7 +130,7 @@ describe("geofence.task", () => {
   });
 
   test("ENTER tras EXIT pendiente anula la salida (rebote de GPS)", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(HOUR);
     LocationMock.__setPosition(SITE_LAT + 0.01, SITE_LON, 10);
@@ -140,7 +143,7 @@ describe("geofence.task", () => {
   });
 
   test("ENTER no fiable (precisión > radio) no hace check-in automático", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 500);
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: ENTER, region: region(s.id, siteA) });
@@ -150,7 +153,7 @@ describe("geofence.task", () => {
   });
 
   test("evento de región obsoleta, sin jornada o con error de tarea se ignora", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const w = watchStatusWrites();
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: ENTER, region: region(99, siteA) }); // sin jornada
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
@@ -163,7 +166,7 @@ describe("geofence.task", () => {
   });
 
   test("tres ENTER de la misma región en un minuto dejan un solo hecho y una sola llegada", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 12);
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: ENTER, region: region(s.id, siteA) });
@@ -178,7 +181,7 @@ describe("geofence.task", () => {
   });
 
   test("EXIT en la banda de histéresis se anota no fiable y no arma salida", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(2 * HOUR);
     LocationMock.__setPosition(SITE_LAT + 120 / 111_320, SITE_LON, 10);
@@ -192,7 +195,7 @@ describe("geofence.task", () => {
   });
 
   test("un ENTER no fiable a los milisegundos de un EXIT no se anota", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(HOUR);
     LocationMock.__setPosition(SITE_LAT + 0.01, SITE_LON, 10);
@@ -206,7 +209,7 @@ describe("geofence.task", () => {
   });
 
   test("anti-rebote: dos ENTER en < 5 s producen un solo hecho", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 10);
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: ENTER, region: region(s.id, siteA) });
@@ -219,7 +222,7 @@ describe("geofence.task", () => {
   });
 
   test("llegar en coche (40 km/h) dentro del radio sí hace check-in", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 12, 40 / 3.6);
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: ENTER, region: region(s.id, siteA) });
@@ -227,7 +230,7 @@ describe("geofence.task", () => {
   });
 
   test("precisión 80 m dentro de un radio de 100 m ficha (el tope de 50 m no veta)", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 80);
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: ENTER, region: region(s.id, siteA) });
@@ -237,7 +240,7 @@ describe("geofence.task", () => {
   });
 
   test("un salto de 10 km en 20 min no rechaza la llegada", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     await PersistenceService.setLastFix({ lat: SITE_LAT + 0.09, lon: SITE_LON, timestampMs: time.now() - 20 * 60_000 });
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 10);
@@ -246,7 +249,7 @@ describe("geofence.task", () => {
   });
 
   test("un salto de 10 km en 5 s sí rechaza la llegada", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     await PersistenceService.setLastFix({ lat: SITE_LAT + 0.09, lon: SITE_LON, timestampMs: time.now() - 5_000 });
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 10);
@@ -257,7 +260,7 @@ describe("geofence.task", () => {
   });
 
   test("EXIT a 120 m justo después de llegar no arma salida ni cierra (rebote)", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(5_000);
     LocationMock.__setPosition(SITE_LAT + 120 / 111_320, SITE_LON, 10);
@@ -269,7 +272,7 @@ describe("geofence.task", () => {
   });
 
   test("la muestra del servicio en primer plano ficha si el ENTER nativo no llegó", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     await GeofenceRuntimeService.observeSample({ lat: SITE_LAT, lon: SITE_LON, accuracyM: 15, timestampMs: time.now() });
     expect((await PersistenceService.getSession(s.id))?.domainStatus).toBe("ACTIVA");
@@ -277,14 +280,14 @@ describe("geofence.task", () => {
   });
 
   test("una muestra con precisión peor que el radio no ficha", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     await GeofenceRuntimeService.observeSample({ lat: SITE_LAT, lon: SITE_LON, accuracyM: 500, timestampMs: time.now() });
     expect((await PersistenceService.getSession(s.id))?.domainStatus).toBe("ESPERANDO");
   });
 
   test("ya dentro al registrar la geocerca: confirmPresence ficha sin evento del SO", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 20);
     expect(await GeofenceRuntimeService.startMonitoring(s.id, siteA)).toBe(true);
@@ -292,7 +295,7 @@ describe("geofence.task", () => {
   });
 
   test("llegar a otro destino continúa la misma jornada (no abre otra sesión)", async () => {
-    const { siteA, siteB } = await seedWorld();
+    const { siteA, siteB } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(2 * HOUR);
     await GeofenceRuntimeService.observeSample({
@@ -310,7 +313,7 @@ describe("geofence.task", () => {
   });
 
   test("una muestra con el reloj del GPS adelantado cierra el tránsito en el ENTER fiable, no 5 min después", async () => {
-    const { siteA, siteB } = await seedWorld();
+    const { siteA, siteB } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(HOUR);
     LocationMock.__setPosition(SITE_LAT + 0.01, SITE_LON, 10);
@@ -368,7 +371,7 @@ describe("geofence.task", () => {
   });
 
   test("la bitácora no guarda coordenadas", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 500);
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: ENTER, region: region(s.id, siteA) });
@@ -380,7 +383,7 @@ describe("geofence.task", () => {
   });
 
   test("N04: la llegada fiable avisa con la hora de esa lectura", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 10);
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: ENTER, region: region(s.id, siteA) });
@@ -390,7 +393,7 @@ describe("geofence.task", () => {
   });
 
   test("N06: 10 min quieto fuera del radio avisa una vez y no cambia el estado", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     const lat = SITE_LAT + 300 / 111_320;
     await GeofenceRuntimeService.observeSample({ lat, lon: SITE_LON, accuracyM: 10, timestampMs: time.now() });
@@ -406,7 +409,7 @@ describe("geofence.task", () => {
   });
 
   test("F04: cancelar el traslado fuera del origen no abre SALIDA con el EXIT de re-registro", async () => {
-    const { siteA, siteB } = await seedWorld();
+    const { siteA, siteB } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(HOUR);
     await mustDispatch({ type: "TRANSFER_START", toSiteId: siteB });
