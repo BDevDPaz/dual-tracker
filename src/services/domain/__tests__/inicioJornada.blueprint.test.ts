@@ -127,15 +127,15 @@ describe("inicio de jornada v1.3", () => {
   });
 
   test("el PIN de administración es de 4 a 8 dígitos y se bloquea 5 minutos", async () => {
-    expect(PIN_MIN_LENGTH).toBe(4);
+    expect(PIN_MIN_LENGTH).toBe(6);
     expect(PIN_MAX_LENGTH).toBe(8);
-    expect(PIN_LOCKOUT_STEPS).toEqual([[5, 5 * MIN]]);
-    expect(isAdminPin("1234")).toBe(true);
+    expect(PIN_LOCKOUT_STEPS).toEqual([[3, 30_000], [5, 5 * MIN], [8, 30 * MIN], [10, 24 * 60 * MIN]]);
+    expect(isAdminPin("123456")).toBe(true);
     expect(isAdminPin("12345678")).toBe(true);
-    expect(isAdminPin("123")).toBe(false);
+    expect(isAdminPin("12345")).toBe(false);
     expect(isAdminPin("123456789")).toBe(false);
-    expect((await SecurityService.setPin("123")).ok).toBe(false);
-    expect((await SecurityService.setPin("1234")).ok).toBe(true);
+    expect((await SecurityService.setPin("12345")).ok).toBe(false);
+    expect((await SecurityService.setPin("123456")).ok).toBe(true);
   });
 
   test("D-18 Ya llegué y Terminar son la acción principal", () => {

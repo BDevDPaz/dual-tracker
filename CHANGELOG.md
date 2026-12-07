@@ -207,6 +207,10 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
 
 ### Corregido
 
+- **REM-17: Bloqueo progresivo del PIN en 4 escalones y longitud mínima de 6 dígitos** (2026-12-06, rama `fix/rem17-pin-lockout`).
+  - `src/config/provisional.ts`: `PIN_MIN_LENGTH` pasa de `4` a `6` (6 a 8 dígitos) y `PIN_LOCKOUT_STEPS` pasa a `[[3, 30s], [5, 5m], [8, 30m], [10, 24h]]`, alineado con `docs/PIN_APROVISIONAMIENTO.md`.
+  - Actualizados `inicioJornada.blueprint.test.ts`, `deleteSessionGuard.test.ts`, `pinProvision.test.ts` y `docs/REMEDIATION-PLAN-V1.0.0.md`.
+
 - **Fase 1B (`REM-05` + `REM-06` + `REM-07`): Traducciones faltantes, sonido en inicio temprano y canal silencioso Android** (2026-12-05, rama `fix/fase1b-i18n-notifications` sobre `main`).
   - `REM-05`: Añadidas en `src/i18n/es.ts` y `src/i18n/en.ts` las claves `audit.hideEvents`, `audit.showAllEvents`, `settings.adminPin`, `settings.weakPinWarning`, `sites.osLimitHint`, `sites.showMoreVisits` y `notifications.channelDefaultSilent`; verificadas en `src/i18n/__tests__/i18n.test.ts`.
   - `REM-06`: `NotificationService.scheduleEarlyArrivalStartPrompt` (`NotificationService.ts`) ahora usa `await shouldPlaySound()` en lugar de `sound: true`, respetando `soundEnabled` y `quietHours`.

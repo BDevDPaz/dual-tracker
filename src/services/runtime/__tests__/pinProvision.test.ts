@@ -184,3 +184,14 @@ describe("aprovisionamiento del PIN", () => {
     expect(MICROCOPY_REJECTIONS.en.ANCHOR_MISMATCH).toContain("anchored");
   });
 });
+
+describe("REM-17 bloqueo progresivo en 4 escalones", () => {
+  test("3→30s, 5→5m, 8→30m, 10→24h", () => {
+    expect(PIN_LOCKOUT_STEPS).toEqual([
+      [3, 30_000],
+      [5, 5 * 60_000],
+      [8, 30 * 60_000],
+      [10, 24 * 60 * 60_000],
+    ]);
+  });
+});
