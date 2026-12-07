@@ -252,3 +252,18 @@ describe("package.json — scripts de build", () => {
     expect(pkg.devDependencies["eas-cli"]).toBeUndefined();
   });
 });
+
+describe("REM-08 — localización iOS en app.json", () => {
+  test("NSLocationAlwaysUsageDescription, NSFaceIDUsageDescription y faceIDPermission están localizados en español", () => {
+    const info = base.ios?.infoPlist as Record<string, unknown> | undefined;
+    expect(typeof info?.NSLocationAlwaysUsageDescription).toBe("string");
+    expect(String(info?.NSLocationAlwaysUsageDescription)).toContain("Dual Tracker");
+    expect(typeof info?.NSFaceIDUsageDescription).toBe("string");
+    expect(String(info?.NSFaceIDUsageDescription)).toContain("Face ID");
+
+    const localAuth = (base.plugins ?? []).find(
+      (p) => Array.isArray(p) && p[0] === "expo-local-authentication",
+    ) as [string, { faceIDPermission?: string }] | undefined;
+    expect(localAuth?.[1]?.faceIDPermission).toContain("Face ID");
+  });
+});
