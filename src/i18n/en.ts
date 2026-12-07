@@ -522,6 +522,8 @@ export const en: Dictionary = {
     },
   },
   sites: {
+    osLimitHint: "Showing {{active}} of {{limit}} active geofences allowed by the system.",
+    showMoreVisits: "Show {{count}} more visits",
     title: "Sites",
     search: "Search sites",
     newSite: "New site",
@@ -833,6 +835,8 @@ export const en: Dictionary = {
     conflictLine: "Session #{id}: {reason}",
   },
   settings: {
+    adminPin: "Admin PIN",
+    weakPinWarning: "This PIN is easy to guess. Choose a different one.",
     title: "Settings",
     footer: "Dual Tracker · v{version} · build {build}",
     footerCommit: "Dual Tracker · v{version} · build {build} · {commit}",
@@ -1195,6 +1199,7 @@ export const en: Dictionary = {
   },
   notifications: {
     channelDefault: "Dual Tracker",
+    channelDefaultSilent: "Dual Tracker (no vibration)",
     channelForeground: "Shift in progress",
     exitTitle: "Exit detected",
     exitBody: "You left {site} at {time}. Did you finish your shift?",
@@ -1368,6 +1373,8 @@ export const en: Dictionary = {
     },
   },
   audit: {
+    hideEvents: "Hide events",
+    showAllEvents: "Show all events ({{count}})",
     title: "Shift audit",
     sessionTitle: "Shift audit",
     open: "View audit",

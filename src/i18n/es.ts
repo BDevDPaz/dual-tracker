@@ -520,6 +520,8 @@ export const es = {
     },
   },
   sites: {
+    osLimitHint: "Mostrando {{active}} de {{limit}} geocercas activas permitidas por el sistema.",
+    showMoreVisits: "Ver {{count}} visitas más",
     title: "Destinos",
     search: "Buscar destino",
     newSite: "Nuevo destino",
@@ -831,6 +833,8 @@ export const es = {
     conflictLine: "Sesión #{id}: {reason}",
   },
   settings: {
+    adminPin: "PIN de administrador",
+    weakPinWarning: "Este PIN es fácil de adivinar. Elige otro distinto.",
     title: "Ajustes",
     footer: "Dual Tracker · v{version} · build {build}",
     footerCommit: "Dual Tracker · v{version} · build {build} · {commit}",
@@ -1196,6 +1200,7 @@ export const es = {
   },
   notifications: {
     channelDefault: "Dual Tracker",
+    channelDefaultSilent: "Dual Tracker (sin vibración)",
     channelForeground: "Jornada en curso",
     exitTitle: "Salida detectada",
     exitBody: "Saliste de {site} a las {time}. ¿Terminaste tu jornada?",
@@ -1369,6 +1374,8 @@ export const es = {
     },
   },
   audit: {
+    hideEvents: "Ocultar eventos",
+    showAllEvents: "Ver todos los eventos ({{count}})",
     title: "Auditoría de jornadas",
     sessionTitle: "Auditoría de la jornada",
     open: "Ver auditoría",

@@ -212,19 +212,30 @@ async function upsertChannel(
 
 async function ensureChannels(): Promise<void> {
   if (Platform.OS !== "android") return;
-  const settings = await SettingsService.load().catch(() => null);
-  const vibrate = settings?.profile.vibrationEnabled !== false;
   await upsertChannel(NOTIFICATION_CHANNELS.DEFAULT, {
     name: t("notifications.channelDefault"),
     importance: Notifications.AndroidImportance.MAX,
-    enableVibrate: vibrate,
-    ...(vibrate ? { vibrationPattern: [0, 250, 250, 250] } : {}),
+    enableVibrate: true,
+    vibrationPattern: [0, 250, 250, 250],
+  });
+  await upsertChannel(NOTIFICATION_CHANNELS.DEFAULT_SILENT, {
+    name: t("notifications.channelDefaultSilent"),
+    importance: Notifications.AndroidImportance.MAX,
+    enableVibrate: false,
   });
   await upsertChannel(NOTIFICATION_CHANNELS.FOREGROUND_WORK, {
     name: t("notifications.channelForeground"),
     importance: Notifications.AndroidImportance.LOW,
     enableVibrate: false,
   });
+}
+
+async function activeAndroidChannelId(): Promise<string | undefined> {
+  if (Platform.OS !== "android") return undefined;
+  const settings = await SettingsService.load().catch(() => null);
+  return settings?.profile.vibrationEnabled === false
+    ? NOTIFICATION_CHANNELS.DEFAULT_SILENT
+    : NOTIFICATION_CHANNELS.DEFAULT;
 }
 
 async function ensureCategories(): Promise<void> {
@@ -556,6 +567,7 @@ export const NotificationService = {
       categoryIdentifier: NOTIFICATION_CATEGORIES.DAILY_REMINDER,
       data: { kind: "DAILY_REMINDER", siteId: target.siteId },
     };
+    const androidChannelId = await activeAndroidChannelId();
     const nowMs = TimeAuthorityService.now();
     const silence = await PersistenceService.getKv<SilenceMark>(KV_KEYS.SILENCE_DAY).catch(() => null);
     const today = corporateDateKey(nowMs);
@@ -568,7 +580,7 @@ export const NotificationService = {
           type: Notifications.SchedulableTriggerInputTypes.DAILY,
           hour,
           minute,
-          channelId: Platform.OS === "android" ? NOTIFICATION_CHANNELS.DEFAULT : undefined,
+          channelId: androidChannelId,
         },
       });
       return true;
@@ -584,7 +596,7 @@ export const NotificationService = {
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: new Date(at),
-        channelId: Platform.OS === "android" ? NOTIFICATION_CHANNELS.DEFAULT : undefined,
+        channelId: androidChannelId,
       },
     });
     return true;
@@ -612,10 +624,11 @@ export const NotificationService = {
     if (opts.categoryIdentifier) await ensureCategories().catch(() => {});
     try {
       const sound = await shouldPlaySound();
+      const channelId = await activeAndroidChannelId();
       await Notifications.scheduleNotificationAsync({
         identifier: opts.identifier,
         content: { title, body, data, sound, categoryIdentifier: opts.categoryIdentifier },
-        trigger: null,
+        trigger: channelId ? { channelId } : null,
       });
       await noteOsCritical(data, true).catch((error) => {
         LoggingService.log("NARANJA", "NOTIFICACION", "WARN", "No se pudo anotar el aviso crítico", serializeError(error));
@@ -757,16 +770,17 @@ export const NotificationService = {
     await ensureCategories().catch(() => {});
     const notice = earlyArrivalStartContent();
     try {
+      const channelId = await activeAndroidChannelId();
       await Notifications.scheduleNotificationAsync({
         identifier: `dualtracker-early-start-${sessionId}`,
         content: {
           title: notice.title,
           body: notice.body,
           data: { kind: "EARLY_ARRIVAL_START", sessionId, actions: notice.actions },
-          sound: true,
+          sound: await shouldPlaySound(),
           categoryIdentifier: NOTIFICATION_CATEGORIES.EARLY_ARRIVAL_START,
         },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: target },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: target, channelId },
       });
       return true;
     } catch (error) {
@@ -782,6 +796,7 @@ export const NotificationService = {
     await ensureCategories().catch(() => {});
     const when = lunchStartAtMs + LUNCH_RESUME_AFTER_MS;
     try {
+      const channelId = await activeAndroidChannelId();
       await Notifications.scheduleNotificationAsync({
         identifier: `dualtracker-lunch-${sessionId}`,
         content: {
@@ -791,7 +806,7 @@ export const NotificationService = {
           sound: await shouldPlaySound(),
           categoryIdentifier: NOTIFICATION_CATEGORIES.LUNCH_RESUME,
         },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(when) },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(when), channelId },
       });
       return true;
     } catch (error) {
@@ -824,7 +839,7 @@ export const NotificationService = {
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
           date: new Date(atMs),
-          channelId: Platform.OS === "android" ? NOTIFICATION_CHANNELS.DEFAULT : undefined,
+          channelId: await activeAndroidChannelId(),
         },
       });
     } catch (error) {
