@@ -15,9 +15,9 @@ const body = (lang: "es" | "en", key: string) => getDisclosureContent(lang).bloc
 const summary = (lang: "es" | "en", key: string) => getDisclosureContent(lang).summary.find((b) => b.key === key)?.body ?? "";
 
 describe("B2 · versión", () => {
-  test("la versión sube a 2026-11-v4 y la aceptación de 2026-11-v3 ya no vale", () => {
-    expect(DISCLOSURE_VERSION).toBe("2026-11-v4");
-    const device = { ...DEFAULT_DEVICE_PREFS, onboardingCompleted: true, disclosureAcceptedVersion: "2026-11-v3" };
+  test("la versión sube a 2026-12-v5 y la aceptación de 2026-11-v4 ya no vale", () => {
+    expect(DISCLOSURE_VERSION).toBe("2026-12-v5");
+    const device = { ...DEFAULT_DEVICE_PREFS, onboardingCompleted: true, disclosureAcceptedVersion: "2026-11-v4" };
     expect(DualDisclosureService.isAccepted(device)).toBe(false);
     expect(DualDisclosureService.isAccepted({ ...device, disclosureAcceptedVersion: DISCLOSURE_VERSION })).toBe(true);
   });
@@ -103,22 +103,22 @@ describe("B2 · textos v4 (es/en)", () => {
       "To confirm your hours at the work site, record your entries and exits, alert you if you leave without closing the shift and, if your company enables trail mode, store location points during the shift. It is used for payroll, not to monitor your personal life. You and your employer see the same record.",
     );
     expect(summary("es", "howLong")).toBe(
-      "Los datos se guardan en tu teléfono. Si tu empresa activa el portal del empleador, el expediente se envía por HTTPS al portal para que tu empleador lo vea. Los puntos de rastro se borran cuando el periodo de nómina ya se exportó y pasaron 90 días desde el fin de ese periodo (la empresa puede fijar otro plazo). Las entradas y salidas se conservan como registro de nómina.",
+      "Los datos se guardan localmente en tu teléfono y solo se comparten cuando tú exportas o envías el expediente. Los puntos de rastro se borran cuando el periodo de nómina ya se exportó y pasaron 90 días desde el fin de ese periodo (la empresa puede fijar otro plazo). Las entradas, salidas y expedientes se conservan en tu dispositivo hasta 4 años como respaldo de nómina, o hasta que los borres o desinstales la app.",
     );
     expect(summary("en", "howLong")).toBe(
-      "The data is stored on your phone. If your company activates the employer portal, the record is sent over HTTPS to the portal so your employer can see it. Trail points are deleted once the payroll period has been exported and 90 days have passed since that period ended (your company can set a different period). Entries and exits are kept as the payroll record.",
+      "Data is stored locally on your phone and is only shared when you export or send the dossier. Trail points are deleted once the payroll period has been exported and 90 days have passed since that period ended (your company can set a different period). Entries, exits, and dossiers are kept on your device for up to 4 years as a payroll backup, or until you delete them or uninstall the app.",
     );
     expect(body("es", "retention")).toBe(
-      "Los puntos de rastro se borran solo cuando el periodo de nómina que los contiene ya se exportó y, además, pasó el plazo que fije la empresa (por defecto 90 días) desde el fin de ese periodo. Las dos condiciones. Un periodo sin exportar no se borra. Los eventos de entrada y salida forman parte del expediente de nómina. Las entradas y salidas, los asientos y el expediente sellado se conservan como registro de nómina y no se borran.",
+      "Los puntos de rastro se borran solo cuando el periodo de nómina que los contiene ya se exportó y, además, pasó el plazo que fije la empresa (por defecto 90 días) desde el fin de ese periodo. Las dos condiciones. Un periodo sin exportar no se borra. Los eventos de entrada y salida, los asientos y el expediente sellado se conservan en tu dispositivo como respaldo de nómina (referencia de 4 años) o hasta que los elimines.",
     );
     expect(body("en", "retention")).toBe(
-      "Trail points are deleted only after the payroll period that contains them has been exported and the company retention period (90 days by default) has also passed since that period ended. Both conditions. An unexported period is never deleted. Entry and exit events are part of the payroll record. Entries and exits, ledger entries and the sealed pack are kept as the payroll record and are not deleted.",
+      "Trail points are deleted only after the payroll period that contains them has been exported and the company retention period (90 days by default) has also passed since that period ended. Both conditions. An unexported period is never deleted. Entry and exit events, ledger entries, and the sealed pack are kept on your device as a payroll backup (4-year reference) or until you delete them.",
     );
     expect(body("es", "recipients")).toBe(
-      "El mismo expediente lo ven tú (comprobante) y tu empleador (expediente con integridad y rastro). Ambos pueden comparar el mismo código de verificación. No vendemos tu ubicación ni la compartimos con fines publicitarios. Tu empleador lo recibe cuando compartes o exportas el expediente, o por el portal del empleador si tu empresa lo activa.",
+      "El mismo expediente lo ven tú (comprobante) y tu empleador (expediente con integridad y rastro). Ambos pueden comparar el mismo código de verificación. No vendemos tu ubicación ni la compartimos con fines publicitarios. En esta versión, todos los datos permanecen en tu teléfono y tu empleador solo los recibe cuando tú exportas o envías el expediente.",
     );
     expect(body("en", "recipients")).toBe(
-      "You (receipt) and your employer (dossier with integrity and trail) see the same record and can compare the same verification code. We do not sell your location or share it for advertising. Your employer receives it when you share or export the record, or through the employer portal if your company activates it.",
+      "You (receipt) and your employer (dossier with integrity and trail) see the same record and can compare the same verification code. We do not sell your location or share it for advertising. In this version, all data stays on your phone and your employer only receives it when you export or send the dossier.",
     );
     expect(getDisclosureContent("es").blocks.find((b) => b.key === "control")).toEqual({
       key: "control",

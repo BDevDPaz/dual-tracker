@@ -128,16 +128,16 @@ describe("Ajustes · zona de administración", () => {
     await openAdmin();
     renderScreen();
     fireEvent.press(await screen.findByText(t("settings.tabs.admin")));
-    const on = await screen.findAllByText(t("settings.calendar.flagOn"));
-    // [0] = caDoubleTime, [1] = caSeventhDay.
-    fireEvent.press(on[0]);
+    const off = await screen.findAllByText(t("settings.calendar.flagOff"));
+    // [0] = caDoubleTime, [1] = caSeventhDay (activos por defecto; pulsar «No aplicar» los apaga).
+    fireEvent.press(off[0]);
     expect(screen.getByText(t("settings.legalFlagBody"))).toBeTruthy();
     await act(async () => {
       fireEvent(screen.getByTestId("slide-to-confirm"), "accessibilityAction", { nativeEvent: { actionName: "activate" } });
     });
-    await waitFor(async () => expect((await SettingsService.load()).company.payrollLegalFlags).toEqual({ caDoubleTime: true }));
+    await waitFor(async () => expect((await SettingsService.load()).company.payrollLegalFlags).toEqual({ caDoubleTime: false }));
     const entry = (await PersistenceService.listLedger({ intent: "PAYROLL_POLICY_CHANGED" })).at(-1);
-    expect(JSON.parse(entry!.payloadJson).data).toMatchObject({ changes: { payrollLegalFlags: { from: { caDoubleTime: false }, to: { caDoubleTime: true } } } });
+    expect(JSON.parse(entry!.payloadJson).data).toMatchObject({ changes: { payrollLegalFlags: { from: { caDoubleTime: true }, to: { caDoubleTime: false } } } });
   });
 
   test("TP-4: la zona se cierra con cambios de admin sin guardar → no hay «Ajustes guardados» y el borrador sigue", async () => {

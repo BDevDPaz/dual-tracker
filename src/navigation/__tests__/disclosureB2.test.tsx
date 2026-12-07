@@ -96,7 +96,7 @@ describe("B2 · aviso completo v4", () => {
     fireEvent.press(await screen.findByText(t("onboarding.avisoReadFull")));
     const content = getDisclosureContent("es");
     expect(content.version).toBe(DISCLOSURE_VERSION);
-    expect(DISCLOSURE_VERSION).toBe("2026-11-v4");
+    expect(DISCLOSURE_VERSION).toBe("2026-12-v5");
     expect(content.blocks.map((b) => b.key)).toEqual([
       "perimeter",
       "breadcrumb",

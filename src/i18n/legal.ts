@@ -10,7 +10,7 @@
  * revisión por la asesoría legal. Cada frase sale de lo que hace el código
  * (citas en el PR de B2); eso no le da validez legal.
  */
-export const DISCLOSURE_VERSION = "2026-11-v4";
+export const DISCLOSURE_VERSION = "2026-12-v5";
 
 export interface LegalBlock {
   key: string;
@@ -53,7 +53,7 @@ const DISCLOSURE: Record<"es" | "en", DisclosureLegalContent> = {
       {
         key: "howLong",
         title: "¿Cuánto tiempo se guarda?",
-        body: "Los datos se guardan en tu teléfono. Si tu empresa activa el portal del empleador, el expediente se envía por HTTPS al portal para que tu empleador lo vea. Los puntos de rastro se borran cuando el periodo de nómina ya se exportó y pasaron 90 días desde el fin de ese periodo (la empresa puede fijar otro plazo). Las entradas y salidas se conservan como registro de nómina.",
+        body: "Los datos se guardan localmente en tu teléfono y solo se comparten cuando tú exportas o envías el expediente. Los puntos de rastro se borran cuando el periodo de nómina ya se exportó y pasaron 90 días desde el fin de ese periodo (la empresa puede fijar otro plazo). Las entradas, salidas y expedientes se conservan en tu dispositivo hasta 4 años como respaldo de nómina, o hasta que los borres o desinstales la app.",
       },
     ],
     blocks: [
@@ -75,12 +75,12 @@ const DISCLOSURE: Record<"es" | "en", DisclosureLegalContent> = {
       {
         key: "retention",
         title: "Retención",
-        body: "Los puntos de rastro se borran solo cuando el periodo de nómina que los contiene ya se exportó y, además, pasó el plazo que fije la empresa (por defecto 90 días) desde el fin de ese periodo. Las dos condiciones. Un periodo sin exportar no se borra. Los eventos de entrada y salida forman parte del expediente de nómina. Las entradas y salidas, los asientos y el expediente sellado se conservan como registro de nómina y no se borran.",
+        body: "Los puntos de rastro se borran solo cuando el periodo de nómina que los contiene ya se exportó y, además, pasó el plazo que fije la empresa (por defecto 90 días) desde el fin de ese periodo. Las dos condiciones. Un periodo sin exportar no se borra. Los eventos de entrada y salida, los asientos y el expediente sellado se conservan en tu dispositivo como respaldo de nómina (referencia de 4 años) o hasta que los elimines.",
       },
       {
         key: "recipients",
         title: "Destinatarios del expediente",
-        body: "El mismo expediente lo ven tú (comprobante) y tu empleador (expediente con integridad y rastro). Ambos pueden comparar el mismo código de verificación. No vendemos tu ubicación ni la compartimos con fines publicitarios. Tu empleador lo recibe cuando compartes o exportas el expediente, o por el portal del empleador si tu empresa lo activa.",
+        body: "El mismo expediente lo ven tú (comprobante) y tu empleador (expediente con integridad y rastro). Ambos pueden comparar el mismo código de verificación. No vendemos tu ubicación ni la compartimos con fines publicitarios. En esta versión, todos los datos permanecen en tu teléfono y tu empleador solo los recibe cuando tú exportas o envías el expediente.",
       },
       {
         key: "purpose",
@@ -90,7 +90,7 @@ const DISCLOSURE: Record<"es" | "en", DisclosureLegalContent> = {
       {
         key: "arrival",
         title: "Llegada al sitio",
-        body: "La jornada no se abre sola: la abres tú, en la app o con el botón del recordatorio diario. Si ya la abriste y llegas al sitio con la app cerrada, la app puede registrar tu llegada y te avisa cuando lo hace.",
+        body: "La jornada no se abre sola: la abres tú, en la app o con el botón del recordatorio diario. Si ya la abriste y llegas al sitio con la app cerrada, la app puede registrar tu llegada y te avisa para que confirmes el inicio. Si entras a otro sitio guardado, la app te pregunta antes de cambiar de sitio.",
       },
       {
         key: "autoClose",
@@ -122,7 +122,7 @@ const DISCLOSURE: Record<"es" | "en", DisclosureLegalContent> = {
       {
         key: "howLong",
         title: "How long is it kept?",
-        body: "The data is stored on your phone. If your company activates the employer portal, the record is sent over HTTPS to the portal so your employer can see it. Trail points are deleted once the payroll period has been exported and 90 days have passed since that period ended (your company can set a different period). Entries and exits are kept as the payroll record.",
+        body: "Data is stored locally on your phone and is only shared when you export or send the dossier. Trail points are deleted once the payroll period has been exported and 90 days have passed since that period ended (your company can set a different period). Entries, exits, and dossiers are kept on your device for up to 4 years as a payroll backup, or until you delete them or uninstall the app.",
       },
     ],
     blocks: [
@@ -144,12 +144,12 @@ const DISCLOSURE: Record<"es" | "en", DisclosureLegalContent> = {
       {
         key: "retention",
         title: "Retention",
-        body: "Trail points are deleted only after the payroll period that contains them has been exported and the company retention period (90 days by default) has also passed since that period ended. Both conditions. An unexported period is never deleted. Entry and exit events are part of the payroll record. Entries and exits, ledger entries and the sealed pack are kept as the payroll record and are not deleted.",
+        body: "Trail points are deleted only after the payroll period that contains them has been exported and the company retention period (90 days by default) has also passed since that period ended. Both conditions. An unexported period is never deleted. Entry and exit events, ledger entries, and the sealed pack are kept on your device as a payroll backup (4-year reference) or until you delete them.",
       },
       {
         key: "recipients",
         title: "Who receives the record",
-        body: "You (receipt) and your employer (dossier with integrity and trail) see the same record and can compare the same verification code. We do not sell your location or share it for advertising. Your employer receives it when you share or export the record, or through the employer portal if your company activates it.",
+        body: "You (receipt) and your employer (dossier with integrity and trail) see the same record and can compare the same verification code. We do not sell your location or share it for advertising. In this version, all data stays on your phone and your employer only receives it when you export or send the dossier.",
       },
       {
         key: "purpose",
@@ -159,7 +159,7 @@ const DISCLOSURE: Record<"es" | "en", DisclosureLegalContent> = {
       {
         key: "arrival",
         title: "Arriving at the site",
-        body: "The shift does not open by itself: you open it, in the app or with the daily reminder button. If you already opened it and arrive at the site with the app closed, the app can record your arrival and lets you know when it does.",
+        body: "The shift does not open by itself: you open it, in the app or with the daily reminder button. If you already opened it and arrive at the site with the app closed, the app can record your arrival and ask you to confirm starting work. If you enter another saved site, the app asks before switching sites.",
       },
       {
         key: "autoClose",
@@ -187,7 +187,7 @@ export function getRetentionContent(language: "es" | "en", retentionDays: number
       acceptLabel: "",
       blocks: [
         { key: "trail", title: "Trail points", body: `Purged only after the payroll period that contains them has been exported and ${retentionDays} days have passed since that period ended. Both conditions. An unexported period is never purged.` },
-        { key: "evidence", title: "Payroll evidence", body: "Entry/exit events, ledger entries and sealed packs are kept as payroll evidence and are not purged with the trail." },
+        { key: "evidence", title: "Payroll evidence", body: "Entry/exit events, ledger entries and sealed packs are kept on your device as payroll evidence (4-year reference) until you delete them." },
       ],
     };
   }
@@ -197,7 +197,7 @@ export function getRetentionContent(language: "es" | "en", retentionDays: number
     acceptLabel: "",
     blocks: [
       { key: "trail", title: "Miga de pan", body: `Se expurga solo si el periodo de nómina que la contiene ya se exportó y, además, pasaron ${retentionDays} días desde el fin de ese periodo. Las dos condiciones. Un periodo sin exportar no se borra.` },
-      { key: "evidence", title: "Evidencia de nómina", body: "Los eventos de entrada/salida, los asientos del ledger y los expedientes sellados se conservan como evidencia de nómina y no se expurgan con el rastro." },
+      { key: "evidence", title: "Evidencia de nómina", body: "Los eventos de entrada/salida, los asientos del ledger y los expedientes sellados se conservan en tu dispositivo como evidencia de nómina (referencia de 4 años) hasta que los elimines." },
     ],
   };
 }

@@ -29,14 +29,14 @@ const MON_7 = Date.UTC(2026, 8, 21, 14);
 const day = (i: number, hours: number, startHour = 0) => makeClosedSession(MON_7 + i * 24 * HOUR + startHour * HOUR, hours, { id: i + 1 });
 
 describe("P6 — doble tiempo y séptimo día", () => {
-  test("R03 13 h con la configuración por defecto (banderas apagadas): 8 regular, 5 a 1.5× y sin doble tiempo", () => {
+  test("R03 13 h con la configuración por defecto (banderas CA activas): 8 regular, 4 a 1.5× y 1 a 2×", () => {
     expect(COMPANY.payrollLegalFlags).toBeUndefined();
     const s = st([day(0, 13)], COMPANY, CA_DAILY8_WEEKLY40_V1.id);
     expect(s.regularHours).toBe(8);
-    expect(s.overtimeDailyHours).toBe(5);
-    expect(s.overtimeDoubleHours).toBeUndefined();
-    expect(s.lines.some((l) => l.kind === "OVERTIME_DOUBLE")).toBe(false);
-    expect(s.appliedRules ?? []).not.toContain("CA_DOUBLE_TIME_12H");
+    expect(s.overtimeDailyHours).toBe(4);
+    expect(s.overtimeDoubleHours).toBe(1);
+    expect(s.lines.some((l) => l.kind === "OVERTIME_DOUBLE")).toBe(true);
+    expect(s.appliedRules ?? []).toContain("CA_DOUBLE_TIME_12H");
   });
 
   test("R03 13 h con caDoubleTime activado por la empresa (política v1): 8 regular, 4 a 1.5× y 1 a 2×", () => {
@@ -97,12 +97,13 @@ describe("P6 — doble tiempo y séptimo día", () => {
     expect(off.overtimeDailyHours).toBe(2);
   });
 
-  test("R04 con la configuración por defecto (sin banderas guardadas) el séptimo día no se aplica", () => {
+  test("R04 con la configuración por defecto (banderas CA activas) el séptimo día sí se aplica", () => {
     const week = [0, 1, 2, 3, 4, 5].map((i) => day(i, 6));
     const s = st([...week, day(6, 10)], { ...COMPANY, overtimePolicyId: V2 });
-    expect(s.appliedRules ?? []).not.toContain("CA_SEVENTH_DAY");
-    expect(s.regularHours).toBe(40);
-    expect(s.overtimeDailyHours).toBe(2);
+    expect(s.appliedRules ?? []).toContain("CA_SEVENTH_DAY");
+    expect(s.regularHours).toBe(36);
+    expect(s.overtimeDailyHours).toBe(8);
+    expect(s.overtimeDoubleHours).toBe(2);
   });
 
   test("R04 seis días no activan la regla del séptimo día", () => {
@@ -153,17 +154,17 @@ describe("P6 — doble tiempo y séptimo día", () => {
   });
 });
 
-describe("Banderas legales: por defecto apagadas, lo guardado se respeta", () => {
-  test("los valores por defecto de caDoubleTime y caSeventhDay son false", () => {
-    expect(DEFAULT_LEGAL_FLAGS).toEqual({ transitionWeeklyThreshold: "FULL", caDoubleTime: false, caSeventhDay: false });
+describe("Banderas legales: por defecto activas para California, lo guardado se respeta", () => {
+  test("los valores por defecto de caDoubleTime y caSeventhDay son true", () => {
+    expect(DEFAULT_LEGAL_FLAGS).toEqual({ transitionWeeklyThreshold: "FULL", caDoubleTime: true, caSeventhDay: true });
     expect(legalFlags(null)).toEqual(DEFAULT_LEGAL_FLAGS);
     expect(legalFlags({ payrollLegalFlags: undefined })).toEqual(DEFAULT_LEGAL_FLAGS);
   });
 
   test("un valor guardado explícitamente (true o false) no se altera; lo no guardado usa el defecto", () => {
-    expect(legalFlags({ payrollLegalFlags: { caDoubleTime: true, caSeventhDay: true } })).toMatchObject({ caDoubleTime: true, caSeventhDay: true });
-    expect(legalFlags({ payrollLegalFlags: { caDoubleTime: true } })).toMatchObject({ caDoubleTime: true, caSeventhDay: false });
-    expect(legalFlags({ payrollLegalFlags: { caSeventhDay: false } })).toMatchObject({ caDoubleTime: false, caSeventhDay: false });
-    expect(legalFlags({ payrollLegalFlags: { transitionWeeklyThreshold: "PRORATED" } })).toEqual({ transitionWeeklyThreshold: "PRORATED", caDoubleTime: false, caSeventhDay: false });
+    expect(legalFlags({ payrollLegalFlags: { caDoubleTime: false, caSeventhDay: false } })).toMatchObject({ caDoubleTime: false, caSeventhDay: false });
+    expect(legalFlags({ payrollLegalFlags: { caDoubleTime: false } })).toMatchObject({ caDoubleTime: false, caSeventhDay: true });
+    expect(legalFlags({ payrollLegalFlags: { caSeventhDay: false } })).toMatchObject({ caDoubleTime: true, caSeventhDay: false });
+    expect(legalFlags({ payrollLegalFlags: { transitionWeeklyThreshold: "PRORATED" } })).toEqual({ transitionWeeklyThreshold: "PRORATED", caDoubleTime: true, caSeventhDay: true });
   });
 });
