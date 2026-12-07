@@ -81,7 +81,7 @@ export const DEFAULT_COMPANY_POLICY: CompanyPolicy = {
   transitCountsTowardOvertime: true,
   timezone: "America/Los_Angeles",
   arrivalDwellMs: 0,
-  requireStartConfirmationOnArrival: false,
+  requireStartConfirmationOnArrival: true,
   scheduledShiftStartHHmm: null,
 };
 

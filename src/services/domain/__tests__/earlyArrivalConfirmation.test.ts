@@ -10,8 +10,23 @@ import { SessionEngineService } from "../SessionEngineService";
 import { compareSessionsToLedger } from "../sessionReplay";
 
 describe("DT-06 — confirmación de inicio tras llegada temprana (optativa)", () => {
-  test("bandera apagada (defecto): ARRIVAL_CONFIRMED activa la jornada de inmediato", async () => {
+  test("defecto (REM-19): ARRIVAL_CONFIRMED espera CONFIRM_WORK_START; con bandera apagada activa de inmediato", async () => {
     const { siteA } = await seedWorld();
+    const def = await SettingsService.load();
+    expect(def.company.requireStartConfirmationOnArrival).toBe(true);
+    const sDef = await mustDispatch({ type: "START_DAY", siteId: siteA });
+    time.travel(5 * 60_000);
+    const waiting = await mustDispatch(
+      { type: "ARRIVAL_CONFIRMED", fact: makeEnter({ sessionId: sDef.id, siteId: siteA, timestampMs: time.now() }) },
+      "GEOFENCE",
+    );
+    expect(waiting.domainStatus).toBe("ESPERANDO");
+    expect(waiting.bookkeeping.arrivedAtMs).toBe(time.now());
+    const started = await mustDispatch({ type: "CONFIRM_WORK_START" }, "UI");
+    expect(started.domainStatus).toBe("ACTIVA");
+    await mustDispatch({ type: "CLOSE_DAY", mode: "MANUAL", lunchDeductedMinutes: 0 });
+
+    await SettingsService.saveCompany({ ...COMPANY, requireStartConfirmationOnArrival: false });
     const s0 = await mustDispatch({ type: "START_DAY", siteId: siteA });
     time.travel(10 * 60_000);
     const arriveAt = time.now();

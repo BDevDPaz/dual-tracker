@@ -53,7 +53,7 @@ describe("sessionMachine", () => {
     test("ENTER fiable de geocerca → ACTIVA con actualStartAtMs = hora del hecho", () => {
       const open = makeSession({ domainStatus: "ESPERANDO", actualStartAtMs: null });
       const fact = makeEnter({ timestampMs: MONDAY_8AM + 7 * MIN });
-      const r = okNext(open, { type: "ARRIVAL_CONFIRMED", fact }, makeCtx({ actor: "GEOFENCE" }));
+      const r = okNext(open, { type: "ARRIVAL_CONFIRMED", fact }, (() => { const base = makeCtx({ actor: "GEOFENCE" }); return { ...base, company: { ...base.company, requireStartConfirmationOnArrival: false } }; })());
       expect(r.next.domainStatus).toBe("ACTIVA");
       expect(r.next.actualStartAtMs).toBe(MONDAY_8AM + 7 * MIN);
       expect(r.reason).toBe("AUTO_CHECKIN_GEOFENCE_ENTRY");

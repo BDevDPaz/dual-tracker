@@ -1,3 +1,4 @@
+import { SettingsService } from "../../../persistence/SettingsService";
 /**
  * Hito 5 (Solicitud 6) — auditoría de geocerca, lado tarea/runtime.
  *  - G-1: un ENTER del SO de un destino secundario ARCHIVADO no abre traslado
@@ -25,12 +26,14 @@ const EXIT = 2;
 const metersNorth = (m: number) => SITE_LAT + m / 111_195;
 const region = (sessionId: number, siteId: number) => ({ identifier: geofenceIdentifier(sessionId, siteId), latitude: SITE_LAT, longitude: SITE_LON, radius: 100 });
 
+async function seedWorldAuto() { const w = await seedWorld(); const st = await SettingsService.load(); await SettingsService.saveCompany({ ...st.company, requireStartConfirmationOnArrival: false }); return w; }
+
 describe("Hito 5 — geofence.task", () => {
   beforeAll(() => TaskOrchestratorService.defineTasks(async () => {}));
   afterEach(() => jest.restoreAllMocks());
 
   test("G-1 control: ENTER fiable de un secundario ACTIVO abre el traslado", async () => {
-    const { siteA, siteB } = await seedWorld();
+    const { siteA, siteB } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(2 * HOUR);
     LocationMock.__setPosition(SITE_LAT + 0.05, SITE_LON, 10);
@@ -41,7 +44,7 @@ describe("Hito 5 — geofence.task", () => {
   });
 
   test("G-1: ENTER fiable de un secundario ARCHIVADO no abre traslado y queda SITE_ARCHIVED en el diagnóstico", async () => {
-    const { siteA, siteB } = await seedWorld();
+    const { siteA, siteB } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     const archived = await SiteRegistryService.archive(siteB);
     expect(archived.ok).toBe(true);
@@ -57,7 +60,7 @@ describe("Hito 5 — geofence.task", () => {
   });
 
   test("G-6: un fallo en handleGeofenceEvent queda en el diagnóstico (TASK_ERROR con la región)", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     jest.spyOn(GeofenceRuntimeService, "handleGeofenceEvent").mockRejectedValueOnce(new Error("fallo forzado"));
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: ENTER, region: region(s.id, siteA) });
@@ -72,6 +75,8 @@ describe("Hito 5 — geofence.task", () => {
 
     test("el SO registra 100 m; un ENTER a 75 m no confirma llegada y un EXIT a 75 m no arma salida", async () => {
       await acceptDisclosure(true);
+      const st = await SettingsService.load();
+      await SettingsService.saveCompany({ ...st.company, requireStartConfirmationOnArrival: false });
       const site = await seedSite({ radiusM: 50 });
       const s = await mustDispatch({ type: "START_DAY", siteId: site });
       expect(await GeofenceRuntimeService.startMonitoring(s.id, site)).toBe(true);
