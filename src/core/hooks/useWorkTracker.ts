@@ -32,7 +32,7 @@ import { IntegrityLedgerService } from "../../services/domain/IntegrityLedgerSer
 import { PayrollEngineService } from "../../services/domain/PayrollEngineService";
 import { PAYROLL_POLICIES, getPayrollPolicy } from "../../services/domain/payrollPolicies";
 import { companyWithTerms, termsFromPack } from "../../services/domain/payrollTerms";
-import { EvidencePackService } from "../../services/evidence/EvidencePackService";
+import { EvidencePackService, type PackVerification } from "../../services/evidence/EvidencePackService";
 import { TimeAuthorityService } from "../../services/evidence/TimeAuthorityService";
 import { TraceRecorderService } from "../../services/evidence/TraceRecorderService";
 import { classifyBreadcrumbGaps } from "../../services/evidence/traceGaps";
@@ -109,6 +109,7 @@ const queries = {
   checkOverlap: (startMs: number, endMs: number | null, excludeId: number | null): Promise<boolean> =>
     PersistenceService.checkOverlap(startMs, endMs, excludeId),
   loadPack: (packId: string): Promise<EvidencePack | null> => EvidencePackService.get(packId),
+  verifyPack: (pack: EvidencePack): Promise<PackVerification> => EvidencePackService.verify(pack),
   packSessions: (pack: EvidencePack): Promise<SessionRecord[]> => EvidencePackService.sessionsOf(pack),
   disclosure: (language: "es" | "en") => DualDisclosureService.getContent(language),
   retention: (language: "es" | "en", days: number) => DualDisclosureService.getRetention(language, days),

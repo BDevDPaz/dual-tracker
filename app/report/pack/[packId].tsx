@@ -34,6 +34,8 @@ export default function PackScreen() {
   const { busy: sharing, run: share } = useBusyAction();
   const { busy: reissuing, run: runReissue } = useBusyAction();
   const [pendingShare, setPendingShare] = useState<PendingNotLatestShare | null>(null);
+  const [verification, setVerification] = useState<Awaited<ReturnType<typeof queries.verifyPack>> | null>(null);
+  const [verifying, setVerifying] = useState(false);
   const id = String(packId ?? "");
   const { state, emit, queries } = useWorkTracker();
   const { refreshControl } = usePullToRefresh({ safeArea: "edge" });
@@ -80,6 +82,14 @@ export default function PackScreen() {
       setPendingShare(null);
       return res;
     });
+  const runVerify = async () => {
+    setVerifying(true);
+    try {
+      setVerification(await queries.verifyPack(pack));
+    } finally {
+      setVerifying(false);
+    }
+  };
   const reissue = () =>
     runReissue(async () => {
       const res = await emit({ type: "SEAL_PACK", periodStart: m.periodStart, periodEnd: m.periodEnd, allowUncertified: !m.certified, reissue: true });
@@ -175,6 +185,27 @@ export default function PackScreen() {
       ) : null}
 
       {!shared ? <BackupAdviceCard /> : null}
+      <Button
+        testID="pack-verify"
+        label={t("report.verifyPack")}
+        variant="ghost"
+        iconName="shield-checkmark-outline"
+        disabled={verifying}
+        isLoading={verifying}
+        onPress={() => void runVerify()}
+      />
+      {verification ? (
+        <View testID="pack-verify-result">
+          <ScreenStatusBanner
+            status={verification.valid ? "ready" : "conflict"}
+          message={
+            verification.valid
+              ? t("report.verifyValid", { scheme: verification.scheme })
+              : t("report.verifyInvalid", { failures: verification.failures.join(", ") })
+            }
+          />
+        </View>
+      ) : null}
       <Button
         testID="pack-view-statement"
         label={t("reports.viewStatement")}
