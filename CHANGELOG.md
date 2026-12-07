@@ -16,6 +16,11 @@ y este proyecto adhiere a [Versionado semántico](https://semver.org/lang/es/).
 
 Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta por el #13, sigue descrita en la sección de abajo. Aquí entra lo que esa sección todavía no listaba (#13–#27), y desde el 2026-11-25 también #28–#57, excepto #37, que se cerró sin merge. Desde el 2026-11-26 también #58–#60. Los 8 commits directos a `main` del 2026-11-09 (`21df9c6`…`9963edd`) no entran: no tienen PR ni test propio y siguen en `PROJECT_STATE.md` §3.
 
+### Arquitectura UI
+
+- Se incorpora auditoría completa de arquitectura visual:
+  docs/UI_ARCHITECTURE_AUDIT.md
+
 ### Añadido
 
 - **Paridad de iconografía, microanimación en `ArrivalMark` y subpantallas (PR #107, `3dcc6fe`)** (2026-12-05; verificado en Termux: `npm run gm` limpio con `test:domain` 74/74 suites, 573/573 tests, `expo-doctor` 18/18 y 7 suites de UI/flujo 38/38; corrido sobre `3dcc6fe` en VM: `tsc` 0, `eslint` 0/0, `npm test` 190/190 suites, 1356/1356 tests, 2/2 snapshots excluyendo `audit2Fixes.2026-10-20.test.ts` por `npx --yes tsx` sin red en el sandbox).

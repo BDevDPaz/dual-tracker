@@ -255,3 +255,7 @@ Están en `main` y el código existe, pero no tienen un test propio y su efecto 
   - **Cambio de política de nómina (SS-1, #63).** Comportamiento documentado y que se mantiene: las semanas sin sellar se recalculan con la política vigente y los expedientes sellados conservan la suya (spec v1.3 §5.2 N3 citada en `EvidencePackService.ts:447-448` y `PayrollEngineService.ts:381-395`; `README.md:297`). El #63 solo añade el asiento `PAYROLL_POLICY_CHANGED`. Resello y reemisión: decidido por Byron 2026-11-26 congelar multiplicador y banderas al resellar/reemitir; implementado en #66 (manifiesto v6, `payrollTerms` dentro de `packHash`; `src/services/domain/payrollTerms.ts`, `EvidencePackService.ts:290-292`). Los packs v1–v5 no guardan esos valores: se calculan con los vigentes y muestran «términos no congelados». Fusionado en `main` (`0fb1623`, 2026-11-26).
   - `AGENT.md` §1–§3 siguen como plantilla, con los campos entre corchetes sin rellenar.
   - Si la etiqueta `v0.1.0` cuenta como versión entregada (ver §3).
+
+## Auditorías complementarias
+
+- docs/UI_ARCHITECTURE_AUDIT.md
