@@ -23,7 +23,7 @@ describe("Seguridad DELETE_SESSION y COMPLETE_ONBOARDING languagePreference", ()
     time.travel(2 * HOUR);
     await mustDispatch({ type: "CLOSE_DAY", mode: "MANUAL" });
 
-    expect((await routeIntent({ type: "SETUP_ADMIN_PIN", pin: "2468" })).ok).toBe(true);
+    expect((await routeIntent({ type: "SETUP_ADMIN_PIN", pin: "246810" })).ok).toBe(true);
     await routeIntent({ type: "LOCK_ADMIN" });
 
     const lockedRes = await routeIntent({ type: "DELETE_SESSION", sessionId: s2.id });
@@ -31,7 +31,7 @@ describe("Seguridad DELETE_SESSION y COMPLETE_ONBOARDING languagePreference", ()
     expect((await PersistenceService.getSession(s2.id))?.bookkeeping.isDeleted).toBe(false);
 
     // Tras desbloquear con PIN: permite borrar
-    expect((await routeIntent({ type: "UNLOCK_ADMIN", pin: "2468" })).ok).toBe(true);
+    expect((await routeIntent({ type: "UNLOCK_ADMIN", pin: "246810" })).ok).toBe(true);
     expect((await routeIntent({ type: "DELETE_SESSION", sessionId: s2.id })).ok).toBe(true);
     expect((await PersistenceService.getSession(s2.id))?.bookkeeping.isDeleted).toBe(true);
   });

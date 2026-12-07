@@ -106,3 +106,13 @@ Para minimizar regresiones y evitar compilar binarios de más:
 - **Pruebas:** Nueva suite de verificación criptográfica y de TSA en V2.0.
 
 *(Nota sobre `REM-16`: verificado en `main` `1f8df24` que desde el manifiesto v5/v6 `IntegrityLedgerService.summarize` exporta `prevHash` y `payloadJson` en `evidence.ledgerHashes`, `contentOf()` los incluye en `contentHash` para asientos con sesión, y `EvidencePackService.verify()` `:682-696` ya los verifica sin SQLite; solo resta limpiar el comentario legado en `EvidencePackService.ts:486`.)*
+
+---
+
+## 4. Hallazgos Agregados (REM-17 a REM-19)
+
+| ID | Hallazgo | Archivo(s) afectados | Severidad | Recomendación | Clasificación |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **REM-17** | `PIN_LOCKOUT_STEPS` tenía solo 1 escalón (`5→5m`) y `PIN_MIN_LENGTH=4` frente a `docs/PIN_APROVISIONAMIENTO.md:55` (4 escalones y ≥ 6 dígitos) | `src/config/provisional.ts` (`:71-93`) | **Alta (seguridad)** | Implementar en código los 4 escalones (`3→30s`, `5→5m`, `8→30m`, `10→24h`) y mínimo 6 dígitos (6–8) | **Bloqueante V1.0.0** |
+| **REM-18** | `EvidencePackService.verify()` sin llamadores en producción y sin verificador externo CLI | `app/report/pack/[packId].tsx`, `scripts/verify-pack.ts`, `src/i18n/` | **Alta (probatorio)** | Añadir botón/estado «Verificar expediente» en UI y script independiente `scripts/verify-pack.ts` | **Recomendado V1.0.0** |
+| **REM-19** | `requireStartConfirmationOnArrival` por defecto en `false` (`SettingsService.ts:84`) | `src/services/persistence/SettingsService.ts` (`:84`) | **Media-Alta (producto)** | Cambiar el default a `true` (llegar al sitio ≠ empezar a trabajar; el switch en Admin se mantiene) | **Recomendado V1.0.0** |

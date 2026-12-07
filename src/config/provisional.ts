@@ -70,10 +70,10 @@ const pinScryptDkLen = spec(
 
 const pinMinLength = spec(
   "pin.minLength",
-  4,
+  6,
   "dígitos",
-  "Mínimo del PIN de administración. Solo dígitos, de 4 a 8.",
-  "Inicio de jornada v1.3: PIN de administración de 4 a 8 dígitos.",
+  "Mínimo del PIN de administración. Solo dígitos, de 6 a 8.",
+  "docs/PIN_APROVISIONAMIENTO.md: PIN de administración de 6 a 8 dígitos.",
 );
 
 const pinMaxLength = spec(
@@ -86,10 +86,15 @@ const pinMaxLength = spec(
 
 const pinLockoutSteps = spec(
   "pin.lockoutSteps",
-  [[5, 5 * 60 * 1000]] as readonly (readonly [number, number])[],
+  [
+    [3, 30 * 1000],
+    [5, 5 * 60 * 1000],
+    [8, 30 * 60 * 1000],
+    [10, 24 * 60 * 60 * 1000],
+  ] as readonly (readonly [number, number])[],
   "intentos fallidos → ms de bloqueo",
-  "Al quinto fallo el teléfono espera 5 minutos.",
-  "Inicio de jornada v1.3: bloqueo de 5 minutos.",
+  "Escalones progresivos: 3→30s, 5→5m, 8→30m, 10→24h.",
+  "docs/PIN_APROVISIONAMIENTO.md: bloqueo progresivo en 4 escalones.",
 );
 
 const adminUnlockTtlMs = spec(
