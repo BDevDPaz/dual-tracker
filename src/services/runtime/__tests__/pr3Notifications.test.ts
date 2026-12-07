@@ -1,7 +1,7 @@
 /** Avisos N01–N14 recuperados de PR 3, sin la espera de 2 min ni las 2 lecturas. */
 import * as Notifications from "expo-notifications";
 import { __state as notificationState } from "../../../../test/mocks/expo-notifications";
-import { NOTIFICATION_ACTIONS, NOTIFICATION_CATEGORIES } from "../../../constants/notifications";
+import { NOTIFICATION_ACTIONS, NOTIFICATION_CATEGORIES, NOTIFICATION_CHANNELS } from "../../../constants/notifications";
 import { SessionEngineService } from "../../domain/SessionEngineService";
 import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
 import { PersistenceService } from "../../persistence/PersistenceService";
@@ -12,7 +12,6 @@ import { acceptDisclosure, mustDispatch, seedWorld, startAndArrive } from "../..
 import { time } from "../../../../test/time";
 import { Platform } from "react-native";
 import { NotificationService } from "../monitoring/NotificationService";
-import { NOTIFICATION_CHANNELS } from "../../../constants/notifications";
 import { runDailyReminder } from "../tasks/dailyReminder.task";
 
 type Note = { identifier?: string; content: { data?: { kind?: string; siteId?: number | null }; categoryIdentifier?: string; body?: string; title?: string; sound?: boolean }; trigger: { type?: string; date?: Date } };
