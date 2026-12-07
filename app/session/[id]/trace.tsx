@@ -71,6 +71,13 @@ export default function TraceScreen() {
       </ScreenContainer>
     );
   }
+  if (facts.error && !facts.data) {
+    return (
+      <ScreenContainer edges={SAFE_EDGES.stack}>
+        <ScreenStatusBanner status="error" message={t("common.loadError")} onPress={facts.reload} />
+      </ScreenContainer>
+    );
+  }
   if (!session) {
     return (
       <ScreenContainer edges={SAFE_EDGES.stack}>

@@ -13,6 +13,7 @@ import {
   AdminZonePanel,
   BackupSection,
   KeyValueRow,
+  ScreenStatusBanner,
   type SettingsDraft,
 } from "../../src/components/blocks";
 import { ConsentActions } from "../../src/components/legal/ConsentActions";
@@ -25,6 +26,7 @@ import {
   PageHeader,
   PrimaryButton,
   SAFE_EDGES,
+  ScreenContainer,
   ScreenScroll,
   Section,
   SegmentedControl,
@@ -39,8 +41,10 @@ import { useTheme } from "../../src/context/ThemeContext";
 import type { SettingsPatch } from "../../src/core/contracts";
 import { useAutoRefresh, useBusyAction, useClock, usePullToRefresh, useWorkTracker } from "../../src/core/hooks";
 import {
+  selectBootError,
   selectHealth,
   selectIsAdminUnlocked,
+  selectIsHydrated,
   selectRetentionStatus,
   selectSettings,
   selectSystemHealth,
@@ -278,6 +282,16 @@ export default function SettingsScreen() {
   const displayName = settings.profile.employeeName.trim() || t("onboarding.employeeName");
   const employerLabel = settings.company.employerName.trim() || t("settings.portalUnconfigured");
   const canCallEmergency = draft.emergencyContactPhone.trim().length > 0 && phoneOk;
+  const bootError = selectBootError(state);
+
+  if (!selectIsHydrated(state)) {
+    return (
+      <ScreenContainer edges={SAFE_EDGES.tab}>
+        <PageHeader title={t("settings.title")} helpScreen="settings" showHealth />
+        <ScreenStatusBanner status="loading" message={t("common.loading")} />
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenScroll
@@ -306,6 +320,7 @@ export default function SettingsScreen() {
       }
     >
       <PageHeader title={t("settings.title")} helpScreen="settings" showHealth />
+        {bootError ? <ScreenStatusBanner status="error" message={t("common.loadError")} /> : null}
 
       {/* Cabecera de identidad + selector de rol */}
       <View style={[styles.heroCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>

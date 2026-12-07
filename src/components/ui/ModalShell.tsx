@@ -109,7 +109,7 @@ export function ModalShell({
           icon: icon || ICONS.status.error,
           barHeight: TOKENS.modal.bar.danger,
           wrapperSize: TOKENS.modal.icon.danger,
-          iconSize: 28,
+          iconSize: ICON.xxl,
         };
       case "warning":
         return {

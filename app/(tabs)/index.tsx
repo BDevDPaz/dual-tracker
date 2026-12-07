@@ -352,6 +352,16 @@ export default function TodayScreen() {
           onSecondaryAction={ui.secondary ? () => onHeroAction(ui.secondary!.action) : undefined}
         />
 
+        {todayLedger.error || exitDeadline.error ? (
+          <ScreenStatusBanner
+            status="error"
+            message={t("common.loadError")}
+            onPress={() => {
+              if (todayLedger.error) todayLedger.reload();
+              if (exitDeadline.error) exitDeadline.reload();
+            }}
+          />
+        ) : null}
         {uiRequests.autoCloseBanner ? (
           <Banner tone="warning" message={uiRequests.autoCloseBanner} onPress={() => void emit({ type: "AUTO_CLOSE_BANNER_SEEN", dismiss: true })} />
         ) : null}

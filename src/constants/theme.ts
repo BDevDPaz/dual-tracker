@@ -470,4 +470,5 @@ export const FONT = {
   /** Cifras de ancho fijo (temporizador, importes): no "bailan" al avanzar. */
   tabular: { ...font("600"), fontVariant: TABULAR_NUMS },
   tabularNums: { fontVariant: TABULAR_NUMS },
+  mono: { fontFamily: Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }) },
 };

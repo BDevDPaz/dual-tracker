@@ -149,6 +149,7 @@ export default function HealthScreen() {
           valueTone={sys.degraded ? "warning" : "success"}
         />
       </GroupedCard>
+      {backup.error ? <ScreenStatusBanner status="error" message={t("common.loadError")} onPress={backup.reload} /> : null}
       {foreground.approximate ? <ScreenStatusBanner status="degraded" message={t("health.approximateWarning")} /> : null}
       <GroupedCard
         title={t("health.coverage.title")}

@@ -24,6 +24,7 @@ import {
   selectComputedSessions,
   selectHasConflict,
   selectHistoryAllRows,
+  selectBootError,
   selectIsHydrated,
   selectPeriodSessionRows,
   selectReviewSessions,
@@ -121,9 +122,11 @@ export default function HistoryScreen() {
     );
   }
 
+  const bootError = selectBootError(state);
   const listHeader = (
     <>
       <PageHeader title={t("history.title")} helpScreen="history" showHealth />
+      {bootError ? <ScreenStatusBanner status="error" message={t("common.loadError")} /> : null}
       <ScreenTips
         screen="history"
         sessionState={null}

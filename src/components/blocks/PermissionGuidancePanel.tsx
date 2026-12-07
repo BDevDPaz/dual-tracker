@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { FONT, TOKENS } from "../../constants/theme";
+import { FONT, TOKENS, font } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { Button } from "../ui/Button";
 
@@ -68,6 +68,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: TOKENS.layout.hairline,
   },
-  badgeText: { ...FONT.micro, fontWeight: "700" },
+  badgeText: { ...FONT.micro, ...font("600") },
   step: { ...FONT.caption, flex: 1 },
 });

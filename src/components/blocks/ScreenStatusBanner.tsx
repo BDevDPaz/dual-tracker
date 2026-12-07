@@ -1,6 +1,7 @@
 import React from "react";
 import { Ionicons } from "@expo/vector-icons";
 import type { ScreenStatus } from "../../core/contracts";
+import { t } from "../../i18n";
 import { Banner } from "../ui/Banner";
 import { EmptyState } from "../ui/EmptyState";
 import { LoadingState } from "../ui/LoadingState";
@@ -24,5 +25,6 @@ export function ScreenStatusBanner({ status, message, emptyDescription, onPress,
   if (status === "ready") return null;
   if (status === "loading") return <LoadingState message={message} />;
   if (status === "empty") return <EmptyState title={message ?? ""} description={emptyDescription} icon={emptyIcon} />;
+  if (status === "error") return <Banner tone="danger" urgent message={message ?? t("common.loadError")} onPress={onPress} />;
   return <Banner tone={status === "conflict" ? "danger" : "warning"} urgent={status === "conflict"} message={message ?? ""} onPress={onPress} />;
 }

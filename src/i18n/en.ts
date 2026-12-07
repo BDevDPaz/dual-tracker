@@ -840,6 +840,7 @@ export const en: Dictionary = {
   },
   settings: {
     adminPin: "Admin PIN",
+    pinIncorrect: "Incorrect PIN. Check and try again.",
     weakPinWarning: "This PIN is easy to guess. Choose a different one.",
     title: "Settings",
     footer: "Dual Tracker · v{version} · build {build}",

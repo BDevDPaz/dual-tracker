@@ -39,11 +39,13 @@ export function DeleteSessionModal({
 }: DeleteSessionModalProps) {
   useLanguage();
   const [pin, setPin] = useState("");
+  const [pinError, setPinError] = useState<string | null>(null);
   const [unlocking, setUnlocking] = useState(false);
 
   useEffect(() => {
     if (!visible) {
       setPin("");
+      setPinError(null);
       setUnlocking(false);
     }
   }, [visible]);
@@ -51,9 +53,15 @@ export function DeleteSessionModal({
   const handlePinUnlock = async () => {
     if (!onUnlockPin || !pin.trim() || unlocking) return;
     setUnlocking(true);
+    setPinError(null);
     try {
       const ok = await onUnlockPin(pin);
-      if (ok) setPin("");
+      if (ok) {
+        setPin("");
+        setPinError(null);
+      } else {
+        setPinError(t("settings.pinIncorrect"));
+      }
     } finally {
       setUnlocking(false);
     }
@@ -110,7 +118,11 @@ export function DeleteSessionModal({
           <Input
             label={t("settings.adminPin")}
             value={pin}
-            onChangeText={setPin}
+            onChangeText={(next) => {
+              setPin(next);
+              if (pinError) setPinError(null);
+            }}
+            error={pinError ?? undefined}
             keyboardType="number-pad"
             secureTextEntry
             maxLength={8}

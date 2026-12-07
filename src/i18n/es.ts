@@ -838,6 +838,7 @@ export const es = {
   },
   settings: {
     adminPin: "PIN de administrador",
+    pinIncorrect: "PIN incorrecto. Verifica e intenta de nuevo.",
     weakPinWarning: "Este PIN es fácil de adivinar. Elige otro distinto.",
     title: "Ajustes",
     footer: "Dual Tracker · v{version} · build {build}",
