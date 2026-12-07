@@ -8,6 +8,7 @@ import { GEOFENCE_TASK_NAME } from "../../../../constants/geolocation";
 import { IntegrityLedgerService } from "../../../domain/IntegrityLedgerService";
 import { SessionEngineService } from "../../../domain/SessionEngineService";
 import { TimeAuthorityService } from "../../../evidence/TimeAuthorityService";
+import { routeIntent } from "../../../application/intentRouter";
 import { PersistenceService } from "../../../persistence/PersistenceService";
 import { KV_KEYS } from "../../../persistence/schema";
 import { GeofenceRuntimeService, geofenceIdentifier } from "../../monitoring/GeofenceRuntimeService";
@@ -294,7 +295,7 @@ describe("geofence.task", () => {
     expect((await PersistenceService.getSession(s.id))?.domainStatus).toBe("ACTIVA");
   });
 
-  test("llegar a otro destino continúa la misma jornada (no abre otra sesión)", async () => {
+  test("REM-04 Opción A: detectar llegada a otro destino sugiere traslado sin mutar solo; al confirmar continúa la misma jornada", async () => {
     const { siteA, siteB } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(2 * HOUR);
@@ -304,6 +305,27 @@ describe("geofence.task", () => {
       accuracyM: 10,
       timestampMs: time.now(),
     });
+    // No muta en silencio: sigue en siteA con sugerencia pendiente en KV y hecho espacial registrado.
+    const beforeConfirm = (await PersistenceService.getSession(s.id))!;
+    expect(beforeConfirm.domainStatus).toBe("ACTIVA");
+    expect(beforeConfirm.siteId).toBe(siteA);
+    expect(beforeConfirm.transitSegments).toHaveLength(0);
+    const suggestion = await PersistenceService.getKv<{ sessionId: number; toSiteId: number }>(KV_KEYS.TRANSFER_SUGGESTION);
+    expect(suggestion).toMatchObject({ sessionId: s.id, toSiteId: siteB });
+
+    // Cooldown: segunda muestra dentro de 15 min no vuelve a disparar sugerencia.
+    time.travel(60_000);
+    await GeofenceRuntimeService.observeSample({
+      lat: SITE_LAT + 0.05,
+      lon: SITE_LON,
+      accuracyM: 10,
+      timestampMs: time.now(),
+    });
+    expect((await GeofenceRuntimeService.recentDiagnostics()).at(-1)).toMatchObject({ reason: "TRANSFER_SUGGEST_COOLDOWN", accepted: false });
+
+    // Confirmación explícita del usuario ejecuta el traslado en la misma jornada.
+    const confirmed = await routeIntent({ type: "CONFIRM_SUGGESTED_TRANSFER", sessionId: s.id, toSiteId: siteB });
+    expect(confirmed.ok).toBe(true);
     const after = (await PersistenceService.getSession(s.id))!;
     expect(after.domainStatus).toBe("ACTIVA");
     expect(after.siteId).toBe(siteB);

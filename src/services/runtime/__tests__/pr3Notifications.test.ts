@@ -217,4 +217,28 @@ describe("REM-06 y REM-07 preferencias de sonido y canal silencioso en Android",
       (Platform as { OS: string }).OS = prevOs;
     }
   });
+
+  test("REM-04: notificación de traslado sugerido confirma o descarta con autoría humana", async () => {
+    const { siteA, siteB } = await seedWorld();
+    const s = await startAndArrive(siteA);
+    time.travel(HOUR);
+    const seen = await wire();
+    await NotificationService.notifyTransferSuggestion(s.id, siteB, "Sitio B", time.now());
+    const note = notes().find((n) => n.identifier === `dualtracker-transfer-suggest-${s.id}-${siteB}`);
+    expect(note?.content.categoryIdentifier).toBe(NOTIFICATION_CATEGORIES.TRANSFER_SUGGESTION);
+
+    press(NOTIFICATION_ACTIONS.TRANSFER_SUGGEST_CONFIRM, s.id, `dualtracker-transfer-suggest-${s.id}-${siteB}`, {
+      kind: "TRANSFER_SUGGESTION",
+      toSiteId: siteB,
+      toSiteAlias: "Sitio B",
+      detectedAtMs: time.now(),
+    });
+    await settle(() => seen.some((i) => i.type === "ARRIVAL_CONFIRMED"));
+    const after = (await PersistenceService.getSession(s.id))!;
+    expect(after.siteId).toBe(siteB);
+    expect(after.domainStatus).toBe("ACTIVA");
+    expect(after.transitSegments.filter((t) => !t.cancelled)).toHaveLength(1);
+    const arrival = (await IntegrityLedgerService.listForSession(s.id)).find((e) => e.intent === "ARRIVAL_CONFIRMED" && e.reason === "MANUAL_ARRIVAL_CONFIRMED");
+    expect(arrival?.actor).toBe("USER");
+  });
 });

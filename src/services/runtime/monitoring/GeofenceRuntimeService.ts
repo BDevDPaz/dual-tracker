@@ -21,6 +21,7 @@
 import * as Location from "expo-location";
 import { Platform } from "react-native";
 import type { SessionRecord, SpatialFact, SpatialSource } from "../../../core/contracts";
+import { StoreActions } from "../../../core/store";
 import { GEOFENCE_ANTI_REBOUNCE_MS, GEOFENCE_TASK_NAME, MAX_ACCEPTABLE_ACCURACY_METERS } from "../../../constants/geolocation";
 import { t } from "../../../i18n";
 import { activeCorporateTimezone, formatTime } from "../../../utils/dateUtils";
@@ -465,7 +466,18 @@ async function commitArrival(
   return r.ok;
 }
 
-async function beginTransfer(session: SessionRecord, toSiteId: number, fix: Fix, atMs: number, kind: "ENTER" | "SAMPLE" = "SAMPLE"): Promise<boolean> {
+const TRANSFER_SUGGEST_COOLDOWN_MS = 15 * 60_000;
+
+interface TransferSuggestionKv {
+  sessionId: number;
+  toSiteId: number;
+  toSiteAlias: string;
+  detectedAtMs: number;
+  dismissedAtMs?: number | null;
+}
+
+/** REM-04 Opción A: registra el hecho espacial y propone traslado para confirmación humana, nunca muta solo. */
+async function suggestTransfer(session: SessionRecord, toSiteId: number, fix: Fix, atMs: number, kind: "ENTER" | "SAMPLE" = "SAMPLE"): Promise<boolean> {
   if (fix.mocked) {
     await noteMockedFix(session.id);
     await appendGeofenceDiag({
@@ -489,7 +501,7 @@ async function beginTransfer(session: SessionRecord, toSiteId: number, fix: Fix,
   const site = await PersistenceService.getSite(toSiteId);
   const settings = await SettingsService.load();
   if (!site || !isValidCoordinate(site.targetLat, site.targetLon)) return false;
-  // Hito 5 (G-1): un destino archivado no abre traslado. Su región puede seguir
+  // Hito 5 (G-1): un destino archivado no propone traslado. Su región puede seguir
   // registrada hasta la siguiente resincronización (buildRegions solo filtra
   // secundarios inactivos al volver a registrar).
   if (!site.active) {
@@ -518,32 +530,70 @@ async function beginTransfer(session: SessionRecord, toSiteId: number, fix: Fix,
     });
     return false;
   }
-  await GeofenceRuntimeService.clearPendingExit();
-  const started = await SessionEngineService.dispatch({ type: "TRANSFER_START", toSiteId }, "GEOFENCE");
-  if (!started.ok) {
-    await appendGeofenceDiag({
-      kind,
-      region: geofenceIdentifier(session.id, toSiteId),
-      siteId: toSiteId,
-      accuracyM: fix.accuracyM,
-      accepted: false,
-      reason: String(started.code),
-      atMs,
-    });
-    return false;
+
+  const existing = await PersistenceService.getKv<TransferSuggestionKv>(KV_KEYS.TRANSFER_SUGGESTION).catch(() => null);
+  if (existing && existing.sessionId === session.id && existing.toSiteId === toSiteId) {
+    const recentPrompt = atMs - existing.detectedAtMs < TRANSFER_SUGGEST_COOLDOWN_MS;
+    const recentDismiss = existing.dismissedAtMs != null && atMs - existing.dismissedAtMs < TRANSFER_SUGGEST_COOLDOWN_MS;
+    if (recentPrompt || recentDismiss) {
+      await appendGeofenceDiag({
+        kind,
+        region: geofenceIdentifier(session.id, toSiteId),
+        siteId: toSiteId,
+        accuracyM: fix.accuracyM,
+        accepted: false,
+        reason: "TRANSFER_SUGGEST_COOLDOWN",
+        atMs,
+      });
+      return false;
+    }
   }
+
+  const fact: SpatialFact = {
+    sessionId: session.id,
+    type: "ENTER",
+    lat: fix.lat,
+    lon: fix.lon,
+    accuracyM: fix.accuracyM,
+    timestampMs: atMs,
+    source: sourceOf(fix.accuracyM),
+    reliable: true,
+    reason: null,
+    siteId: toSiteId,
+  };
+  await SessionEngineService.recordSpatialFact(fact);
+
+  const suggestion: TransferSuggestionKv = {
+    sessionId: session.id,
+    toSiteId,
+    toSiteAlias: site.alias,
+    detectedAtMs: atMs,
+    dismissedAtMs: null,
+  };
+  await PersistenceService.setKv(KV_KEYS.TRANSFER_SUGGESTION, suggestion).catch(() => {});
+  try {
+    StoreActions.uiRequest({
+      transferSuggestion: {
+        sessionId: session.id,
+        toSiteId,
+        toSiteAlias: site.alias,
+        detectedAtMs: atMs,
+      },
+    });
+  } catch {
+    // Store no hidratado en contexto de tarea en segundo plano: KV + notificación cubren el fallback.
+  }
+  await NotificationService.notifyTransferSuggestion(session.id, toSiteId, site.alias, atMs).catch(() => {});
   await appendGeofenceDiag({
     kind,
     region: geofenceIdentifier(session.id, toSiteId),
     siteId: toSiteId,
     accuracyM: fix.accuracyM,
     accepted: true,
-    reason: "TRANSFER",
+    reason: "TRANSFER_SUGGESTED",
     atMs,
   });
-  const fresh = started.data?.session ?? (await PersistenceService.getOpenSession());
-  if (!fresh) return false;
-  return commitArrival(fresh, toSiteId, fix, atMs, kind);
+  return true;
 }
 
 /** Otro destino activo cuyo radio contiene el fix con holgura. */
@@ -743,6 +793,12 @@ export const GeofenceRuntimeService = {
     }
     registeredKey = null;
     await GeofenceRuntimeService.clearPendingExit();
+    await PersistenceService.deleteKv(KV_KEYS.TRANSFER_SUGGESTION).catch(() => {});
+    try {
+      StoreActions.uiRequest({ transferSuggestion: null });
+    } catch {
+      // noop
+    }
   },
 
   async isMonitoring(): Promise<boolean> {
@@ -823,7 +879,7 @@ export const GeofenceRuntimeService = {
 
     const fix = await readFix();
     if (parsed.siteId !== target.siteId) {
-      if (type === "ENTER" && fix) await beginTransfer(session, parsed.siteId, fix, nowMs, "ENTER");
+      if (type === "ENTER" && fix) await suggestTransfer(session, parsed.siteId, fix, nowMs, "ENTER");
       else {
         await appendGeofenceDiag({
           kind: type,
@@ -1293,7 +1349,7 @@ export const GeofenceRuntimeService = {
       const dwell = dwellMs(session, at);
       const farFromHere = isFarOutside(getDistanceFromLatLonInMeters(fix.lat, fix.lon, target.lat, target.lon), target.radiusM, fix.accuracyM);
       if (other !== null && (session.domainStatus === "SALIDA" || dwell >= MIN_DWELL_BEFORE_EXIT_MS || farFromHere)) {
-        await beginTransfer(session, other, fix, at);
+        await suggestTransfer(session, other, fix, at);
         return;
       }
     }

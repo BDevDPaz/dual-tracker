@@ -61,6 +61,12 @@ export interface DualTrackerState {
     openOrphanReview: boolean;
     exitReopened: boolean;
     autoCloseBanner: string | null;
+    transferSuggestion: {
+      sessionId: number;
+      toSiteId: number;
+      toSiteAlias: string;
+      detectedAtMs: number;
+    } | null;
     openHealth: boolean;
     openMoveSite: boolean;
   };

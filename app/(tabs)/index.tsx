@@ -355,6 +355,49 @@ export default function TodayScreen() {
         {uiRequests.autoCloseBanner ? (
           <Banner tone="warning" message={uiRequests.autoCloseBanner} onPress={() => void emit({ type: "AUTO_CLOSE_BANNER_SEEN", dismiss: true })} />
         ) : null}
+        {uiRequests.transferSuggestion &&
+        active &&
+        active.id === uiRequests.transferSuggestion.sessionId &&
+        (active.domainStatus === "ACTIVA" || active.domainStatus === "SALIDA") &&
+        active.siteId !== uiRequests.transferSuggestion.toSiteId ? (
+          <Card testID="transfer-suggestion-card" style={{ borderColor: colors.goldText, borderWidth: TOKENS.layout.hairline }}>
+            <Text style={[styles.earlyTitle, { color: colors.text.primary }]}>
+              {t("today.transferSuggestTitle", { site: uiRequests.transferSuggestion.toSiteAlias })}
+            </Text>
+            <Text style={[styles.earlyBody, { color: colors.text.secondary }]}>
+              {t("today.transferSuggestBody", { site: uiRequests.transferSuggestion.toSiteAlias })}
+            </Text>
+            <View style={{ flexDirection: "row", gap: TOKENS.spacing.sm }}>
+              <View style={{ flex: 1 }}>
+                <PrimaryButton
+                  label={t("today.transferSuggestConfirm")}
+                  variant="primary"
+                  onPress={() =>
+                    void run({
+                      type: "CONFIRM_SUGGESTED_TRANSFER",
+                      sessionId: uiRequests.transferSuggestion!.sessionId,
+                      toSiteId: uiRequests.transferSuggestion!.toSiteId,
+                    })
+                  }
+                  isLoading={busy}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <PrimaryButton
+                  label={t("today.transferSuggestDismiss")}
+                  variant="secondary"
+                  onPress={() =>
+                    void emit({
+                      type: "DISMISS_TRANSFER_SUGGESTION",
+                      sessionId: uiRequests.transferSuggestion!.sessionId,
+                      toSiteId: uiRequests.transferSuggestion!.toSiteId,
+                    })
+                  }
+                />
+              </View>
+            </View>
+          </Card>
+        ) : null}
         {!active ? (
           <GroupedCard>
             <DetailRow

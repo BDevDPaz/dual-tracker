@@ -63,7 +63,7 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "Dual Tracker usa tu ubicación para confirmar la llegada al sitio de trabajo.",
-          "locationAlwaysAndWhenInUsePermission": "Permite a Dual Tracker usar tu ubicación en segundo plano, solo con jornada abierta, para el check-in y check-out automáticos por geocerca y el rastro de jornada.",
+          "locationAlwaysAndWhenInUsePermission": "Permite a Dual Tracker usar tu ubicación en segundo plano, solo con jornada abierta, para detectar entradas o salidas del sitio de trabajo (geocerca) y registrar el rastro de jornada.",
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true,
           "isIosBackgroundLocationEnabled": true

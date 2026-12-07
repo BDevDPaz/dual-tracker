@@ -11,6 +11,7 @@ import { Platform } from "react-native";
 import { GEOFENCE_TASK_NAME } from "../../../../constants/geolocation";
 import { SiteRegistryService } from "../../../domain/SiteRegistryService";
 import { PersistenceService } from "../../../persistence/PersistenceService";
+import { KV_KEYS } from "../../../persistence/schema";
 import { GeofenceRuntimeService, geofenceIdentifier } from "../../monitoring/GeofenceRuntimeService";
 import { readGeofenceDiag } from "../../monitoring/geofenceDiag";
 import { TaskOrchestratorService } from "../../monitoring/TaskOrchestratorService";
@@ -32,15 +33,18 @@ describe("Hito 5 — geofence.task", () => {
   beforeAll(() => TaskOrchestratorService.defineTasks(async () => {}));
   afterEach(() => jest.restoreAllMocks());
 
-  test("G-1 control: ENTER fiable de un secundario ACTIVO abre el traslado", async () => {
+  test("G-1 control (REM-04 Opción A): ENTER fiable de un secundario ACTIVO propone traslado sin mutar solo", async () => {
     const { siteA, siteB } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(2 * HOUR);
     LocationMock.__setPosition(SITE_LAT + 0.05, SITE_LON, 10);
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: ENTER, region: region(s.id, siteB) });
     const after = (await PersistenceService.getSession(s.id))!;
-    expect(after.siteId).toBe(siteB);
-    expect(after.transitSegments.filter((t) => !t.cancelled)).toHaveLength(1);
+    expect(after.siteId).toBe(siteA);
+    expect(after.transitSegments).toHaveLength(0);
+    const suggestion = await PersistenceService.getKv<{ sessionId: number; toSiteId: number }>(KV_KEYS.TRANSFER_SUGGESTION);
+    expect(suggestion).toMatchObject({ sessionId: s.id, toSiteId: siteB });
+    expect((await readGeofenceDiag()).at(-1)).toMatchObject({ kind: "ENTER", siteId: siteB, accepted: true, reason: "TRANSFER_SUGGESTED" });
   });
 
   test("G-1: ENTER fiable de un secundario ARCHIVADO no abre traslado y queda SITE_ARCHIVED en el diagnóstico", async () => {

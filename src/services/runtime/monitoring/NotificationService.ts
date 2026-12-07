@@ -166,6 +166,12 @@ export type NotificationUiSink = (req: {
   openMoveSite?: boolean;
   exitReopened?: boolean;
   autoCloseBanner?: string | null;
+  transferSuggestion?: {
+    sessionId: number;
+    toSiteId: number;
+    toSiteAlias: string;
+    detectedAtMs: number;
+  } | null;
 }) => void;
 
 let intentSink: NotificationIntentSink | null = null;
@@ -258,6 +264,10 @@ async function ensureCategories(): Promise<void> {
   ]);
   await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.EARLY_ARRIVAL_START, [
     { identifier: NOTIFICATION_ACTIONS.CONFIRM_WORK_START, buttonTitle: t("notifications.actionStartWorkNow"), options: { opensAppToForeground: false } },
+  ]);
+  await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.TRANSFER_SUGGESTION, [
+    button(NOTIFICATION_ACTIONS.TRANSFER_SUGGEST_CONFIRM, t("notifications.actionTransferConfirm")),
+    button(NOTIFICATION_ACTIONS.TRANSFER_SUGGEST_DISMISS, t("notifications.actionTransferDismiss")),
   ]);
   await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.EXIT_DETECTION, [
     button(NOTIFICATION_ACTIONS.END_SESSION, t("notifications.actionDoneToday")),
@@ -456,6 +466,49 @@ async function handleResponse(response: Notifications.NotificationResponse): Pro
       case NOTIFICATION_ACTIONS.CONFIRM_WORK_START:
         if (sessionId) await intentSink?.({ type: "CONFIRM_WORK_START" }, sessionId);
         break;
+      case NOTIFICATION_ACTIONS.TRANSFER_SUGGEST_CONFIRM: {
+        const toSiteId = typeof fields.toSiteId === "number" ? fields.toSiteId : Number(fields.toSiteId);
+        if (sessionId && Number.isInteger(toSiteId) && toSiteId > 0 && intentSink) {
+          const open = await PersistenceService.getOpenSession().catch(() => null);
+          const site = await PersistenceService.getSite(toSiteId).catch(() => null);
+          if (
+            open &&
+            open.id === sessionId &&
+            (open.domainStatus === "ACTIVA" || open.domainStatus === "SALIDA") &&
+            open.siteId !== toSiteId &&
+            site?.active
+          ) {
+            await PersistenceService.deleteKv(KV_KEYS.PENDING_EXIT).catch(() => {});
+            await intentSink({ type: "TRANSFER_START", toSiteId }, sessionId);
+            await intentSink({ type: "ARRIVAL_CONFIRMED" }, sessionId);
+          }
+        }
+        await PersistenceService.deleteKv(KV_KEYS.TRANSFER_SUGGESTION).catch(() => {});
+        uiSink?.({ transferSuggestion: null });
+        if (identifier) await Notifications.dismissNotificationAsync(identifier).catch(() => {});
+        break;
+      }
+      case NOTIFICATION_ACTIONS.TRANSFER_SUGGEST_DISMISS: {
+        const toSiteId = typeof fields.toSiteId === "number" ? fields.toSiteId : Number(fields.toSiteId);
+        if (sessionId && Number.isInteger(toSiteId) && toSiteId > 0) {
+          const existing = await PersistenceService.getKv<{
+            sessionId: number;
+            toSiteId: number;
+            toSiteAlias: string;
+            detectedAtMs: number;
+            dismissedAtMs?: number | null;
+          }>(KV_KEYS.TRANSFER_SUGGESTION).catch(() => null);
+          if (existing && existing.sessionId === sessionId && existing.toSiteId === toSiteId) {
+            await PersistenceService.setKv(KV_KEYS.TRANSFER_SUGGESTION, {
+              ...existing,
+              dismissedAtMs: TimeAuthorityService.now(),
+            }).catch(() => {});
+          }
+        }
+        uiSink?.({ transferSuggestion: null });
+        if (identifier) await Notifications.dismissNotificationAsync(identifier).catch(() => {});
+        break;
+      }
       default:
         if (action === Notifications.DEFAULT_ACTION_IDENTIFIER) {
           // "Una notificación de salida abre Hoy con el modal ya visible" (Producto §8).
@@ -464,6 +517,14 @@ async function handleResponse(response: Notifications.NotificationResponse): Pro
           if (kind === "DAILY_REMINDER") uiSink?.({ openDailySetup: "start" });
           if (kind === "INTEGRITY" || kind === "MONITORING_STOPPED" || kind === "MOCK") uiSink?.({ openHealth: true });
           if (kind === "OFFSITE") uiSink?.({ openMoveSite: true });
+          if (kind === "TRANSFER_SUGGESTION" && sessionId) {
+            const toSiteId = typeof fields.toSiteId === "number" ? fields.toSiteId : Number(fields.toSiteId);
+            const toSiteAlias = typeof fields.toSiteAlias === "string" ? fields.toSiteAlias : "";
+            const detectedAtMs = typeof fields.detectedAtMs === "number" ? fields.detectedAtMs : TimeAuthorityService.now();
+            if (Number.isInteger(toSiteId) && toSiteId > 0) {
+              uiSink?.({ transferSuggestion: { sessionId, toSiteId, toSiteAlias, detectedAtMs } });
+            }
+          }
         }
     }
   } catch (error) {
@@ -886,6 +947,24 @@ export const NotificationService = {
   async dismissTransit(sessionId: number): Promise<void> {
     await Notifications.dismissNotificationAsync(`dualtracker-transit-${sessionId}`).catch(() => {});
     await Notifications.cancelScheduledNotificationAsync(`dualtracker-transit-${sessionId}`).catch(() => {});
+  },
+
+  async notifyTransferSuggestion(sessionId: number, toSiteId: number, toSiteAlias: string, detectedAtMs: number): Promise<boolean> {
+    return NotificationService.notifyImmediate(
+      t("notifications.transferSuggestTitle", { site: toSiteAlias }),
+      t("notifications.transferSuggestBody", { site: toSiteAlias }),
+      { kind: "TRANSFER_SUGGESTION", sessionId, toSiteId, toSiteAlias, detectedAtMs },
+      {
+        identifier: `dualtracker-transfer-suggest-${sessionId}-${toSiteId}`,
+        categoryIdentifier: NOTIFICATION_CATEGORIES.TRANSFER_SUGGESTION,
+      },
+    );
+  },
+
+  async dismissTransferSuggestion(sessionId: number, toSiteId: number): Promise<void> {
+    const id = `dualtracker-transfer-suggest-${sessionId}-${toSiteId}`;
+    await Notifications.dismissNotificationAsync(id).catch(() => {});
+    await Notifications.cancelScheduledNotificationAsync(id).catch(() => {});
   },
 
   async notifyIntegrity(sessionId: number): Promise<boolean> {

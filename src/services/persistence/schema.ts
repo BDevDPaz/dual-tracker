@@ -291,6 +291,8 @@ export const KV_KEYS = {
   EXIT_DECISION: "runtime.exit_decision",
   EXIT_REOPEN: "runtime.exit_reopen",
   AUTO_CLOSE_BANNER: "runtime.auto_close_banner",
+  /** Sugerencia de traslado pendiente de confirmación humana (REM-04). */
+  TRANSFER_SUGGESTION: "runtime.transfer_suggestion",
   LAST_SWEEP_DAY: "runtime.last_integrity_sweep_day",
   LAST_FIX: "runtime.last_fix",
   /** Heartbeat ya anotado como MONITORING_GAP, para no repetir el mismo hueco. */

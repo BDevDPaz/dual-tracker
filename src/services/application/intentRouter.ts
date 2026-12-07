@@ -324,6 +324,10 @@ export async function routeIntent(intent: ViewIntent): Promise<IntentResult<unkn
       const before = selectActiveSession(Store.getState())?.domainStatus;
       const result = await SessionEngineService.dispatch(sessionIntent, "UI");
       if (result.ok && EXIT_ACK.has(sessionIntent.type)) await acknowledgeExitChoice(before, result.data?.session.id ?? null);
+      if (result.ok && (sessionIntent.type === "TRANSFER_START" || sessionIntent.type === "CLOSE_DAY" || sessionIntent.type === "CANCEL_DAY")) {
+        await PersistenceService.deleteKv(KV_KEYS.TRANSFER_SUGGESTION).catch(() => {});
+        StoreActions.uiRequest({ transferSuggestion: null });
+      }
       return report(result);
     }
 
@@ -696,6 +700,47 @@ export async function routeIntent(intent: ViewIntent): Promise<IntentResult<unkn
         await PersistenceService.deleteKv(KV_KEYS.AUTO_CLOSE_BANNER).catch(() => {});
         if (intent.dismiss) StoreActions.uiRequest({ autoCloseBanner: null });
         return { ok: true };
+      case "CONFIRM_SUGGESTED_TRANSFER": {
+        await PersistenceService.deleteKv(KV_KEYS.TRANSFER_SUGGESTION).catch(() => {});
+        StoreActions.uiRequest({ transferSuggestion: null });
+        await NotificationService.dismissTransferSuggestion(intent.sessionId, intent.toSiteId).catch(() => {});
+        const open = await PersistenceService.getOpenSession();
+        const targetSite = await SiteRegistryService.get(intent.toSiteId);
+        if (
+          !open ||
+          open.id !== intent.sessionId ||
+          (open.domainStatus !== "ACTIVA" && open.domainStatus !== "SALIDA") ||
+          open.siteId === intent.toSiteId
+        ) {
+          return report({ ok: false, code: "ILLEGAL_TRANSITION" });
+        }
+        if (!targetSite || !targetSite.active) {
+          return report({ ok: false, code: "SITE_NOT_FOUND" });
+        }
+        await GeofenceRuntimeService.clearPendingExit();
+        const started = await SessionEngineService.dispatch({ type: "TRANSFER_START", toSiteId: intent.toSiteId }, "UI");
+        if (!started.ok) return report(started);
+        const arrived = await SessionEngineService.dispatch({ type: "ARRIVAL_CONFIRMED" }, "UI");
+        return report(arrived);
+      }
+      case "DISMISS_TRANSFER_SUGGESTION": {
+        StoreActions.uiRequest({ transferSuggestion: null });
+        const existing = await PersistenceService.getKv<{
+          sessionId: number;
+          toSiteId: number;
+          toSiteAlias: string;
+          detectedAtMs: number;
+          dismissedAtMs?: number | null;
+        }>(KV_KEYS.TRANSFER_SUGGESTION).catch(() => null);
+        if (existing && existing.sessionId === intent.sessionId && existing.toSiteId === intent.toSiteId) {
+          await PersistenceService.setKv(KV_KEYS.TRANSFER_SUGGESTION, {
+            ...existing,
+            dismissedAtMs: TimeAuthorityService.now(),
+          }).catch(() => {});
+        }
+        await NotificationService.dismissTransferSuggestion(intent.sessionId, intent.toSiteId).catch(() => {});
+        return { ok: true };
+      }
     }
     return { ok: false, code: "ILLEGAL_TRANSITION" };
   } catch (error) {
