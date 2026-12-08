@@ -1,7 +1,7 @@
 import React, { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { FONT, ICON, TOKENS } from "../../constants/theme";
+import { FONT, ICON, TOKENS, font } from "../../constants/theme";
 import { PIN_MIN_LENGTH } from "../../constants/security";
 import { useTheme } from "../../context/ThemeContext";
 import type { PayrollLegalFlags, TraceMode } from "../../core/contracts";
@@ -759,7 +759,7 @@ const styles = StyleSheet.create({
     gap: TOKENS.spacing.sm,
   },
   bannerLeft: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.xs, flex: 1 },
-  bannerText: { ...FONT.caption, fontWeight: "600", ...FONT.tabularNums },
+  bannerText: { ...FONT.caption, ...font("600"), ...FONT.tabularNums },
   previewBox: {
     padding: TOKENS.spacing.sm,
     borderRadius: TOKENS.radius.md,

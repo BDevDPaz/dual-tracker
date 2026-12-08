@@ -1,7 +1,6 @@
 import React from "react";
 import { View, StyleSheet, ViewStyle, StatusBar, type StyleProp } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
-import { TOKENS } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { useLanguage } from "../../i18n";
 import { useResponsive } from "./responsive";
@@ -73,4 +72,3 @@ const styles = StyleSheet.create({
   },
 });
 
-export const SCREEN_PADDING = TOKENS.layout.screenPadding;

@@ -252,7 +252,6 @@ export const OperationalHeroCard = React.memo(function OperationalHeroCard({
   );
 });
 
-export const NARROW_WIDTH = BREAKPOINTS.compact;
 
 const styles = StyleSheet.create({
   inset: { marginHorizontal: TOKENS.layout.screenPadding },

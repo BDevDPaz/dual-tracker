@@ -22,7 +22,7 @@ export const DURATIONS = {
   toastTransition: 240,
 };
 
-export const EASINGS = {
+const EASINGS = {
   standard: Easing.out(Easing.exp),
   decelerate: Easing.out(Easing.quad),
   accelerate: Easing.in(Easing.quad),

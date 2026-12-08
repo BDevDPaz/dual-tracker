@@ -1,7 +1,7 @@
 import React from "react";
 import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { FONT, ICON, TOKENS } from "../../constants/theme";
+import { FONT, ICON, TOKENS, font } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: TOKENS.spacing.xxs,
   },
-  title: { ...FONT.bodySmall, fontWeight: "500" },
+  title: { ...FONT.bodySmall, ...font("500") },
   subtitle: { ...FONT.caption },
   right: {
     flexDirection: "row",
@@ -178,5 +178,5 @@ const styles = StyleSheet.create({
     gap: TOKENS.spacing.xs,
   },
   value: { ...FONT.caption, ...FONT.tabularNums },
-  mono: { ...FONT.micro, fontFamily: "monospace" },
+  mono: { ...FONT.micro, ...FONT.mono },
 });

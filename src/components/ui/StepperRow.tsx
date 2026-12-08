@@ -2,7 +2,7 @@ import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
-import { FONT, ICON, TOKENS } from "../../constants/theme";
+import { FONT, ICON, TOKENS, font } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { haptics, useMotionPreference } from "./motion";
 
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   body: { flex: 1, gap: TOKENS.spacing.xxs },
-  title: { ...FONT.bodySmall, fontWeight: "500" },
+  title: { ...FONT.bodySmall, ...font("500") },
   subtitle: { ...FONT.caption },
   controls: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.xs },
   btn: {

@@ -39,8 +39,3 @@ export async function readTwoPositionsDetailed(timeoutMs = 15_000): Promise<Loca
   }
 }
 
-/** Dos lecturas seguidas para SITE_LOCATE. Null si el GPS no responde. */
-export async function readTwoPositions(): Promise<{ lat: number; lon: number }[] | null> {
-  const res = await readTwoPositionsDetailed();
-  return res.ok ? res.readings : null;
-}

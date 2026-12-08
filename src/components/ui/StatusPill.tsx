@@ -24,7 +24,7 @@ interface StatusPillProps {
   goldAccent?: boolean;
 }
 
-export function toneColors(colors: ThemeColors, tone: StatusTone): { color: string; bg: string } {
+function toneColors(colors: ThemeColors, tone: StatusTone): { color: string; bg: string } {
   switch (tone) {
     case "neutral":
       return { color: colors.text.secondary, bg: colors.surface };

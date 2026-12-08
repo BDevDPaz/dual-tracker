@@ -272,11 +272,11 @@ describe("REM-02 / DT-04 — privacidad y términos publicados", () => {
   test("PRIVACY_POLICY_URL, PRIVACY_CONTACT_EMAIL y docs HTML existen sin TODO(legal) en código", () => {
     expect(PRIVACY_POLICY_URL).toMatch(/^https:\/\//);
     expect(PRIVACY_POLICY_URL).not.toMatch(/\.pdf$/i);
-    expect(PRIVACY_CONTACT_EMAIL).toBe("bdpaz_developer@gmail.com");
+    expect(PRIVACY_CONTACT_EMAIL).toBe("bdevdpaz@gmail.com");
 
     const privacyHtml = fs.readFileSync(path.join(ROOT, "docs/privacy.html"), "utf8");
     const termsHtml = fs.readFileSync(path.join(ROOT, "docs/terms.html"), "utf8");
-    expect(privacyHtml).toContain("bdpaz_developer@gmail.com");
-    expect(termsHtml).toContain("bdpaz_developer@gmail.com");
+    expect(privacyHtml).toContain("bdevdpaz@gmail.com");
+    expect(termsHtml).toContain("bdevdpaz@gmail.com");
   });
 });

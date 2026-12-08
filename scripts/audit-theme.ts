@@ -46,6 +46,8 @@ const RULES: { name: string; re: RegExp }[] = [
   { name: "COLORS.dark / COLORS.light", re: /\bCOLORS\.(?:dark|light)\b/ },
   { name: "hex", re: /#[0-9A-Fa-f]{3,8}\b/ },
   { name: '"white" / "black"', re: /["'`](?:white|black)["'`]/ },
+  { name: "fontWeight literal", re: /\bfontWeight\s*:/ },
+  { name: "fontFamily literal", re: /\bfontFamily\s*:/ },
 ];
 
 function isTest(rel: string): boolean {
