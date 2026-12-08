@@ -19,7 +19,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 const rel = (p: string) => path.relative(ROOT, p).split(path.sep).join("/");
-const BACKUP_ACTIONS = /EXPORT_BACKUP|PREVIEW_BACKUP_IMPORT|IMPORT_BACKUP|BackupSection|dtbackup/;
+const BACKUP_ACTIONS = /EXPORT_BACKUP|PREVIEW_BACKUP_IMPORT|IMPORT_BACKUP|BackupSection|WorkerMonitoringSection|dtbackup/;
 
 describe("copia de seguridad solo en Ajustes", () => {
   test("en app/ solo Ajustes usa la copia (Salud solo enlaza; Reportes nunca)", () => {
@@ -27,6 +27,8 @@ describe("copia de seguridad solo en Ajustes", () => {
       .filter((f) => BACKUP_ACTIONS.test(fs.readFileSync(f, "utf8")))
       .map(rel);
     expect(users).toEqual(["app/(tabs)/settings.tsx"]);
+    const sectionSrc = fs.readFileSync(path.join(ROOT, "src/components/blocks/WorkerMonitoringSection.tsx"), "utf8");
+    expect(sectionSrc).toContain("<BackupSection />");
   });
 
   test("el bloque de la copia no emite intenciones de nómina", () => {
