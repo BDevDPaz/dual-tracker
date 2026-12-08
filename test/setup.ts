@@ -107,3 +107,10 @@ afterEach(() => {
   (require("../src/i18n") as typeof import("../src/i18n")).setLanguage("es");
   (require("../src/utils/dateUtils") as typeof import("../src/utils/dateUtils")).setCorporateTimezone("America/Los_Angeles");
 });
+
+// Puertos de componentes para pruebas unitarias sin boot().
+import { setComponentPorts } from "../src/core/componentPorts";
+import { PayrollEngineService } from "../src/services/domain/PayrollEngineService";
+setComponentPorts({
+  previewSession: (session, rates, company, nowMs) => PayrollEngineService.previewSession(session, rates, company, nowMs),
+});

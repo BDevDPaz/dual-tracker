@@ -15,7 +15,7 @@ import { useMemo, useState } from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Button, Card, DetailRow, DocumentPreviewWidget, ExportStatusCard, GroupedCard, Input, LoadingOverlay, PageHeader, PrimaryButton, SAFE_EDGES, ScreenScroll, Section, SegmentedControl, StatusPill, VmacSheet } from "../../src/components/ui";
+import { Button, Card, DetailRow, DocumentPreviewWidget, ExportStatusCard, GroupedCard, Input, LoadingState, ModalShell, PageHeader, PrimaryButton, SAFE_EDGES, ScreenScroll, Section, SegmentedControl, StatusPill, VmacSheet } from "../../src/components/ui";
 import { useFormFocusChain } from "../../src/components/ui/formChain";
 import { FORM_FIELDS } from "../../src/components/ui/formFields";
 import { BackupAdviceCard, PayrollReportActions, ScreenStatusBanner, SessionListItem } from "../../src/components/blocks";
@@ -550,7 +550,9 @@ export default function ReportsScreen() {
           void seal(target.start, target.end, target.allowUncertified);
         }}
       />
-      <LoadingOverlay visible={sealing} message={t("reports.generating")} />
+      <ModalShell visible={sealing} dismissible={false} title={t("reports.generating")} onClose={() => undefined}>
+        <LoadingState message={t("reports.generating")} />
+      </ModalShell>
     </View>
   );
 }

@@ -5,6 +5,7 @@ import { TOKENS, FONT, ICON, font } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { t, useLanguage } from "../../i18n";
 import { Button } from "../ui/Button";
+import { IconBox } from "../ui/IconBox";
 
 /** Fila de sensor de system/health.tsx: cápsula de estado, impacto en integridad y CTA Reparar. */
 interface Props {
@@ -26,7 +27,7 @@ export function HealthRow({ label, value, ok, blocksValid, busy = false, onRepai
   return (
     <View style={styles.block}>
       <View style={styles.row}>
-        <View style={[styles.iconWrap, { backgroundColor: iconBg }]}>
+        <IconBox backgroundColor={iconBg}>
           <Ionicons
             name={ok ? "checkmark-circle-outline" : "warning-outline"}
             size={ICON.md}
@@ -34,7 +35,7 @@ export function HealthRow({ label, value, ok, blocksValid, busy = false, onRepai
             accessibilityElementsHidden
             importantForAccessibility="no"
           />
-        </View>
+        </IconBox>
         <View style={styles.texts}>
           <Text style={[styles.label, { color: colors.text.primary }]}>{label}</Text>
           <Text style={[styles.value, { color }]}>{value}</Text>
@@ -53,7 +54,6 @@ export function HealthRow({ label, value, ok, blocksValid, busy = false, onRepai
 const styles = StyleSheet.create({
   block: { paddingHorizontal: TOKENS.spacing.md, paddingVertical: TOKENS.spacing.sm + 2, gap: TOKENS.spacing.sm },
   row: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.sm + 4 },
-  iconWrap: { width: 34, height: 34, borderRadius: TOKENS.radius.sm + 2, alignItems: "center", justifyContent: "center" },
   guidance: { gap: TOKENS.spacing.sm },
   texts: { flex: 1 },
   label: { ...FONT.bodySmall, ...font("500") },

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { FONT, ICON, TOKENS, font } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
+import { IconBox } from "./IconBox";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 type RowTone = "neutral" | "primary" | "success" | "warning" | "danger" | "info";
@@ -74,9 +75,9 @@ export function SettingsRow({
   const content = (
     <View style={[styles.row, disabled && styles.disabled]}>
       {icon ? (
-        <View style={[styles.iconWrap, { backgroundColor: iconBg }]}>
+        <IconBox backgroundColor={iconBg}>
           <Ionicons name={icon} size={ICON.md} color={iconColor} accessibilityElementsHidden />
-        </View>
+        </IconBox>
       ) : null}
       <View style={styles.body}>
         <Text style={[styles.title, { color: titleColor }]}>{title}</Text>
@@ -158,13 +159,6 @@ const styles = StyleSheet.create({
   },
   disabled: {
     opacity: 0.45,
-  },
-  iconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: TOKENS.radius.sm + 2,
-    alignItems: "center",
-    justifyContent: "center",
   },
   body: {
     flex: 1,

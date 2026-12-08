@@ -46,6 +46,9 @@ import { SecurityService } from "../services/runtime/security/SecurityService";
 import { reviewAbandonedSession } from "../services/runtime/recovery/orphanSession";
 import { HEARTBEAT_GAP_MS, TaskOrchestratorService } from "../services/runtime/monitoring/TaskOrchestratorService";
 import { RuntimeSupervisor } from "../services/runtime/supervisor/RuntimeSupervisor";
+import { setComponentPorts } from "./componentPorts";
+import { PayrollEngineService } from "../services/domain/PayrollEngineService";
+import { markCriticalFeedbackShown } from "../services/runtime/monitoring/criticalNotices";
 
 let runtimeReady: Promise<void> | null = null;
 let bootPromise: Promise<void> | null = null;
@@ -74,6 +77,13 @@ async function syncRuntimeFor(session: SessionRecord, geofenceSiteId: number | n
 }
 
 function wirePorts(): void {
+  setComponentPorts({
+    futureCeiling: () => TimeAuthorityService.futureCeiling(),
+    previewSession: (session, rates, company, nowMs) => PayrollEngineService.previewSession(session, rates, company, nowMs),
+    logComponentError: (message, detail) => LoggingService.log("ROJO", "UI", "ERROR", message, detail),
+    markCriticalFeedbackShown: (code, sessionId, acknowledged) =>
+      markCriticalFeedbackShown(code as Parameters<typeof markCriticalFeedbackShown>[0], sessionId, acknowledged),
+  });
   SessionEngineService.setRuntimePorts({
     syncRuntime: (effect, session) => syncRuntimeFor(session, effect.geofenceSiteId),
     scheduleExitDecision: (id, firstExit, windowMs) => TaskOrchestratorService.scheduleExitDecision(id, firstExit, windowMs),

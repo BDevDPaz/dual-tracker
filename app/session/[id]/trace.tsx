@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { View, Text, StyleSheet, FlatList } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Card, Chip, DetailRow, GroupedCard, NotFoundState, SAFE_EDGES, ScreenContainer } from "../../../src/components/ui";
+import { Card, Chip, DetailRow, GroupedCard, IconBox, NotFoundState, SAFE_EDGES, ScreenContainer } from "../../../src/components/ui";
 import { AlertCenter } from "../../../src/components/ui/AlertCenter";
 import { ScreenStatusBanner } from "../../../src/components/blocks";
 import { TracePlane, type TraceSiteMark } from "../../../src/components/trace/TracePlane";
@@ -148,9 +148,9 @@ export default function TraceScreen() {
           const precision = bad ? t("trace.unreliable") : t("trace.reliable");
           return (
             <View style={[styles.row, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-              <View style={[styles.iconWrap, { backgroundColor: bad ? colors.statusBg.warning : colors.surfaceElevated }]}>
+              <IconBox dimension="sm" backgroundColor={bad ? colors.statusBg.warning : colors.surfaceElevated}>
                 <Ionicons name={item.type === "BREADCRUMB" ? "ellipse" : item.type === "ENTER" ? "enter-outline" : item.type === "EXIT" ? "exit-outline" : "alert-circle-outline"} size={ICON.sm} color={color} accessibilityElementsHidden importantForAccessibility="no" />
-              </View>
+              </IconBox>
               <View style={styles.flex}>
                 <Text style={[styles.type, { color }]}>
                   {tSpatialType(item.type)} · {formatTime(item.timestampMs)} · {precision}
@@ -176,7 +176,6 @@ const styles = StyleSheet.create({
   distanceCard: { marginBottom: TOKENS.spacing.md },
   layers: { flexDirection: "row", flexWrap: "wrap", gap: TOKENS.spacing.sm },
   row: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.md, padding: TOKENS.spacing.md, borderRadius: TOKENS.radius.md, borderWidth: TOKENS.layout.hairline, marginBottom: TOKENS.spacing.xs },
-  iconWrap: { width: 32, height: 32, borderRadius: TOKENS.radius.sm + 2, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },
   type: { ...FONT.bodySmall },
   meta: { ...FONT.caption, ...FONT.tabularNums, marginTop: TOKENS.spacing.xxs },

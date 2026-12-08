@@ -10,8 +10,8 @@ import { ICONS } from "../../constants/icons";
 import { TOKENS, FONT } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { t, useLanguage } from "../../i18n";
-import { TimeAuthorityService } from "../../services/evidence/TimeAuthorityService";
-import { fixedLunchExceedsSession, lunchOutsideSession, timePickerMaximum } from "../../services/domain/sessionTimeGuard";
+import { getComponentPorts } from "../../core/componentPorts";
+import { fixedLunchExceedsSession, lunchOutsideSession, timePickerMaximum } from "../../core/selectors";
 import { formatCurrency, wallMinutesOnOrAfter } from "../../utils/dateUtils";
 
 /**
@@ -70,7 +70,7 @@ export function LunchModal(props: LunchModalProps) {
 
   const needsStart = props.mode === "close" && !!props.askStartTime && (selected ?? 0) > 0;
   const startValid = HHMM.test(startHHmm.trim());
-  const ceilingMs = TimeAuthorityService.futureCeiling();
+  const ceilingMs = getComponentPorts().futureCeiling();
   const maximumDate = timePickerMaximum(ceilingMs);
   let lunchError: string | undefined;
   const fixedTooLong =

@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { FONT, ICON, TOKENS, font } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { haptics, useMotionPreference } from "./motion";
+import { IconBox } from "./IconBox";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -51,9 +52,9 @@ export function StepperRow({
   return (
     <View style={[styles.row, disabled && styles.disabled]} testID={testID}>
       {icon ? (
-        <View style={[styles.iconWrap, { backgroundColor: colors.surfaceElevated }]}>
+        <IconBox backgroundColor={colors.surfaceElevated}>
           <Ionicons name={icon} size={ICON.md} color={colors.text.secondary} accessibilityElementsHidden />
-        </View>
+        </IconBox>
       ) : null}
       <View style={styles.body}>
         <Text style={[styles.title, { color: colors.text.primary }]}>{title}</Text>
@@ -112,13 +113,6 @@ const styles = StyleSheet.create({
     gap: TOKENS.spacing.sm,
   },
   disabled: { opacity: 0.45 },
-  iconWrap: {
-    width: 34,
-    height: 34,
-    borderRadius: TOKENS.radius.sm + 2,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   body: { flex: 1, gap: TOKENS.spacing.xxs },
   title: { ...FONT.bodySmall, ...font("500") },
   subtitle: { ...FONT.caption },

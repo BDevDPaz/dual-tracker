@@ -2,7 +2,6 @@ export * from "./ScreenStatusBanner";
 export * from "./PermissionGuidancePanel";
 export * from "./PermissionsStep";
 export * from "./HealthRow";
-export * from "./KeyValueRow";
 export * from "./SessionListItem";
 export * from "./OrphanReviewCard";
 export * from "./BackupAdviceCard";
