@@ -373,23 +373,23 @@ app/ (Views)
 
 ## 10. Plan de Refactorización (3 Fases)
 
-### Fase 1 — Estabilidad de Estados, Accesibilidad Modal y Quick Wins DS
-- Extender `ScreenStatus` con `"error"` y actualizar `ScreenStatusBanner` con botón de reintento.
-- Conectar `useQuery.error` en las 7 pantallas faltantes y agregar guardia `selectIsHydrated` en `settings.tsx` y estado de error en `history.tsx`.
-- Corregir feedback de PIN inválido en `DeleteSessionModal.tsx`.
-- Aplicar los 5 Quick Wins de Design System (`font()`, `FONT.mono`, `ICON.xxl`, limpieza de `flags.ts`/`CardHeader`) y ampliar `scripts/audit-theme.ts`.
+### Fase 1 — Estabilidad de Estados, Accesibilidad Modal, Quick Wins DS y Activos Base de Marca
+- *(Aplicado en PR #129, `5d9a728`)* Extender `ScreenStatus` con `"error"`, actualizar `ScreenStatusBanner` con reintento, conectar `useQuery.error` / `selectBootError` en pantallas, guardia `selectIsHydrated` en `settings.tsx`, feedback de PIN inválido en `DeleteSessionModal.tsx`, `FONT.mono`, `ICON.xxl` en `ModalShell.tsx` y corrección de `fontWeight: "700"` en `PermissionGuidancePanel.tsx`.
+- *(Pendiente V1.x)* Sustituir los 6 `fontWeight` y 2 `"monospace"` literales restantes por `font()` / `FONT.mono`, retirar código muerto (`flags.ts`, `CardHeader`) y ampliar `scripts/audit-theme.ts` para detectar `fontWeight:` y `fontFamily:`.
+- *(Pendiente V1.x — Marca e Íconos)* Ubicar los SVG/PNG fuente de `dual-tracker-assets.zip` en `assets/brand/` y generar los PNG nativos en `assets/images/` (`1024×1024` para `icon`/`splash`/`adaptive`/`adaptive-monochrome`, `48×48` para `favicon.png`, `96×96` blanco+alfa para `notification-icon.png`), extraer trazos a `src/components/brand/paths.ts`, crear `<BrandMark variant="primary" | "success" | "info" | "danger" | "warning" | "neutral" />` conectado a `useTheme().colors` (sin hex literales) y actualizar `buildConfig.test.ts` + `marks.test.tsx`.
 
 ### Fase 2 — Desacoplamiento de Capas y Consolidación de Componentes
 - Mover cálculos de nómina/tiempo de `EditSessionModal`, `LunchModal`, `OrphanReviewCard` y `SessionListItem` a `src/core/selectors/` o hooks de `src/core/hooks/`, pasando resultados y callbacks por props.
 - Inyectar logger/callbacks en `ErrorBoundary` y `FeedbackBridge` desde `app/_layout.tsx` para eliminar imports directos a `Persistence` y `Runtime`.
-- Introducir `<IconBox>` en `src/components/ui/` reemplazando los 6 `iconWrap` repetidos.
+- Introducir `<IconBox>` en `src/components/ui/` reemplazando los 6 `iconWrap` repetidos y conectar las 5 variantes semánticas de `<BrandMark>` en primitivas compartidas (`StatusPill`, `IntegrityBadge`, `AlertCenter`, `ScreenStatusBanner`, `EmptyState`).
+- Actualizar `AppBrandTitle.tsx` con los logos completos (`logo-no-background.png` o `logo-dark` / `logo-light` según tema).
 - Migrar `Row` y `KeyValueRow` a `DetailRow` (`SettingsRow`), retirar `LoadingOverlay.tsx` migrando `reports.tsx`, y reemplazar los `<ModalShell>` inline de confirmación por `ConfirmActionModal`.
 
 ### Fase 3 — Descomposición de Organismos y Pantallas Monolíticas
 - Dividir `AdminZonePanel.tsx` (775 L) en `CompanyPolicySection`, `PayrollRatesSection`, `LegalFlagsSection` y `AdminSecuritySection`, añadiendo atributos de accesibilidad completos.
 - Extraer `WorkerSettingsSection` desde `app/(tabs)/settings.tsx` (720 L) y separar `ActiveShiftView` / `IdleShiftView` desde `app/(tabs)/index.tsx` (701 L).
 - Dividir `LunchModal.tsx` (234 L) en `LunchCloseModal` y `LunchSupervisorModal`, y extraer `SplitSessionModal` desde `app/system/conflict.tsx`.
-- Estandarizar `headerRight` en `app/support/_layout.tsx` y eliminar la doble envoltura `SafeAreaView` en `(onboarding)/_layout.tsx`.
+- Estandarizar `headerRight` en `app/support/_layout.tsx`, eliminar la doble envoltura `SafeAreaView` en `(onboarding)/_layout.tsx` y validar `accessibilityLabel` / `decorative` y contraste claro/oscuro en los nuevos logos y `<BrandMark>`.
 
 ---
 
@@ -411,3 +411,4 @@ app/ (Views)
 | Fecha | Commit auditado | Auditor | Estado | Resumen / Cambios respecto a la anterior |
 | --- | --- | --- | --- | --- |
 | 2026-12-07 | `d296f88ea0b5a87ef274ef1d3d7110ba76a06fe8` | Gemini | VIGENTE | Auditoría inicial de arquitectura UI/UX y debug paralelo (Screens, Modals, Primitives, Molecules, Organisms, capas, estados obligatorios y Design System). |
+| 2026-12-08 | `d18819f4eebbe363078258c9c93d81e57396c8a5` | Gemini | VIGENTE | Actualización de §10: registra cierre de Fase 1 crítica (PR #129) e incorpora el plan de integración de marca e íconos semánticos (`dual-tracker-assets.zip`) en Fases 1–3 para V1.x. |
