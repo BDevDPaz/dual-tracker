@@ -486,8 +486,8 @@ export async function routeIntent(intent: ViewIntent): Promise<IntentResult<unkn
         const resolved = resolveLanguagePreference(pref, bootstrapLocaleTag());
         const currentPref = state.settings.profile.languagePreference ?? state.settings.profile.language;
         if (pref === currentPref && resolved === state.settings.profile.language) {
-          setLanguagePreference(pref);
           setLanguage(resolved);
+          setLanguagePreference(pref);
           return { ok: true };
         }
         const profile = { ...state.settings.profile, language: resolved, languagePreference: pref };

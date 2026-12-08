@@ -18,7 +18,7 @@ export const DURATIONS = {
   transition: 220,
   normal: 240,
   slow: 500,
-  toast: 3500,
+  toast: 2200,
   toastTransition: 240,
 };
 
