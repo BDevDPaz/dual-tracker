@@ -15,7 +15,7 @@ import { AppBrandTitle, Button } from "../ui";
 import { TOKENS, FONT } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { boot } from "../../core/boot";
-import { LoggingService } from "../../services/persistence/LoggingService";
+import { getComponentPorts } from "../../core/componentPorts";
 import { serializeError } from "../../utils/serializeError";
 import { t, useLanguage } from "../../i18n";
 
@@ -62,7 +62,7 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   }
 
   componentDidCatch(error: unknown, info: React.ErrorInfo): void {
-    LoggingService.log("ROJO", "UI", "ERROR", "Throw de render atrapado por ErrorBoundary", serializeError(error) + " " + (info.componentStack ?? ""));
+    getComponentPorts().logComponentError("Throw de render atrapado por ErrorBoundary", serializeError(error) + " " + (info.componentStack ?? ""));
   }
 
   private handleRetry = (): void => {

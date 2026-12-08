@@ -12,7 +12,6 @@ import { useRouter } from "expo-router";
 import {
   AdminZonePanel,
   BackupSection,
-  KeyValueRow,
   ScreenStatusBanner,
   type SettingsDraft,
 } from "../../src/components/blocks";
@@ -644,9 +643,9 @@ export default function SettingsScreen() {
                   <Text style={[styles.hint, { color: colors.text.muted }]}>{t("settings.retentionEmpty")}</Text>
                 ) : (
                   retentionRows.map((row) => (
-                    <KeyValueRow
+                    <SettingsRow
                       key={row.periodStart}
-                      label={formatRange(row.periodStart, row.periodEnd)}
+                      title={formatRange(row.periodStart, row.periodEnd)}
                       value={t(`settings.retentionPhase.${row.phase}`)}
                     />
                   ))

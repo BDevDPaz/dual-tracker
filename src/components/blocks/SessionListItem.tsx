@@ -3,10 +3,9 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { TOKENS, FONT, ICON } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
-import type { ComputedSession, PeriodSessionRow } from "../../core/selectors";
+import { formatCents, formatHundredths, minutesToHundredths, type ComputedSession, type PeriodSessionRow } from "../../core/selectors";
 import { t, useLanguage } from "../../i18n";
 import { formatCurrency, formatDate, formatTime, formatUiDecimal } from "../../utils/dateUtils";
-import { formatCents, formatHundredths, minutesToHundredths } from "../../services/domain/payrollDisplay";
 import { IntegrityBadge } from "../ui/IntegrityBadge";
 
 /**

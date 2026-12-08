@@ -25,7 +25,7 @@ import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 
 /** Igual que backupCodec.BACKUP_PASSPHRASE_MIN (la UI no importa servicios). */
-export const BACKUP_PASSPHRASE_MIN_UI = 8;
+const BACKUP_PASSPHRASE_MIN_UI = 8;
 
 interface Summary {
   createdAtMs: number;

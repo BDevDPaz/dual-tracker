@@ -29,7 +29,6 @@ import { SettingsRow } from "../ui/SettingsRow";
 import { StepperRow } from "../ui/StepperRow";
 import { useFormFocusChain } from "../ui/formChain";
 import { FORM_FIELDS } from "../ui/formFields";
-import { KeyValueRow } from "./KeyValueRow";
 
 const TIMEZONE_LABEL: Record<(typeof PAYROLL_TIMEZONES)[number], string> = {
   "America/Los_Angeles": "pacific",
@@ -558,7 +557,7 @@ export function AdminZonePanel({
                 <Text style={[styles.hint, { color: colors.text.muted }]}>{t("settings.queueEmpty")}</Text>
               ) : (
                 (queue.data ?? []).map((item) => (
-                  <KeyValueRow key={item.id} label={item.packId} value={t(`settings.queue.${item.status}`)} />
+                  <SettingsRow key={item.id} title={item.packId} value={t(`settings.queue.${item.status}`)} />
                 ))
               )}
             </View>
@@ -641,8 +640,8 @@ function WorkCalendarBlock() {
   return (
     <View style={styles.calendar}>
       <Text style={[styles.label, { color: colors.text.secondary }]}>{t("settings.calendar.title")}</Text>
-      <KeyValueRow
-        label={t("settings.calendar.current")}
+      <SettingsRow
+        title={t("settings.calendar.current")}
         value={`${hhmm(current.workdayStartMinutes)} · ${t(`settings.calendar.days.${current.workweekStartDay}`)}`}
       />
       {pending ? (

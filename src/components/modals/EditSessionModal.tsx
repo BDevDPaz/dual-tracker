@@ -9,9 +9,8 @@ import { TOKENS, FONT } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { OPEN_SESSION_STATES, type CompanyPolicy, type PayrollRates, type SessionRecord } from "../../core/contracts";
 import { t, useLanguage } from "../../i18n";
-import { PayrollEngineService } from "../../services/domain/PayrollEngineService";
-import { TimeAuthorityService } from "../../services/evidence/TimeAuthorityService";
-import { fixedLunchExceedsSession, timePickerMaximum } from "../../services/domain/sessionTimeGuard";
+import { getComponentPorts } from "../../core/componentPorts";
+import { fixedLunchExceedsSession, timePickerMaximum } from "../../core/selectors";
 import { formatCurrency, resolveSessionEditTimes, toHHmm } from "../../utils/dateUtils";
 
 /**
@@ -75,7 +74,7 @@ export function EditSessionModal({ visible, session, busy = false, onCancel, onS
   const invalidStart = resolved?.invalidStart ?? false;
   const invalidEnd = resolved?.invalidEnd ?? false;
   const changed = resolved?.timesChanged ?? false;
-  const ceilingMs = TimeAuthorityService.futureCeiling();
+  const ceilingMs = getComponentPorts().futureCeiling();
   const maximumDate = timePickerMaximum(ceilingMs);
   const startFuture = start !== null && start > ceilingMs;
   const endFuture = end !== null && end > ceilingMs;
@@ -113,7 +112,7 @@ export function EditSessionModal({ visible, session, busy = false, onCancel, onS
       endAtMs: end,
       domainStatus: "CERRADA",
     };
-    const preview = PayrollEngineService.previewSession(clone, rates, company, nowMs ?? end);
+    const preview = getComponentPorts().previewSession(clone, rates, company, nowMs ?? end);
     if (preview && Number.isFinite(preview.grossEstimate)) previewTotal = formatCurrency(preview.grossEstimate);
   }
   const canSave = !!session && start !== null && !invalidEnd && !future && !orderError && !lunchTooLong && changed && note.trim().length > 0 && !overlap;

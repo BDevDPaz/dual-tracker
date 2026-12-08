@@ -4,10 +4,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { TOKENS, FONT, ICON } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { t, useLanguage } from "../../i18n";
-import { TimeAuthorityService } from "../../services/evidence/TimeAuthorityService";
-import { fixedLunchExceedsSession, timePickerMaximum } from "../../services/domain/sessionTimeGuard";
+import { getComponentPorts } from "../../core/componentPorts";
+import { fixedLunchExceedsSession, timePickerMaximum } from "../../core/selectors";
 import { resolveSessionEditTimes, toHHmm } from "../../utils/dateUtils";
-import { Button, Card, Input } from "../ui";
+import { Button, Card, IconBox, Input } from "../ui";
 import { useFormFocusChain } from "../ui/formChain";
 import { FORM_FIELDS } from "../ui/formFields";
 
@@ -42,7 +42,7 @@ export function OrphanReviewCard({
     setNote("");
     setError("");
   }, [startMs]);
-  const ceilingMs = Math.max(nowMs, TimeAuthorityService.futureCeiling());
+  const ceilingMs = Math.max(nowMs, getComponentPorts().futureCeiling());
   const submit = () => {
     const resolved = resolveSessionEditTimes(startMs, null, toHHmm(startMs), endText);
     if (!note.trim()) {
@@ -74,9 +74,9 @@ export function OrphanReviewCard({
   return (
     <Card style={styles.card}>
       <View style={styles.head}>
-        <View style={[styles.iconWrap, { backgroundColor: colors.statusBg.warning }]}>
+        <IconBox backgroundColor={colors.statusBg.warning}>
           <Ionicons name="warning-outline" size={ICON.md} color={colors.statusText.warning} accessibilityElementsHidden importantForAccessibility="no" />
-        </View>
+        </IconBox>
         <Text style={[styles.title, { color: colors.text.primary }]}>{t("today.orphanTitle")}</Text>
       </View>
       <Text style={[styles.body, { color: colors.text.secondary }]}>{t("today.orphanBody")}</Text>
@@ -96,7 +96,6 @@ export function OrphanReviewCard({
 const styles = StyleSheet.create({
   card: { padding: TOKENS.spacing.lg, gap: TOKENS.spacing.sm, marginBottom: TOKENS.spacing.md },
   head: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.sm },
-  iconWrap: { width: 34, height: 34, borderRadius: TOKENS.radius.sm + 2, alignItems: "center", justifyContent: "center" },
   title: { ...FONT.bodyStrong, flex: 1 },
   body: { ...FONT.caption },
 });

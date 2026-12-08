@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { Platform, View, Text, StyleSheet, FlatList, Pressable, ScrollView } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { Button, EmptyState, Input, SAFE_EDGES, ScreenContainer } from "../../src/components/ui";
+import { Button, EmptyState, IconBox, Input, SAFE_EDGES, ScreenContainer } from "../../src/components/ui";
 import { useFormFocusChain } from "../../src/components/ui/formChain";
 import { FORM_FIELDS } from "../../src/components/ui/formFields";
 import { ScreenStatusBanner } from "../../src/components/blocks";
@@ -93,7 +93,7 @@ export default function SitesIndexScreen() {
             accessibilityHint={t("a11y.linkHint")}
             style={[styles.rowCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
           >
-            <View style={[styles.iconWrap, { backgroundColor: item.targetLat === null ? colors.statusBg.warning : colors.statusBg.primary }]}>
+            <IconBox backgroundColor={item.targetLat === null ? colors.statusBg.warning : colors.statusBg.primary}>
               <Ionicons
                 name={item.targetLat === null ? "warning-outline" : "location-outline"}
                 size={ICON.md}
@@ -101,7 +101,7 @@ export default function SitesIndexScreen() {
                 accessibilityElementsHidden
                 importantForAccessibility="no"
               />
-            </View>
+            </IconBox>
             <View style={styles.flex}>
               <Text style={[styles.alias, { color: colors.text.primary }]}>{alias}</Text>
               <Text style={[styles.meta, { color: colors.text.secondary }]}>{meta}</Text>
@@ -125,7 +125,6 @@ const styles = StyleSheet.create({
   list: { flex: 1 },
   listContent: { flexGrow: 1, gap: TOKENS.spacing.xs, paddingTop: TOKENS.spacing.xs },
   rowCard: { flexDirection: "row", alignItems: "center", minHeight: TOKENS.layout.minTouchTarget, padding: TOKENS.spacing.md, borderRadius: TOKENS.radius.lg, borderWidth: TOKENS.layout.hairline, gap: TOKENS.spacing.md },
-  iconWrap: { width: 34, height: 34, borderRadius: TOKENS.radius.sm + 2, alignItems: "center", justifyContent: "center" },
   flex: { flex: 1 },
   alias: { ...FONT.bodyStrong },
   meta: { ...FONT.caption, marginTop: TOKENS.spacing.xxs },

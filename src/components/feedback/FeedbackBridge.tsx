@@ -6,7 +6,7 @@ import { selectPendingFeedback } from "../../core/selectors";
 import { t, useLanguage, type Language } from "../../i18n";
 import { ModalShell, type ModalTone } from "../ui/ModalShell";
 import { useBlockingModalVisible } from "./blockingModals";
-import { markCriticalFeedbackShown } from "../../services/runtime/monitoring/criticalNotices";
+import { getComponentPorts } from "../../core/componentPorts";
 
 /**
  * FeedbackBridge — puente FeedbackService → UI (sustituye useLogFeedback /
@@ -21,10 +21,10 @@ import { markCriticalFeedbackShown } from "../../services/runtime/monitoring/cri
  */
 
 /** La pantalla ya tiene un modal propio para estos códigos: nunca un segundo diálogo. */
-export const SCREEN_OWNED_DIALOGS: ReadonlySet<FeedbackCode> = new Set<FeedbackCode>(["EXIT_DETECTED"]);
+const SCREEN_OWNED_DIALOGS: ReadonlySet<FeedbackCode> = new Set<FeedbackCode>(["EXIT_DETECTED"]);
 
 /** Diálogos de integridad/permiso: sin X, sin toque en el fondo, sin botón atrás. */
-export const BLOCKING_DIALOGS: ReadonlySet<FeedbackCode> = new Set<FeedbackCode>([
+const BLOCKING_DIALOGS: ReadonlySet<FeedbackCode> = new Set<FeedbackCode>([
   "PERMISSION_REVOKED",
   "CLOCK_DRIFT",
   "LEDGER_BROKEN",
@@ -68,7 +68,7 @@ export function FeedbackBridge() {
       };
       const mark: ToastMark | undefined = ARRIVAL_MARK.has(fb.code) ? "arrival" : undefined;
       showToast(title, fb.tone, message || undefined, live, mark);
-      markCriticalFeedbackShown(fb.code, state.sessions.activeSessionId, false);
+      getComponentPorts().markCriticalFeedbackShown(fb.code, state.sessions.activeSessionId, false);
       const id = fb.id;
       void emit({ type: "DISMISS_FEEDBACK", feedbackId: id }).then((res) => {
         if (!res.ok) shown.current.delete(id);
@@ -89,7 +89,7 @@ export function FeedbackBridge() {
   const dismiss = () => {
     const id = current.id;
     const code = current.code;
-    markCriticalFeedbackShown(code, state.sessions.activeSessionId, true);
+    getComponentPorts().markCriticalFeedbackShown(code, state.sessions.activeSessionId, true);
     setCurrent(null);
     void emit({ type: "DISMISS_FEEDBACK", feedbackId: id }).then((res) => {
       if (!res.ok) shown.current.delete(id);
