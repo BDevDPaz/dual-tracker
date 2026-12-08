@@ -40,7 +40,7 @@ function reliabilityText(r: AuditRow): string {
 function Line({ children, muted, testID }: { children: React.ReactNode; muted?: boolean; testID?: string }) {
   const { colors } = useTheme();
   return (
-    <Text testID={testID} style={[styles.line, { color: muted ? colors.text.secondary : colors.text.primary }]}>
+    <Text accessibilityRole="text" testID={testID} style={[styles.line, { color: muted ? colors.text.secondary : colors.text.primary }]}>
       {children}
     </Text>
   );

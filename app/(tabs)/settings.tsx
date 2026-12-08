@@ -8,14 +8,12 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
 import {
   AdminZonePanel,
-  BackupSection,
+  WorkerMonitoringSection,
   ScreenStatusBanner,
   type SettingsDraft,
 } from "../../src/components/blocks";
-import { ConsentActions } from "../../src/components/legal/ConsentActions";
 import { LanguageSwitch } from "../../src/components/support/LanguageSwitch";
 import { ThemeSwitch } from "../../src/components/support/ThemeSwitch";
 import {
@@ -48,11 +46,9 @@ import {
   selectSettings,
   selectSystemHealth,
 } from "../../src/core/selectors";
-import { getLanguage, t, tHealthValue, useLanguage } from "../../src/i18n";
-import { settingsFooterLine } from "../../src/support/versionLine";
+import { getLanguage, t, useLanguage } from "../../src/i18n";
 import { DEFAULT_WORK_DAYS, adminDraftErrors, isValidEmergencyPhone } from "../../src/utils/adminDraftValidation";
 import { companyTimezone } from "../../src/utils/companyPolicy";
-import { formatRange } from "../../src/utils/dateUtils";
 
 /** Campos del borrador que solo se guardan con la zona admin abierta. */
 const ADMIN_DRAFT_KEYS = [
@@ -100,7 +96,6 @@ function sameDraftValue<K extends keyof SettingsDraft>(a: SettingsDraft[K], b: S
 export default function SettingsScreen() {
   useLanguage();
   const { colors } = useTheme();
-  const router = useRouter();
   const { state, emit } = useWorkTracker();
   const nowMs = useClock(15_000);
   const { refreshControl } = usePullToRefresh();
@@ -153,7 +148,6 @@ export default function SettingsScreen() {
   const [activeTab, setActiveTab] = useState<"worker" | "admin">("worker");
   const [draft, setDraft] = useState<SettingsDraft>(initial);
   const [showRules, setShowRules] = useState(false);
-  const [showBackup, setShowBackup] = useState(false);
   const [showRetention, setShowRetention] = useState(false);
   const { busy, run } = useBusyAction();
 
@@ -276,7 +270,6 @@ export default function SettingsScreen() {
     canSubmit: canSave,
   });
 
-  const permTone = (ok: boolean) => (ok ? "success" : "warning");
   const healthAllOk = sys.gpsOk && sys.backgroundOk;
   const displayName = settings.profile.employeeName.trim() || t("onboarding.employeeName");
   const employerLabel = settings.company.employerName.trim() || t("settings.portalUnconfigured");
@@ -509,181 +502,17 @@ export default function SettingsScreen() {
             </SettingsGroup>
           </Section>
 
-          {/* 4. Monitoreo, sitios y reglas activas (solo lectura) */}
-          <Section title={t("settings.monitoring")}>
-            <SettingsGroup>
-              <SettingsRow
-                icon="navigate-outline"
-                iconTone={sys.gpsOk ? "success" : "warning"}
-                title={t("health.gps")}
-                rightSlot={<StatusPill tone={permTone(sys.gpsOk)} label={t(`permission.${health.locationForeground}`)} />}
-              />
-              <SettingsRow
-                icon="radio-outline"
-                iconTone={sys.backgroundOk ? "success" : "warning"}
-                title={t("health.background")}
-                rightSlot={<StatusPill tone={permTone(sys.backgroundOk)} label={t(`permission.${health.locationBackground}`)} />}
-              />
-              <SettingsRow
-                icon="shield-outline"
-                iconTone={health.foregroundService === "running" ? "success" : "neutral"}
-                title={t("health.sensors.foregroundService")}
-                rightSlot={
-                  <StatusPill
-                    tone={health.foregroundService === "running" ? "success" : "neutral"}
-                    label={tHealthValue(health.foregroundService)}
-                  />
-                }
-              />
-              <SettingsRow
-                icon="analytics-outline"
-                iconTone="neutral"
-                title={t("settings.traceMode")}
-                value={t(`settings.traceModes.${settings.company.traceMode}`)}
-              />
-              <SettingsRow
-                icon="pulse-outline"
-                iconTone="info"
-                title={t("settings.openHealth")}
-                chevron
-                onPress={() => router.push("/system/health")}
-              />
-              <SettingsRow
-                icon="map-outline"
-                iconTone="primary"
-                title={t("cta.manageSites")}
-                chevron
-                onPress={() => router.push("/sites")}
-              />
-              <View style={styles.groupPad}>
-                <Button
-                  label={t("settings.openOsSettings")}
-                  variant="ghost"
-                  size="sm"
-                  onPress={() => void emit({ type: "OPEN_OS_SETTINGS", target: "APP" })}
-                />
-              </View>
-            </SettingsGroup>
-
-            <SettingsGroup
-              title={t("settings.rulesTitle")}
-              subtitle={t("settings.rulesSubtitle")}
-              collapsible
-              expanded={showRules}
-              onToggle={() => setShowRules((v) => !v)}
-              testID="settings-rules-group"
-            >
-              <SettingsRow
-                icon="locate-outline"
-                iconTone="info"
-                title={t("settings.defaultRadius")}
-                value={`${settings.company.defaultRadiusM} m`}
-                locked
-              />
-              <SettingsRow
-                icon="hourglass-outline"
-                iconTone="info"
-                title={t("settings.arrivalDwell")}
-                value={t("settings.minutesShort", { m: Math.round((settings.company.arrivalDwellMs ?? 0) / 60_000) })}
-                locked
-              />
-              <SettingsRow
-                icon="exit-outline"
-                iconTone="warning"
-                title={t("settings.exitWindow")}
-                value={t("settings.minutesShort", { m: Math.round(settings.company.exitDecisionWindowMs / 60_000) })}
-                locked
-              />
-              <SettingsRow
-                icon="time-outline"
-                iconTone="primary"
-                title={t("settings.dailyTarget")}
-                value={t("settings.hoursShort", { h: Number(((settings.company.dailyTargetMinutes ?? 480) / 60).toFixed(1)) })}
-                locked
-              />
-              <SettingsRow
-                icon="car-outline"
-                iconTone="success"
-                title={t("settings.transitPaid")}
-                value={t(settings.company.transitPaid ? "settings.yes" : "settings.no")}
-                locked
-              />
-              <SettingsRow
-                icon="archive-outline"
-                iconTone="neutral"
-                title={t("settings.retention")}
-                value={t("settings.daysShort", { d: settings.company.traceRetentionDays })}
-                locked
-              />
-            </SettingsGroup>
-          </Section>
-
-          {/* 5. Respaldos, ayuda y legal */}
-          <Section title={t("settings.backup.title")}>
-            <SettingsGroup
-              title={t("settings.backup.title")}
-              collapsible
-              expanded={showBackup}
-              onToggle={() => setShowBackup((v) => !v)}
-              testID="settings-backup-group"
-            >
-              <View style={styles.groupPad}>
-                <BackupSection />
-              </View>
-            </SettingsGroup>
-
-            <SettingsGroup
-              title={t("settings.retentionStatus")}
-              collapsible
-              expanded={showRetention}
-              onToggle={() => setShowRetention((v) => !v)}
-            >
-              <View style={styles.groupPad}>
-                {retentionRows.length === 0 ? (
-                  <Text style={[styles.hint, { color: colors.text.muted }]}>{t("settings.retentionEmpty")}</Text>
-                ) : (
-                  retentionRows.map((row) => (
-                    <SettingsRow
-                      key={row.periodStart}
-                      title={formatRange(row.periodStart, row.periodEnd)}
-                      value={t(`settings.retentionPhase.${row.phase}`)}
-                    />
-                  ))
-                )}
-              </View>
-            </SettingsGroup>
-          </Section>
-
-          <Section title={t("settings.legal")}>
-            <SettingsGroup>
-              <SettingsRow
-                icon="help-buoy-outline"
-                iconTone="info"
-                title={t("support.open")}
-                subtitle={t("support.blurb")}
-                chevron
-                onPress={() => router.push("/support")}
-              />
-              <SettingsRow
-                icon="document-text-outline"
-                iconTone="neutral"
-                title={t("settings.disclosure")}
-                chevron
-                onPress={() => router.push("/legal/disclosure")}
-              />
-              <SettingsRow
-                icon="lock-closed-outline"
-                iconTone="neutral"
-                title={t("settings.retentionPolicy")}
-                chevron
-                onPress={() => router.push("/legal/retention")}
-              />
-              <ConsentActions />
-            </SettingsGroup>
-            <Text style={[styles.version, { color: colors.text.muted }]} testID="settings-footer">
-              {settingsFooterLine()}
-            </Text>
-          </Section>
+          <WorkerMonitoringSection
+            sys={sys}
+            health={health}
+            settings={settings}
+            showRules={showRules}
+            setShowRules={setShowRules}
+            showRetention={showRetention}
+            setShowRetention={setShowRetention}
+            retentionRows={retentionRows}
+            emit={emit}
+          />
         </>
       ) : (
         <Section title={t("settings.admin")}>
