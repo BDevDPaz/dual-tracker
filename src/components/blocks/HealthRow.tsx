@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { TOKENS, FONT, ICON } from "../../constants/theme";
+import { TOKENS, FONT, ICON, font } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { t, useLanguage } from "../../i18n";
 import { Button } from "../ui/Button";
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   iconWrap: { width: 34, height: 34, borderRadius: TOKENS.radius.sm + 2, alignItems: "center", justifyContent: "center" },
   guidance: { gap: TOKENS.spacing.sm },
   texts: { flex: 1 },
-  label: { ...FONT.bodySmall, fontWeight: "500" },
+  label: { ...FONT.bodySmall, ...font("500") },
   value: { ...FONT.caption, marginTop: TOKENS.spacing.xxs },
   impact: { ...FONT.caption, marginTop: TOKENS.spacing.xxs },
 });

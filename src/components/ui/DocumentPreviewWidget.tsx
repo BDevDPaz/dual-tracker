@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, Pressable, Platform } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
 
@@ -39,7 +39,6 @@ interface DocumentPreviewWidgetProps {
   inset?: boolean;
 }
 
-const MONO = Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" });
 
 export function DocumentPreviewWidget({
   employeeName,
@@ -242,5 +241,5 @@ const styles = StyleSheet.create({
   },
   hashText: { flex: 1 },
   hashLabel: { ...FONT.caption },
-  hashValue: { ...FONT.paperHash, fontFamily: MONO },
+  hashValue: { ...FONT.paperHash, ...FONT.mono },
 });

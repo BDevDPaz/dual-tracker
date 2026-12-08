@@ -1,7 +1,7 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import * as Haptics from "expo-haptics";
-import { FONT, THEME_PREVIEW, TOKENS, type ThemePreference } from "../../constants/theme";
+import { FONT, THEME_PREVIEW, TOKENS, font, type ThemePreference } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { useToastOptional } from "../../context/ToastContext";
 import { useWorkTracker } from "../../core/hooks";
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   },
   name: {
     ...FONT.caption,
-    fontWeight: "600",
+    ...font("600"),
     textAlign: "center",
   },
 });

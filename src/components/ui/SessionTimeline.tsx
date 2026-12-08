@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { Ionicons } from "@expo/vector-icons";
 
-import { TOKENS, FONT, ICON } from "../../constants/theme";
+import { TOKENS, FONT, ICON, font } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import type { LedgerEntry } from "../../core/contracts";
 import { t, useLanguage } from "../../i18n";
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
   sectionTitle: { ...FONT.h3 },
   sectionTitleFlex: { flexShrink: 1 },
   detailsLink: { flexDirection: "row", alignItems: "center", gap: TOKENS.spacing.xxs },
-  detailsLinkText: { ...FONT.caption, fontWeight: "600" },
+  detailsLinkText: { ...FONT.caption, ...font("600") },
   emptyText: { ...FONT.bodySmall, fontStyle: "italic" },
   timeline: { marginTop: TOKENS.spacing.sm },
   timelineNode: {

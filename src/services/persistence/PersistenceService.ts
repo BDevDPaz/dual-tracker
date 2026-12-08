@@ -1047,19 +1047,6 @@ export const PersistenceService = {
   },
 
   /**
-   * policy_id del pack más reciente del periodo exacto (policyForPeriod, spec v1.3 §5.2 N3).
-   * Sin llamadores (código muerto, se deja): no desempata por id como packBasisForPeriod.
-   */
-  async packPolicyForPeriod(periodStart: number, periodEnd: number): Promise<string | null> {
-    const d = await ensureReady();
-    const row = await d.getFirstAsync<{ policy_id: string }>(
-      `SELECT policy_id FROM evidence_packs WHERE period_start = ? AND period_end = ? ORDER BY created_at_ms DESC LIMIT 1`,
-      [periodStart, periodEnd],
-    );
-    return row?.policy_id ?? null;
-  },
-
-  /**
    * Pack previo del periodo exacto (createdAtMs descendente y, si empatan, id
    * ascendente: el mismo criterio que compareNewestPackFirst): su
    * política y sus términos de nómina (manifiesto v6; `undefined` en v1–v5).

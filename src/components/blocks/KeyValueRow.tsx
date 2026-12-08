@@ -20,5 +20,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", justifyContent: "space-between", paddingVertical: TOKENS.spacing.xs, gap: TOKENS.spacing.md },
   label: { ...FONT.caption, flexShrink: 1 },
   value: { ...FONT.figure, flex: 1, textAlign: "right" },
-  mono: { ...FONT.micro, fontFamily: "monospace" },
+  mono: { ...FONT.micro, ...FONT.mono },
 });

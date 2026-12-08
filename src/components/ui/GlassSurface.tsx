@@ -14,7 +14,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { useReduceTransparency } from "./motion";
 
 /** Plataformas donde BlurView desenfoca de verdad. */
-export const BLUR_SUPPORTED = Platform.OS === "ios" || Platform.OS === "web";
+const BLUR_SUPPORTED = Platform.OS === "ios" || Platform.OS === "web";
 
 export function useGlass(): { glass: boolean; containerStyle: ViewStyle } {
   const { colors } = useTheme();

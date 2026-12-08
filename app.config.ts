@@ -8,8 +8,7 @@
  *    (com.bdevdpaz.dualtracker, «Dual Tracker», 1.0.0). Perfiles development,
  *    preview y production. Este archivo no pisa `version` ni escribe
  *    versionCode: el número de build lo lleva EAS (`appVersionSource: remote`,
- *    autoIncrement). El último preview fue versionCode 3; el siguiente tiene
- *    que ser mayor.
+ *    autoIncrement).
  *  - EXPO_PUBLIC_RELEASE_CHANNEL (perfil preview, hoy RC1) se copia a
  *    extra.releaseChannel. development y production no lo fijan. preview-d11
  *    y preview-simulator lo heredan de preview.

@@ -1,5 +1,5 @@
 /** El escáner y la regla de ESLint comparten el mismo criterio: ritmo y size={} salen de los tokens. */
-import { findUiLiterals, scanUiLiteralSource } from "../uiLiterals";
+import { findUiLiterals, scanUiLiteralSource } from "../../../scripts/uiLiterals";
 
 describe("literales de UI", () => {
   test("app, components y context no tienen espaciado, tipo ni size={} sueltos", () => {
