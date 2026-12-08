@@ -198,7 +198,22 @@ describe("app.config.ts — variantes", () => {
     const notif = (base.plugins ?? []).find((p) => Array.isArray(p) && p[0] === "expo-notifications") as [string, { icon: string; color: string }];
     expect(notif[1]).toMatchObject({ icon: "./assets/images/notification-icon.png", color: "#C5A059" });
     expect(png(notif[1].icon)).toEqual({ w: 96, h: 96 });
-    for (const rel of ["assets/brand/A/icon.svg", "assets/brand/A/adaptive-foreground.svg", "assets/brand/A/monochrome.svg", "assets/brand/D/icon.svg", "assets/brand/D/adaptive-foreground.svg", "assets/brand/D/monochrome.svg"]) {
+    for (const rel of [
+      "assets/brand/A/icon.svg",
+      "assets/brand/A/adaptive-foreground.svg",
+      "assets/brand/A/monochrome.svg",
+      "assets/brand/D/icon.svg",
+      "assets/brand/D/adaptive-foreground.svg",
+      "assets/brand/D/monochrome.svg",
+      "assets/brand/dual-tracker-logo-dark.svg",
+      "assets/brand/dual-tracker-logo-light.svg",
+      "assets/brand/dual-tracker-primary-icon.svg",
+      "assets/brand/dual-tracker-semantic1-icon.svg",
+      "assets/brand/dual-tracker-semantic2-icon.svg",
+      "assets/brand/dual-tracker-semantic3-icon.svg",
+      "assets/brand/dual-tracker-semantic4-icon.svg",
+      "assets/brand/dual-tracker-semantic5-icon.svg",
+    ]) {
       expect(fs.existsSync(path.join(ROOT, rel))).toBe(true);
     }
   });

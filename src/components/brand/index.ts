@@ -1,3 +1,4 @@
+export * from "./BrandMark";
 export { ArrivalMark } from "./ArrivalMark";
 export { BrandHeaderTitle } from "./BrandHeaderTitle";
 export { PinClockMark } from "./PinClockMark";

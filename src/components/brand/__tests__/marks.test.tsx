@@ -10,8 +10,9 @@ import { ThemeProvider } from "../../../context/ThemeContext";
 import { t } from "../../../i18n";
 import { ArrivalMark } from "../ArrivalMark";
 import { BrandHeaderTitle } from "../BrandHeaderTitle";
+import { BrandMark } from "../BrandMark";
 import { PinClockMark } from "../PinClockMark";
-import { ARRIVAL_PIN, PIN_CLOCK_HANDS, PIN_CLOCK_PIN } from "../paths";
+import { ARRIVAL_PIN, PIN_CLOCK_HANDS, PIN_CLOCK_PIN, PRIMARY_MARK_PATH } from "../paths";
 
 const ROOT = path.resolve(__dirname, "../../../..");
 
@@ -22,6 +23,8 @@ describe("trazos fuente", () => {
     expect(a).toContain(PIN_CLOCK_PIN);
     expect(a).toContain(PIN_CLOCK_HANDS);
     expect(d).toContain(ARRIVAL_PIN);
+    const primarySvg = fs.readFileSync(path.join(ROOT, "assets/brand/dual-tracker-primary-icon.svg"), "utf8");
+    expect(primarySvg).toContain(PRIMARY_MARK_PATH);
   });
 });
 
@@ -81,24 +84,44 @@ describe("BrandHeaderTitle", () => {
         <BrandHeaderTitle title="Soporte" />
       </ThemeProvider>,
     );
-    const strokes = screen.UNSAFE_getAllByType(Path).map((n) => n.props.stroke);
+    const fills = screen.UNSAFE_getAllByType(Path).map((n) => n.props.fill);
     const textColor = StyleSheet.flatten(screen.getByText("Soporte").props.style).color;
-    return { strokes, textColor };
+    return { fills, textColor };
   }
 
-  test("oscuro: pin y texto de la paleta oscura", () => {
-    const { strokes, textColor } = renderHeader("dark");
-    expect(strokes).toContain(COLORS.dark.goldText);
+  test("oscuro: marca y texto de la paleta oscura", () => {
+    const { fills, textColor } = renderHeader("dark");
+    expect(fills).toContain(COLORS.dark.goldText);
     expect(textColor).toBe(COLORS.dark.text.primary);
     expect(textColor).toBe("#F4F6FA");
   });
 
-  test("claro: la barra sigue el tema, pin y texto de la paleta de papel", () => {
-    const { strokes, textColor } = renderHeader("light");
-    expect(strokes).toContain(COLORS.light.goldText);
+  test("claro: la barra sigue el tema, marca y texto de la paleta de papel", () => {
+    const { fills, textColor } = renderHeader("light");
+    expect(fills).toContain(COLORS.light.goldText);
     expect(COLORS.light.goldText).toBe("#92400E");
     expect(textColor).toBe(COLORS.light.text.primary);
     expect(textColor).toBe("#111827");
-    expect(strokes).not.toContain(COLORS.dark.text.primary);
+  });
+});
+
+describe("BrandMark semántico", () => {
+  test("renderiza los 6 tonos semánticos conectados al tema activo", () => {
+    const tones = ["primary", "success", "info", "warning", "danger", "neutral"] as const;
+    for (const tone of tones) {
+      render(
+        <ThemeProvider preference="dark">
+          <BrandMark tone={tone} testID={`mark-${tone}`} />
+        </ThemeProvider>,
+      );
+      const expected =
+        tone === "primary"
+          ? COLORS.dark.goldText
+          : tone === "neutral"
+            ? COLORS.dark.text.muted
+            : COLORS.dark.statusText[tone];
+      const paths = screen.UNSAFE_getAllByType(Path).map((n) => n.props.fill);
+      expect(paths).toContain(expected);
+    }
   });
 });
