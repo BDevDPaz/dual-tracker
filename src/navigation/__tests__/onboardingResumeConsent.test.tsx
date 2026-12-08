@@ -193,8 +193,13 @@ describe("H-5 · retirar o repetir desde el aviso de solo lectura", () => {
   });
 
   test("Ajustes: la sección legal incluye las mismas acciones", () => {
-    const src = fs.readFileSync(path.resolve(__dirname, "../../../app/(tabs)/settings.tsx"), "utf8");
-    const legal = src.slice(src.indexOf('<Section title={t("settings.legal")}>'));
+    const settingsSrc = fs.readFileSync(path.resolve(__dirname, "../../../app/(tabs)/settings.tsx"), "utf8");
+    expect(settingsSrc).toContain("<WorkerMonitoringSection");
+    const sectionSrc = fs.readFileSync(
+      path.resolve(__dirname, "../../components/blocks/WorkerMonitoringSection.tsx"),
+      "utf8",
+    );
+    const legal = sectionSrc.slice(sectionSrc.indexOf('<Section title={t("settings.legal")}>'));
     expect(legal.slice(0, legal.indexOf("</Section>"))).toContain("<ConsentActions />");
   });
 });
