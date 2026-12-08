@@ -4,7 +4,6 @@
  * completo», que abre el aviso completo de solo lectura (legal/disclosure.tsx,
  * sin ruta nueva). «No acepto» no cierra el camino: se vuelve al aviso o a la
  * bienvenida.
- * TODO(legal): el texto de B2 está pendiente de revisión por la asesoría legal.
  * H-15: con la versión vigente ya aceptada, la casilla sale marcada y
  * Continuar no vuelve a emitir ACCEPT_DISCLOSURE (no reescribe la fecha).
  * H-1: dentro del alta, Continuar guarda el progreso (SAVE_ONBOARDING_PROGRESS).

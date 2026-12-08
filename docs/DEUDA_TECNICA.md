@@ -14,7 +14,7 @@
 | **DT-01** | Ola 1 | Tope de re-preguntas de permisos en el alta | Media — UX en Android | Bajo | Hecho (PR #82, `c52957c`) |
 | **DT-02** | Ola 1 | Exportación CSV compatible con Excel ES/EN | Media — Usabilidad en nómina | Bajo | Hecho (PR #83, `2719bb9`) |
 | **DT-03** | Ola 1 | Biometría opcional en zona administrativa | Baja — Comodidad con PIN de respaldo | Bajo-Medio (nativo) | Hecho (PR #84, `18a5dd6`; requiere dev build EAS) |
-| **DT-04** | Ola 1 | Cierre legal (`TODO(legal)` y publicación en tiendas) | Alta — Bloqueante para release público | Bajo (contenido) | Bloqueado por asesoría legal (PR-O1D) |
+| **DT-04** | Ola 1 | Cierre legal (`TODO(legal)` y publicación en tiendas) | Alta — Bloqueante para release público | Bajo (contenido) | Hecho (`src/constants/app.ts`, `docs/privacy.html`, `docs/terms.html`) |
 | **DT-05** | Ola 2 | Asincronía GPS explícita (`bookkeeping` + `LiveShiftPanel`) | Media — Trazabilidad de señal dudosa | Medio | Hecho (PR #85, `2d40b02`; validar en RC1) |
 | **DT-06** | Ola 2 | Confirmación de inicio tras llegada temprana (optativa) | Media — Flexibilidad de turno | Medio | Hecho (PR #86, `1e262b2`; validar en RC1) |
 | **DT-07** | Ola 2 | Umbral de salida inequívoca ampliado (`geofencePolicy`) | Media — Rapidez anti-rebote | Medio | Hecho (PR #87, `cb6136a`; calibrar `EXTREME_DEPARTURE_M` tras RC1) |

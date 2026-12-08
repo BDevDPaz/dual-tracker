@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dual Tracker — Política de Privacidad / Privacy Policy</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --surface: #f6f7f9;
+      --text: #181a1f;
+      --muted: #525866;
+      --accent: #9a7414;
+      --border: #dfe3ea;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b0d12;
+        --surface: #141822;
+        --text: #f2f4f8;
+        --muted: #a4adbe;
+        --accent: #f6c452;
+        --border: #262c3a;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; line-height: 1.25; }
+    h2 { margin: 28px 0 10px; font-size: 19px; line-height: 1.35; }
+    p, li { font-size: 15px; }
+    .meta { color: var(--muted); font-size: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 18px 0;
+    }
+    .lang-nav {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    .lang-nav a, a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    a:hover { text-decoration: underline; }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 44px 0;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">Dual Tracker · V1.0.0</div>
+      <h1>Política de Privacidad / Privacy Policy</h1>
+      <div class="meta">
+        Vigencia / Effective: 2026-12-07 · Versión de aviso / Disclosure version: <code>2026-12-v5</code> · Contacto: <a href="mailto:bdpaz_developer@gmail.com">bdpaz_developer@gmail.com</a>
+      </div>
+      <div class="lang-nav">
+        <a href="#es">Español</a>
+        <a href="#en">English</a>
+        <a href="terms.html">Términos de Uso / Terms of Use</a>
+      </div>
+    </header>
+
+    <section id="es">
+      <h2>1. Quiénes somos y alcance</h2>
+      <p>
+        Esta Política de Privacidad describe cómo la aplicación móvil <strong>Dual Tracker</strong> (<code>com.bdevdpaz.dualtracker</code>) recopila, almacena y protege tu información en la versión 1.0.0.
+        Si tienes dudas o solicitudes sobre privacidad, puedes escribir a <a href="mailto:bdpaz_developer@gmail.com">bdpaz_developer@gmail.com</a>.
+      </p>
+
+      <div class="card">
+        <strong>Principio clave (arquitectura local-first):</strong> En la versión 1.0.0 todos tus datos se guardan localmente en tu teléfono. No operamos servidores propios para recolectar tus jornadas, no mostramos publicidad, no usamos rastreadores analíticos de terceros y nunca vendemos ni compartimos tu ubicación o datos personales.
+      </div>
+
+      <h2>2. Datos que recopila la aplicación</h2>
+      <ul>
+        <li><strong>Ubicación (precisa y aproximada, incluyendo segundo plano):</strong> Se lee únicamente mientras tienes una jornada abierta para detectar entradas o salidas del sitio de trabajo (geocerca) y, solo si está activo el modo de rastro, guardar puntos de ubicación durante el turno. También se lee puntualmente cuando solicitas fijar o reubicar un sitio. <strong>No existe rastreo 24/7 fuera de jornada</strong> y no se guardan puntos de rastro durante el almuerzo o pausas.</li>
+        <li><strong>Registro laboral y de evidencia:</strong> Horas de inicio, llegada, pausas, almuerzo, traslados, cierre de jornada, notas manuales, libros de asientos criptográficos y expedientes PDF/JSON generados en el dispositivo.</li>
+        <li><strong>Datos de perfil y configuración:</strong> Nombre, días laborales, tarifa base, reglas de nómina, correo de reportes de la empresa y contacto de emergencia (cifrado localmente en el dispositivo).</li>
+        <li><strong>Seguridad local:</strong> PIN de administración (derivado con <em>scrypt</em>) y, si lo habilitas, desbloqueo biométrico local del sistema operativo (Face ID / huella; la app no recibe ni almacena tus datos biométricos).</li>
+      </ul>
+
+      <h2>3. Finalidad y compartición</h2>
+      <p>
+        Los datos se utilizan exclusivamente para registrar tu tiempo de trabajo, calcular horas regulares, extra y primas aplicables, y generar expedientes de comprobación entre trabajador y empleador. En la versión 1.0.0 los datos solo salen de tu teléfono cuando <strong>tú</strong> decides exportar o compartir un expediente o una copia de seguridad cifrada (<code>.dtbackup</code>).
+      </p>
+
+      <h2>4. Retención y eliminación</h2>
+      <ul>
+        <li><strong>Puntos de rastro (breadcrumb):</strong> Se depuran automáticamente una vez que el periodo de nómina correspondiente ya fue exportado y transcurrió el plazo configurado (por defecto 90 días).</li>
+        <li><strong>Registros de jornada y expedientes:</strong> Permanecen en tu teléfono como respaldo de nómina (referencia de hasta 4 años conforme a estándares de conservación laboral en California) o hasta que elimines registros, borres los datos de la app o desinstales la aplicación.</li>
+      </ul>
+
+      <h2>5. Derechos de privacidad en California (CCPA / CPRA)</h2>
+      <p>
+        En los últimos 12 meses la aplicación únicamente procesa en el dispositivo: identificadores (nombre y correo opcional), geolocalización precisa (acotada a jornadas abiertas) e información laboral/de fichaje ingresada por ti. Las fuentes son tú mismo y los sensores de ubicación/reloj del dispositivo durante una jornada abierta.
+      </p>
+      <ul>
+        <li><strong>No venta ni compartición publicitaria:</strong> No vendemos ni compartimos información personal para publicidad conductual entre contextos.</li>
+        <li><strong>Menores de 16 años:</strong> La aplicación no está dirigida a menores de 16 años ni recopila conscientemente sus datos.</li>
+        <li><strong>Tus derechos:</strong> Puedes acceder y exportar tus registros (expedientes y copias <code>.dtbackup</code>), corregir sesiones con nota auditable, eliminar jornadas o desinstalar la app, sin sufrir discriminación. Para consultas escribe a <a href="mailto:bdpaz_developer@gmail.com">bdpaz_developer@gmail.com</a>.</li>
+        <li><strong>Uso por parte de un empleador:</strong> Si un empleador solicita el uso de la app, dicho empleador es responsable de cumplir sus propios avisos laborales, políticas de reembolso de dispositivos (p. ej. Cal. Lab. Code § 2802) y reglas de privacidad aplicables.</li>
+      </ul>
+    </section>
+
+    <hr />
+
+    <section id="en">
+      <h2>1. Who we are and scope</h2>
+      <p>
+        This Privacy Policy explains how the <strong>Dual Tracker</strong> mobile application (<code>com.bdevdpaz.dualtracker</code>) collects, stores, and protects your information in version 1.0.0.
+        For privacy questions or requests, contact <a href="mailto:bdpaz_developer@gmail.com">bdpaz_developer@gmail.com</a>.
+      </p>
+
+      <div class="card">
+        <strong>Core principle (local-first):</strong> In version 1.0.0 all data is stored locally on your phone. We do not operate developer servers to harvest your shifts, we display no ads, we use no third-party analytics trackers, and we never sell or share your location or personal data.
+      </div>
+
+      <h2>2. Information collected</h2>
+      <ul>
+        <li><strong>Location (precise and approximate, including background):</strong> Read only while you have an open shift to detect work-site entries/exits (geofence) and, only if trail mode is enabled, store location points during the shift. Also read momentarily when you ask to set or relocate a work site. <strong>There is no 24/7 off-shift tracking</strong>, and no trail points are stored during lunch or pauses.</li>
+        <li><strong>Work and evidence records:</strong> Start, arrival, pause, lunch, transit, and close timestamps, manual notes, cryptographic ledger entries, and locally generated PDF/JSON dossiers.</li>
+        <li><strong>Profile and settings:</strong> Name, work days, hourly rate, payroll rules, optional company report email, and emergency contact (encrypted locally on device).</li>
+        <li><strong>Local security:</strong> Admin PIN (<em>scrypt</em>-derived) and optional OS-level biometric unlock (Face ID / fingerprint; the app never receives or stores raw biometric data).</li>
+      </ul>
+
+      <h2>3. Purpose and sharing</h2>
+      <p>
+        Data is used solely to track work time, compute regular, overtime, and applicable premium hours, and produce verifiable dossiers for worker and employer. In version 1.0.0 data leaves your device only when <strong>you</strong> explicitly export or share a dossier or encrypted backup (<code>.dtbackup</code>).
+      </p>
+
+      <h2>4. Retention and deletion</h2>
+      <ul>
+        <li><strong>Trail points (breadcrumbs):</strong> Automatically purged once the containing payroll period has been exported and the configured retention window (90 days by default) has elapsed.</li>
+        <li><strong>Shift records and dossiers:</strong> Kept locally on your device as a payroll backup (up to a 4-year California recordkeeping reference) or until you delete sessions, clear app data, or uninstall the app.</li>
+      </ul>
+
+      <h2>5. California Privacy Rights (CCPA / CPRA)</h2>
+      <p>
+        Over the past 12 months the app processes on-device only: identifiers (name and optional email), precise geolocation (strictly scoped to open shifts), and timekeeping/employment records you enter. Sources are you and your device's location/clock sensors during an open shift.
+      </p>
+      <ul>
+        <li><strong>No sale or ad sharing:</strong> We do not sell personal information or share it for cross-context behavioral advertising.</li>
+        <li><strong>Under 16:</strong> The app is not directed to individuals under 16 and does not knowingly collect their data.</li>
+        <li><strong>Your rights:</strong> You may access and export your records (dossiers and <code>.dtbackup</code> exports), correct sessions with an auditable note, delete shifts, or uninstall the app without discrimination. Contact <a href="mailto:bdpaz_developer@gmail.com">bdpaz_developer@gmail.com</a>.</li>
+        <li><strong>Employer deployment:</strong> If an employer requires use of the app, the employer remains responsible for workplace notices, device reimbursement obligations (e.g., Cal. Lab. Code § 2802), and applicable labor compliance.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

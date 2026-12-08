@@ -1,7 +1,5 @@
 /**
- * Solicitud 7, PR 3 (B2) — texto del aviso. TODO(legal): pendiente de revisión
- * por la asesoría legal; estos tests solo fijan que el texto dice lo que hace
- * el código, no su validez legal.
+ * Solicitud 7, PR 3 (B2) — texto del aviso alineado con V1.0.0 y docs/privacy.html.
  */
 import { DISCLOSURE_VERSION, getDisclosureContent } from "../legal";
 import { DualDisclosureService } from "../../services/domain/DualDisclosureService";

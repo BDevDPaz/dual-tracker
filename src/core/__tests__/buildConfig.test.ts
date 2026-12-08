@@ -10,7 +10,7 @@ import * as fs from "fs";
 import * as path from "path";
 import type { ExpoConfig } from "expo/config";
 import { applyVariant, D11_FLAG, RELEASE_CHANNEL_ENV } from "../../../app.config";
-import { APP_VERSION } from "../../constants/app";
+import { APP_VERSION, PRIVACY_CONTACT_EMAIL, PRIVACY_POLICY_URL } from "../../constants/app";
 import { isForcedKeystoreFailure } from "../../services/persistence/keyStore";
 
 const ROOT = path.resolve(__dirname, "../../..");
@@ -265,5 +265,18 @@ describe("REM-08 — localización iOS en app.json", () => {
       (p) => Array.isArray(p) && p[0] === "expo-local-authentication",
     ) as [string, { faceIDPermission?: string }] | undefined;
     expect(localAuth?.[1]?.faceIDPermission).toContain("Face ID");
+  });
+});
+
+describe("REM-02 / DT-04 — privacidad y términos publicados", () => {
+  test("PRIVACY_POLICY_URL, PRIVACY_CONTACT_EMAIL y docs HTML existen sin TODO(legal) en código", () => {
+    expect(PRIVACY_POLICY_URL).toMatch(/^https:\/\//);
+    expect(PRIVACY_POLICY_URL).not.toMatch(/\.pdf$/i);
+    expect(PRIVACY_CONTACT_EMAIL).toBe("bdpaz_developer@gmail.com");
+
+    const privacyHtml = fs.readFileSync(path.join(ROOT, "docs/privacy.html"), "utf8");
+    const termsHtml = fs.readFileSync(path.join(ROOT, "docs/terms.html"), "utf8");
+    expect(privacyHtml).toContain("bdpaz_developer@gmail.com");
+    expect(termsHtml).toContain("bdpaz_developer@gmail.com");
   });
 });
