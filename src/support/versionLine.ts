@@ -32,9 +32,8 @@ export function currentVersionLine(lang?: Language): string {
 
 /** Pie de Ajustes: versión, compilación y commit si la build lo trae. Sin rayas. */
 export function settingsFooterLine(lang?: Language): string {
-  const version = APP_VERSION;
-  const build = readBuildLabel();
+  const line = currentVersionLine(lang);
   const commit = readGitCommit();
-  if (commit) return t("settings.footerCommit", { version, build, commit: commit.slice(0, 7) }, lang);
-  return t("settings.footer", { version, build }, lang);
+  if (commit) return `${line} · ${commit.slice(0, 7)}`;
+  return line;
 }

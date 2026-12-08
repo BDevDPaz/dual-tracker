@@ -4,7 +4,8 @@ import { allGuideKeys, tipsFor } from "../catalog";
 import { SUPPORT_CONTENT_VERSION } from "../contentVersion";
 import { readReleaseChannel } from "../buildLabel";
 import { buildSupportDiagnostic, diagnosticIsSafe } from "../diagnostic";
-import { formatVersionLine, settingsFooterLine } from "../versionLine";
+import * as Application from "expo-application";
+import { currentVersionLine, formatVersionLine, settingsFooterLine } from "../versionLine";
 import { PRACTICE_STORAGE_KEY, TIPS_STORAGE_KEY } from "../memory";
 import { dispatchPractice, enterPractice, exitPractice, getPracticeSnapshot, reducePractice } from "../practice";
 import { dismissTip, isTipDismissed, loadTips, resetTips } from "../tips";
@@ -179,8 +180,13 @@ describe("diagnóstico", () => {
     expect(diagnosticIsSafe(esDoc)).toBe(true);
     expect(diagnosticIsSafe(enDoc)).toBe(true);
     expect(readReleaseChannel()).toBe("");
-    expect(settingsFooterLine("es")).toMatch(/^Dual Tracker · v1\.0\.0 · build \S+(?: · [0-9a-f]{7})?$/i);
+    expect(settingsFooterLine("es")).toMatch(/^Versión 1\.0\.0(?: \([^)]+\))? · build \S+(?: · [0-9a-f]{7})?$/i);
+    expect(settingsFooterLine("en")).toMatch(/^Version 1\.0\.0(?: \([^)]+\))? · build \S+(?: · [0-9a-f]{7})?$/i);
     expect(settingsFooterLine("en")).not.toContain("—");
+
+    (Application as unknown as { __setNativeBuildVersion: (v: string | null) => void }).__setNativeBuildVersion("20");
+    expect(currentVersionLine("es")).toBe("Versión 1.0.0 · build 20");
+    expect(settingsFooterLine("es")).toBe("Versión 1.0.0 · build 20");
   });
 
   test("el namespace de práctica no es la base SQLite", () => {
