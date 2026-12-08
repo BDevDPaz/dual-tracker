@@ -11,7 +11,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { TOKENS, FONT, ICON } from "../../constants/theme";
-import { PinClockMark } from "../brand/PinClockMark";
+import { BrandMark } from "../brand/BrandMark";
 import { useTheme } from "../../context/ThemeContext";
 import { t, useLanguage } from "../../i18n";
 import { useMotionPreference, REDUCED_FADE_MS } from "./motion";
@@ -101,7 +101,7 @@ export function AppBrandTitle({ subtitle: subtitleProp }: AppBrandTitleProps) {
   return (
     <View style={styles.container}>
       <Animated.View style={[styles.titleRow, titleAnimatedStyle]}>
-        <PinClockMark size={ICON.xxl} decorative />
+        <BrandMark size={ICON.xxl} decorative />
         <View style={styles.wordmarkWrap}>
           <Animated.View
             style={[
