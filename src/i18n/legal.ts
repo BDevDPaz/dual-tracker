@@ -2,13 +2,8 @@
  * Textos legales de producto (DualDisclosureService). Versionados: cambiar
  * cualquier bloque exige subir DISCLOSURE_VERSION para volver a pedir aceptación.
  *
- * TODO(legal): revisión por asesoría antes de publicar. El contenido sigue los
- * bloques exigidos en la Propuesta de Producto §5.4 y la Técnica §5.11.
- * TODO(legal): el texto de B2 (Solicitud 7: resumen de tres bloques, bloques
- * «Llegada al sitio» y «Cierre a las 12 horas», almuerzo/pausa precisado y
- * limpieza de jerga) NO está aprobado para publicarse: queda pendiente de
- * revisión por la asesoría legal. Cada frase sale de lo que hace el código
- * (citas en el PR de B2); eso no le da validez legal.
+ * El contenido sigue los bloques exigidos en la Propuesta de Producto §5.4 y
+ * la Técnica §5.11, alineado con la implementación V1.0.0 y docs/privacy.html.
  */
 export const DISCLOSURE_VERSION = "2026-12-v5";
 
@@ -33,7 +28,6 @@ export interface DisclosureLegalContent extends LegalContent {
   summary: LegalBlock[];
 }
 
-// TODO(legal): texto de B2 pendiente de revisión por la asesoría legal antes de publicar.
 const DISCLOSURE: Record<"es" | "en", DisclosureLegalContent> = {
   es: {
     version: DISCLOSURE_VERSION,

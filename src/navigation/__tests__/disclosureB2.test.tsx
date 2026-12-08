@@ -1,7 +1,6 @@
 /**
  * Solicitud 7, PR 3 (B2) — pantalla del aviso con la pila raíz real, el gate
  * real, el aviso del alta real y el aviso de solo lectura real.
- * TODO(legal): el texto de B2 está pendiente de revisión por la asesoría legal.
  */
 import * as fs from "fs";
 import * as path from "path";
