@@ -24,10 +24,17 @@ const TAB_ICONS: Record<string, [IconName, IconName]> = {
   settings: ["settings", "settings-outline"],
 };
 
+const TAB_TITLES: Record<string, string> = {
+  index: "tabs.today",
+  history: "tabs.history",
+  reports: "tabs.reports",
+  settings: "tabs.settings",
+};
+
 export default function TabsLayout() {
   const { state } = useWorkTracker();
   const { colors } = useTheme();
-  useLanguage();
+  const lang = useLanguage();
   const insets = useSafeAreaInsets();
   const nowMs = useClock(30_000);
   const sessionState = selectSessionState(state, nowMs);
@@ -49,6 +56,8 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
+        title: TAB_TITLES[route.name] ? t(TAB_TITLES[route.name], {}, lang) : route.name,
+        tabBarLabel: TAB_TITLES[route.name] ? t(TAB_TITLES[route.name], {}, lang) : route.name,
         // Las tabs siguen montadas. Sin congelarlas, un cambio de idioma
         // repinta también las que no están enfocadas.
         freezeOnBlur: false,
@@ -89,10 +98,10 @@ export default function TabsLayout() {
         },
       })}
     >
-      <Tabs.Screen name="index" options={{ title: t("tabs.today") }} />
-      <Tabs.Screen name="history" options={{ title: t("tabs.history") }} />
-      <Tabs.Screen name="reports" options={{ title: t("tabs.reports") }} />
-      <Tabs.Screen name="settings" options={{ title: t("tabs.settings") }} />
+      <Tabs.Screen name="index" />
+      <Tabs.Screen name="history" />
+      <Tabs.Screen name="reports" />
+      <Tabs.Screen name="settings" />
     </Tabs>
   );
 }

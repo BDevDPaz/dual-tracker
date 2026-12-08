@@ -227,6 +227,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       {message !== "" && !blockingVisible && (
         <Animated.View
+          pointerEvents="box-none"
           style={[styles.toastContainer, { top: insets.top + TOAST_TOP_GAP }, animatedStyle]}
           testID="toast"
         >

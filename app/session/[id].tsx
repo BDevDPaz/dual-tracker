@@ -253,7 +253,7 @@ export default function SessionDetailScreen() {
             icon="map-outline"
             iconTone="info"
             title={t("session.viewTrace")}
-            subtitle={hasTrace ? t("session.spatialTrace") : hasEnter ? t("session.spatialValidated") : t("session.spatialNone")}
+            subtitle={hasTrace ? t("session.spatialTrace") : hasEnter ? t("session.spatialValidated") : facts.length > 0 ? t("session.spatialTrace") : t("session.spatialNone")}
             chevron
             onPress={() => router.push(`/session/${session.id}/trace`)}
           />

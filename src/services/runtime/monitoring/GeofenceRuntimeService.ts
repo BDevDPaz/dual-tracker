@@ -153,17 +153,52 @@ async function loadContext(): Promise<{
   };
 }
 
+const READ_FIX_TIMEOUT_MS = 3_500;
+const LAST_KNOWN_TIMEOUT_MS = 1_500;
+const GEOFENCE_NATIVE_TIMEOUT_MS = 5_000;
+
+async function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ms);
+      }),
+    ]);
+  } finally {
+    if (timer !== null) clearTimeout(timer);
+  }
+}
+
+function toFix(loc: Location.LocationObject): Fix {
+  return {
+    lat: loc.coords.latitude,
+    lon: loc.coords.longitude,
+    accuracyM: loc.coords.accuracy ?? null,
+    speedMps: loc.coords.speed ?? null,
+    timestampMs: loc.timestamp,
+    mocked: loc.mocked === true,
+  };
+}
+
 async function readFix(): Promise<Fix | null> {
   try {
-    const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-    return {
-      lat: loc.coords.latitude,
-      lon: loc.coords.longitude,
-      accuracyM: loc.coords.accuracy ?? null,
-      speedMps: loc.coords.speed ?? null,
-      timestampMs: loc.timestamp,
-      mocked: loc.mocked === true,
-    };
+    const loc = await withTimeout<Location.LocationObject | null>(
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+      READ_FIX_TIMEOUT_MS,
+      null,
+    );
+    if (loc) return toFix(loc);
+    if (typeof Location.getLastKnownPositionAsync === "function") {
+      const last = await withTimeout<Location.LocationObject | null>(
+        Location.getLastKnownPositionAsync({ maxAge: 60_000 }),
+        LAST_KNOWN_TIMEOUT_MS,
+        null,
+      );
+      if (last) return toFix(last);
+    }
+    return null;
   } catch {
     return null;
   }
@@ -755,10 +790,12 @@ export const GeofenceRuntimeService = {
       const pending = await GeofenceRuntimeService.getPendingExit();
       if (pending && pending.siteId !== siteId) await GeofenceRuntimeService.clearPendingExit();
 
-      const already = key === registeredKey && (await Location.hasStartedGeofencingAsync(GEOFENCE_TASK_NAME).catch(() => false));
+      const already =
+        key === registeredKey &&
+        (await withTimeout(Location.hasStartedGeofencingAsync(GEOFENCE_TASK_NAME).catch(() => false), GEOFENCE_NATIVE_TIMEOUT_MS, false));
       if (!already) {
-        await Location.stopGeofencingAsync(GEOFENCE_TASK_NAME).catch(() => {});
-        await Location.startGeofencingAsync(GEOFENCE_TASK_NAME, regions);
+        await withTimeout(Location.stopGeofencingAsync(GEOFENCE_TASK_NAME).catch(() => {}), GEOFENCE_NATIVE_TIMEOUT_MS, undefined);
+        await withTimeout(Location.startGeofencingAsync(GEOFENCE_TASK_NAME, regions), GEOFENCE_NATIVE_TIMEOUT_MS, undefined);
         registeredKey = key;
         LoggingService.log("VERDE", "UBICACION", "INFO", "geocerca iniciada", { sessionId, siteId, radius: regions[0]?.radius, regions: regions.length });
         await appendGeofenceDiag({
@@ -785,8 +822,8 @@ export const GeofenceRuntimeService = {
 
   async stopMonitoring(): Promise<void> {
     try {
-      if (await Location.hasStartedGeofencingAsync(GEOFENCE_TASK_NAME).catch(() => false)) {
-        await Location.stopGeofencingAsync(GEOFENCE_TASK_NAME);
+      if (await withTimeout(Location.hasStartedGeofencingAsync(GEOFENCE_TASK_NAME).catch(() => false), GEOFENCE_NATIVE_TIMEOUT_MS, false)) {
+        await withTimeout(Location.stopGeofencingAsync(GEOFENCE_TASK_NAME), GEOFENCE_NATIVE_TIMEOUT_MS, undefined);
       }
     } catch (error) {
       LoggingService.log("ROJO", "UBICACION", "ERROR", "fallo deteniendo geocerca", serializeError(error));
