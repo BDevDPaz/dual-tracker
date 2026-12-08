@@ -40,6 +40,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "escape-html": "^1.0.3",
     "expo": "~54.0.35",
+    "expo-application": "~7.0.8",
     "expo-background-task": "~1.0.10",
     "expo-battery": "~10.0.8",
     "expo-blur": "~15.0.8",

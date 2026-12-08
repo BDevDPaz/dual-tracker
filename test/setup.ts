@@ -19,6 +19,7 @@ jest.mock("expo-secure-store", () => require("./mocks/expo-secure-store"));
 jest.mock("expo-local-authentication", () => require("./mocks/expo-local-authentication"));
 // Bordes nativos adicionales usados por servicios de runtime/evidencia.
 jest.mock("expo-battery", () => require("./mocks/expo-battery"));
+jest.mock("expo-application", () => require("./mocks/expo-application"));
 jest.mock("expo-device", () => require("./mocks/expo-device"));
 jest.mock("expo-background-task", () => require("./mocks/expo-background-task"));
 jest.mock("expo-sharing", () => require("./mocks/expo-sharing"));
@@ -50,6 +51,7 @@ const RESETTABLE = [
   "expo-secure-store",
   "expo-local-authentication",
   "expo-battery",
+  "expo-application",
   "expo-device",
   "expo-background-task",
   "expo-sharing",
