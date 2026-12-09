@@ -6,7 +6,7 @@ import { PersistenceService } from "../../persistence/PersistenceService";
 import { DEFAULT_COMPANY_POLICY, DEFAULT_PROFILE } from "../../persistence/SettingsService";
 import { HOUR, MONDAY_8AM } from "../../../../test/fixtures/session.fixture";
 import { makeEnter } from "../../../../test/fixtures/spatial.fixture";
-import { mustDispatch, seedWorld } from "../../../../test/helpers";
+import { mustDispatch, seedWorldAuto } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
 import { getWeekEnd, getWeekStart } from "../../../utils/dateUtils";
 
@@ -36,7 +36,7 @@ describe("tWarning", () => {
 describe("PDF — avisos traducidos y escapados", () => {
   test("dossier premium y clásico muestran la etiqueta, escapan HTML y no alteran el statement sellado", async () => {
     await PersistenceService.init();
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     time.set(MONDAY_8AM);
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     await mustDispatch({ type: "ARRIVAL_CONFIRMED", fact: makeEnter({ sessionId: s.id, siteId: siteA, timestampMs: time.now() }) }, "GEOFENCE");

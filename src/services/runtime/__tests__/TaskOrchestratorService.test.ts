@@ -6,7 +6,7 @@ import { DEFAULT_COMPANY_POLICY, SettingsService } from "../../persistence/Setti
 import { TaskOrchestratorService } from "../monitoring/TaskOrchestratorService";
 import { HOUR, MIN } from "../../../../test/fixtures/session.fixture";
 import { SITE_LAT, SITE_LON } from "../../../../test/fixtures/spatial.fixture";
-import { mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";
+import { mustDispatch, seedWorldAuto, startAndArrive } from "../../../../test/helpers";
 import { TaskManagerMock, watchStatusWrites } from "../../../../test/runtimeHarness";
 import { time } from "../../../../test/time";
 
@@ -29,7 +29,7 @@ describe("TaskOrchestratorService", () => {
   });
 
   test("BREADCRUMB en ACTIVA con modo rastro graba migas y no toca el estado", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     await SettingsService.saveCompany({ ...DEFAULT_COMPANY_POLICY, traceMode: "BREADCRUMB" });
     const s = await startAndArrive(siteA);
     const w = watchStatusWrites();
@@ -41,8 +41,8 @@ describe("TaskOrchestratorService", () => {
   });
 
   test("BREADCRUMB en ESPERANDO con Solo geocerca ficha la llegada y no graba rastro", async () => {
-    const { siteA } = await seedWorld();
-    await SettingsService.saveCompany({ ...DEFAULT_COMPANY_POLICY, traceMode: "PERIMETER" });
+    const { siteA } = await seedWorldAuto();
+    await SettingsService.saveCompany({ ...DEFAULT_COMPANY_POLICY, requireStartConfirmationOnArrival: false, traceMode: "PERIMETER" });
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     await TaskManagerMock.__run(BREADCRUMB_TASK_NAME, { locations: [loc()] });
     expect((await PersistenceService.getSession(s.id))?.domainStatus).toBe("ACTIVA");
@@ -50,7 +50,7 @@ describe("TaskOrchestratorService", () => {
   });
 
   test("BREADCRUMB con jornada CERRADA o sin jornada no graba nada", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     await SettingsService.saveCompany({ ...DEFAULT_COMPANY_POLICY, traceMode: "BREADCRUMB" });
     const s = await startAndArrive(siteA);
     time.travel(8 * HOUR);
@@ -60,7 +60,7 @@ describe("TaskOrchestratorService", () => {
   });
 
   test("worker: ejecuta el watchdog (13 h → AUTO_CLOSE) bajo el candado 'worker'", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(13 * HOUR);
     await TaskOrchestratorService.runWorker();

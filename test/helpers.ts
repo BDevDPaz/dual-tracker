@@ -46,6 +46,14 @@ export async function seedWorld(): Promise<{ siteA: number; siteB: number }> {
   return { siteA, siteB };
 }
 
+/** Mundo mínimo operable con llegada automática (requireStartConfirmationOnArrival: false). */
+export async function seedWorldAuto(): Promise<{ siteA: number; siteB: number }> {
+  const sites = await seedWorld();
+  const cur = await SettingsService.load();
+  await SettingsService.saveCompany({ ...cur.company, requireStartConfirmationOnArrival: false });
+  return sites;
+}
+
 
 /** Despacha y exige éxito (falla el test con el código de rechazo). */
 export async function mustDispatch(intent: SessionIntent, origin: Parameters<typeof SessionEngineService.dispatch>[1] = "UI"): Promise<SessionRecord> {

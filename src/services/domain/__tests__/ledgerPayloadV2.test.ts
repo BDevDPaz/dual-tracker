@@ -7,7 +7,7 @@ import { PersistenceService } from "../../persistence/PersistenceService";
 import { IntegrityLedgerService } from "../IntegrityLedgerService";
 import { HOUR } from "../../../../test/fixtures/session.fixture";
 import { makeEnter } from "../../../../test/fixtures/spatial.fixture";
-import { mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";
+import { mustDispatch, seedWorldAuto, startAndArrive } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
 
 const NOTE = "Me retrasé por una cita médica";
@@ -17,7 +17,7 @@ describe("C3 — ledger payload v2", () => {
   afterEach(() => IntegrityLedgerService.setNoteDigester(null));
 
   test("START_DAY con nota, ADD_NOTE y MANUAL_PATCH: sin campo note y con noteDigest; ledgerPayloadVersion = 2", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA, note: NOTE });
     await mustDispatch({ type: "ARRIVAL_CONFIRMED", fact: makeEnter({ sessionId: s.id, siteId: siteA, timestampMs: time.now() }) }, "GEOFENCE");
     time.travel(8 * HOUR);
@@ -42,7 +42,7 @@ describe("C3 — ledger payload v2", () => {
 
   test("sin digester (Jest por defecto) o sin clave: noteDigest null, la nota tampoco se escribe", async () => {
     IntegrityLedgerService.setNoteDigester(null);
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     await mustDispatch({ type: "START_DAY", siteId: siteA, note: NOTE });
     const [e] = await PersistenceService.listLedger({ intent: "START_DAY" });
     const d = JSON.parse(e.payloadJson).data;
@@ -63,7 +63,7 @@ describe("C3 — ledger payload v2", () => {
     // Asiento v1 legado, escrito tal como lo hacía 8df2b9a.
     const payloadJson = canonicalJson({ sessionId: 1, actor: "USER", intent: "ADD_NOTE", fromState: "CERRADA", toState: "CERRADA", reason: "NOTE", timestampMs: 1, integrityClass: "VALID", data: { type: "ADD_NOTE", sessionId: 1, note: "nota v1" } });
     await PersistenceService.insertLedgerEntry({ sessionId: 1, actor: "USER", intent: "ADD_NOTE", fromState: "CERRADA", toState: "CERRADA", reason: "NOTE", timestampMs: 1, integrityClass: "VALID", prevHash: GENESIS_HASH, hash: await chainHash(GENESIS_HASH, payloadJson), payloadJson });
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     await startAndArrive(siteA);
     FieldCryptoService.__resetForTests(); // sin clave en memoria: verify no la necesita
     const v = await IntegrityLedgerService.verify();

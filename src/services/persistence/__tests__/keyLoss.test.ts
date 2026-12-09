@@ -22,7 +22,7 @@ import { bootFieldCrypto } from "../cryptoMigrations";
 import { DEFAULT_COMPANY_POLICY, DEFAULT_PROFILE } from "../SettingsService";
 import { HOUR, MONDAY_8AM } from "../../../../test/fixtures/session.fixture";
 import { makeBreadcrumb, makeEnter } from "../../../../test/fixtures/spatial.fixture";
-import { mustDispatch, seedWorld } from "../../../../test/helpers";
+import { mustDispatch, seedWorldAuto } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
 
 const WEEK = 7 * 24 * HOUR;
@@ -51,7 +51,7 @@ const week = (ms: number) => ({ periodStart: getWeekStart(ms), periodEnd: getWee
 
 describe("C6 — pérdida de clave (§14)", () => {
   test("KEY_MISSING, k2 activo, slot k1 nunca escrito; cerradas conservan clase; statement idéntico; resello reutiliza; pack nuevo v3 con sealWarnings", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const w1 = await workDay(MONDAY_8AM, siteA, "nota semana 1");
     const w2 = await workDay(MONDAY_8AM + WEEK, siteA, "nota semana 2");
     const p1 = week(MONDAY_8AM);
@@ -131,7 +131,7 @@ describe("C6 — pérdida de clave (§14)", () => {
   });
 
   test("sealWarnings entra en packHash y no en contentHash; verify acepta v1, v2 y v3", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     await workDay(MONDAY_8AM, siteA, "nota");
     time.set(MONDAY_8AM + WEEK);
     const r = await EvidencePackService.seal(week(MONDAY_8AM));
@@ -164,7 +164,7 @@ describe("C6 — pérdida de clave (§14)", () => {
   });
 
   test("la jornada ABIERTA afectada pasa a CONFLICT con FIELD_CRYPTO_KEY_LOST (idempotente)", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     time.set(MONDAY_8AM);
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA, note: "abierta con nota" });
     await restoreWithoutKey();
@@ -178,7 +178,7 @@ describe("C6 — pérdida de clave (§14)", () => {
   });
 
   test("jornada abierta sin nota ni rastro de k1 → sin degradar", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     time.set(MONDAY_8AM);
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     await restoreWithoutKey();
@@ -205,7 +205,7 @@ describe("C6 — pérdida de clave (§14)", () => {
   });
 
   test("PDF: la advertencia del sello aparece solo con sealWarnings (microcopy exacta)", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     await workDay(MONDAY_8AM, siteA, "nota");
     time.set(MONDAY_8AM + WEEK);
     const r = await EvidencePackService.seal(week(MONDAY_8AM));

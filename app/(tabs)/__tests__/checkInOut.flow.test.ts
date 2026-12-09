@@ -3,12 +3,12 @@ import { routeIntent } from "../../../src/services/application/intentRouter";
 import { PersistenceService } from "../../../src/services/persistence/PersistenceService";
 import { HOUR } from "../../../test/fixtures/session.fixture";
 import { makeEnter } from "../../../test/fixtures/spatial.fixture";
-import { mustDispatch, seedWorld } from "../../../test/helpers";
+import { mustDispatch, seedWorldAuto } from "../../../test/helpers";
 import { time } from "../../../test/time";
 
 describe("app/(tabs) fichar", () => {
   test("START_DAY deja ESPERANDO, la llegada ACTIVA y CLOSE_DAY cierra", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const started = await routeIntent({ type: "START_DAY", siteId: siteA });
     expect(started.ok).toBe(true);
     const open = await PersistenceService.getOpenSession();

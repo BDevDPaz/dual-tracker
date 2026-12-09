@@ -21,7 +21,7 @@ import { SecurityService } from "../../runtime/security/SecurityService";
 import { EvidencePackService, packHashBody } from "../EvidencePackService";
 import { sha256Hex } from "../HashChain";
 import { signCanonicalBody } from "../packSignature";
-import { HOUR, MIN } from "../../../../test/fixtures/session.fixture";
+import { COMPANY, HOUR, MIN } from "../../../../test/fixtures/session.fixture";
 import { mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
 
@@ -41,6 +41,7 @@ async function loadStore(): Promise<void> {
 /** Una jornada de 14 h con 1 h de almuerzo (13 h netas): hay OT diario y, con caDoubleTime, doble tiempo. */
 async function longWeek() {
   const { siteA } = await seedWorld();
+  await SettingsService.saveCompany({ ...COMPANY, payrollLegalFlags: ORIGINAL.payrollLegalFlags });
   await loadStore();
   await startAndArrive(siteA);
   time.travel(14 * HOUR);

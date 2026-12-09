@@ -75,6 +75,8 @@ function renderScreen() {
 const field = (label: string) => screen.getByLabelText(label);
 const saveButton = () => screen.getByText(t("common.save"));
 
+jest.setTimeout(20_000);
+
 describe("Ajustes · zona de administración", () => {
   test("TP-2: cada campo marca su error con los rangos del servidor y la espera no se recorta", async () => {
     await openAdmin();

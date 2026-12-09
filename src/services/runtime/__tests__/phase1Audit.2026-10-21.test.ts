@@ -16,7 +16,7 @@ import { DEFAULT_COMPANY_POLICY, DEFAULT_PROFILE, SettingsService } from "../../
 import { makeEvidence, makeStatement } from "../../../../test/fixtures/payroll.fixture";
 import { COMPANY, MIN, makeClosedSession, MONDAY_8AM } from "../../../../test/fixtures/session.fixture";
 import { SITE_LAT, SITE_LON, makeEnter } from "../../../../test/fixtures/spatial.fixture";
-import { mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";
+import { mustDispatch, seedWorldAuto, startAndArrive } from "../../../../test/helpers";
 import { LocationMock, TaskManagerMock } from "../../../../test/runtimeHarness";
 import { time } from "../../../../test/time";
 import { GeofenceRuntimeService, geofenceIdentifier } from "../monitoring/GeofenceRuntimeService";
@@ -54,7 +54,7 @@ describe("fase 1 · 21 oct 2026", () => {
   beforeAll(() => TaskOrchestratorService.defineTasks(async () => {}));
 
   test("una lectura simulada no ficha; el registro a mano sí, y el pago sigue VALID", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     const before = await IntegrityLedgerService.listForSession(s.id);
     expect((await IntegrityLedgerService.verify()).valid).toBe(true);
@@ -88,7 +88,7 @@ describe("fase 1 · 21 oct 2026", () => {
   });
 
   test("una muestra simulada dentro del sitio no hace check-in ni se guarda como rastro personal en Solo geocerca", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     await GeofenceRuntimeService.observeSample({ lat: SITE_LAT, lon: SITE_LON, accuracyM: 10, timestampMs: time.now(), mocked: true });
     expect((await PersistenceService.getSession(s.id))?.domainStatus).toBe("ESPERANDO");
@@ -110,7 +110,7 @@ describe("fase 1 · 21 oct 2026", () => {
   });
 
   test("en modo rastro la miga simulada se guarda y no ficha", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     await SettingsService.saveCompany({ ...DEFAULT_COMPANY_POLICY, traceMode: "BREADCRUMB" });
     const result = await TraceRecorderService.ingest(
@@ -138,7 +138,7 @@ describe("fase 1 · 21 oct 2026", () => {
   });
 
   test("60 m en 1 s con ±40 m, el mismo instante a 10 m y 300 m en 5 s con holgura sí entran; 120 km en 5 min no", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const near = await mustDispatch({ type: "START_DAY", siteId: siteA });
     await PersistenceService.setLastFix({
       lat: SITE_LAT + 60 / M_PER_DEG,
@@ -187,7 +187,7 @@ describe("fase 1 · 21 oct 2026", () => {
   });
 
   test("el último fix guarda la hora del GPS y su precisión, no la hora del proceso", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     const at = time.now() - 2_500;
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 12, 0, { timestamp: at });
@@ -197,7 +197,7 @@ describe("fase 1 · 21 oct 2026", () => {
   });
 
   test("si el servicio no corre, el vigilante lo relanza y la jornada sigue igual", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     await touchHeartbeat();
     await runSessionWatchdog();
@@ -219,7 +219,7 @@ describe("fase 1 · 21 oct 2026", () => {
   });
 
   test("tres fallos de arranque quedan en el ledger, avisan y no cierran la jornada", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     const err = new Error("not allowed");
     err.name = "ForegroundServiceStartNotAllowedException";
@@ -243,14 +243,14 @@ describe("fase 1 · 21 oct 2026", () => {
   });
 
   test("sin jornada abierta no se relanza nada", async () => {
-    await seedWorld();
+    await seedWorldAuto();
     await recoverMonitoring("background");
     const rows = await PersistenceService.listLedger();
     expect(rows.some((e) => e.intent === "SERVICE_RECOVERY" || e.intent === "MONITORING_STOPPED_DETECTED")).toBe(false);
   });
 
   test("un hueco de 6 min se anota y no es huérfana; 44 min tampoco; 50 min sí, una sola vez", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     await touchHeartbeat();
     time.travel(6 * MIN);
@@ -286,7 +286,7 @@ describe("fase 1 · 21 oct 2026", () => {
   });
 
   test("Salud avisa la simulación y no bloquea VALIDADA", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 10, 0, { mocked: true });
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: 1, region: region(s.id, siteA) });

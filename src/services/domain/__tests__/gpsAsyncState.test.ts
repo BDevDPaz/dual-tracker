@@ -1,7 +1,7 @@
 import { CompanyPolicy } from "../../../core/contracts";
 import { COMPANY } from "../../../../test/fixtures/session.fixture";
 import { makeEnter, makeExit } from "../../../../test/fixtures/spatial.fixture";
-import { mustDispatch, seedWorld } from "../../../../test/helpers";
+import { mustDispatch, seedWorldAuto } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
 import { IntegrityLedgerService } from "../IntegrityLedgerService";
 import { PayrollEngineService } from "../PayrollEngineService";
@@ -9,11 +9,11 @@ import { SessionEngineService } from "../SessionEngineService";
 import { compareSessionsToLedger } from "../sessionReplay";
 import { PersistenceService } from "../../persistence/PersistenceService";
 
-const POLICY: CompanyPolicy = COMPANY;
+const POLICY: CompanyPolicy = { ...COMPANY, requireStartConfirmationOnArrival: false };
 
 describe("DT-05 — asincronía GPS explícita (bookkeeping.gpsAsync)", () => {
   test("entrada deduplicada, limpieza con fix válido y persistencia sin alterar estado ni integridad", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s0 = await mustDispatch({ type: "START_DAY", siteId: siteA });
     expect(s0.domainStatus).toBe("ESPERANDO");
     expect(s0.bookkeeping.gpsAsync).toBeUndefined();
@@ -74,7 +74,7 @@ describe("DT-05 — asincronía GPS explícita (bookkeeping.gpsAsync)", () => {
   });
 
   test("confirmación manual limpia ARRIVAL_PENDING y no afecta PayrollEngineService ni sessionReplay", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s0 = await mustDispatch({ type: "START_DAY", siteId: siteA });
 
     time.travel(30_000);
@@ -129,7 +129,7 @@ describe("DT-05 — asincronía GPS explícita (bookkeeping.gpsAsync)", () => {
   });
 
   test("EXIT_DETECTED fiable limpia EXIT_PENDING", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s0 = await mustDispatch({ type: "START_DAY", siteId: siteA });
     time.travel(60_000);
     await mustDispatch(

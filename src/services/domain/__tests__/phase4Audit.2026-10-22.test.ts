@@ -13,7 +13,7 @@ import { getWeekEnd, getWeekStart } from "../../../utils/dateUtils";
 import { COMPANY, HOUR, MIN, MONDAY_8AM } from "../../../../test/fixtures/session.fixture";
 import { makeEvidence, makeStatement } from "../../../../test/fixtures/payroll.fixture";
 import { SITE_LAT, SITE_LON } from "../../../../test/fixtures/spatial.fixture";
-import { mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";
+import { mustDispatch, seedWorldAuto, startAndArrive } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
 import { EvidencePackService, computeContentHash, contentOf } from "../../evidence/EvidencePackService";
 import { ReportService } from "../../evidence/ReportService";
@@ -80,7 +80,7 @@ describe("Fase 4 — cobertura, libro y reanudación", () => {
 
   test("un aviso crítico no afirma que Android lo mostró, y el toque sí queda anotado", async () => {
     time.set(MONDAY_8AM);
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const session = await mustDispatch({ type: "START_DAY", siteId: siteA });
     expect(await NotificationService.notifyExitDetected(session.id, time.now())).toBe(true);
     expect(await NotificationService.notifyExitDetected(session.id, time.now())).toBe(true);
@@ -111,7 +111,7 @@ describe("Fase 4 — cobertura, libro y reanudación", () => {
 
   test("el libro reconstruye los minutos; un end_ms alterado es hallazgo y no cambia el pago", async () => {
     time.set(MONDAY_8AM);
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const open = await startAndArrive(siteA);
     const arrival = (await IntegrityLedgerService.listForSession(open.id)).find((row) => row.intent === "NOTIFICATION_POSTED");
     expect(dataOf(arrival!.payloadJson)).toMatchObject({ kind: "ARRIVAL", displayConfirmed: false, channel: "IN_APP" });
@@ -241,7 +241,7 @@ describe("Fase 4 — cobertura, libro y reanudación", () => {
 
   test("la espera de llegada en 0 ficha ya; con espera, la hora es la primera lectura", async () => {
     time.set(MONDAY_8AM);
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const immediate = await mustDispatch({ type: "START_DAY", siteId: siteA });
     await GeofenceRuntimeService.observeSample({ lat: SITE_LAT, lon: SITE_LON, accuracyM: 10, timestampMs: time.now() });
     expect((await PersistenceService.getSession(immediate.id))?.domainStatus).toBe("ACTIVA");
@@ -269,7 +269,7 @@ describe("Fase 4 — cobertura, libro y reanudación", () => {
 
   test("un reinicio con reloj de arranque anota BOOT_RESUME una vez; sin reloj no se inventa", async () => {
     time.set(MONDAY_8AM);
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const session = await mustDispatch({ type: "START_DAY", siteId: siteA });
     await touchHeartbeat();
     time.travel(60_000);
