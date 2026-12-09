@@ -8,7 +8,7 @@ import { PersistenceService } from "../PersistenceService";
 import { __setCoordsVerifyHook, bootFieldCrypto, runCryptoDataMigrations, sweepPlaintext } from "../cryptoMigrations";
 import { KV_KEYS } from "../schema";
 import { HOUR, MONDAY_8AM } from "../../../../test/fixtures/session.fixture";
-import { mustDispatch, seedWorld } from "../../../../test/helpers";
+import { mustDispatch, seedWorldAuto } from "../../../../test/helpers";
 import { makeEnter } from "../../../../test/fixtures/spatial.fixture";
 import { time } from "../../../../test/time";
 
@@ -92,7 +92,7 @@ describe("C4 — migraciones con clave y barrido", () => {
   test("#13 contentHash estable: datos escritos en claro, barrido plain → enc, resello → reutiliza", async () => {
     KeyStore.__setFailure(new Error("sin llavero"));
     time.set(MONDAY_8AM);
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA, note: "nota inicial" });
     await mustDispatch({ type: "ARRIVAL_CONFIRMED", fact: makeEnter({ sessionId: s.id, siteId: siteA, timestampMs: time.now() }) }, "GEOFENCE");
     time.travel(8 * HOUR);

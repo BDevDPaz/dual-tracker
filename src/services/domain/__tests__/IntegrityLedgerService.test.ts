@@ -4,7 +4,7 @@ import { verifyChain } from "../../evidence/HashChain";
 import { PersistenceService } from "../../persistence/PersistenceService";
 import { IntegrityLedgerService } from "../IntegrityLedgerService";
 import { HOUR, MIN, makeClosedSession, MONDAY_8AM } from "../../../../test/fixtures/session.fixture";
-import { mustDispatch, seedSite, seedWorld, startAndArrive } from "../../../../test/helpers";
+import { mustDispatch, seedSite, seedWorldAuto, startAndArrive } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
 
 const draft = (reason: string) => ({
@@ -49,7 +49,7 @@ describe("IntegrityLedgerService", () => {
   });
 
   test("[obligatorio #7] PATCH_SESSION añade asiento MANUAL y conserva AUTO_CHECKIN", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     time.travel(8 * HOUR);
     const closed = await mustDispatch({ type: "CLOSE_DAY", mode: "MANUAL" });
@@ -77,7 +77,7 @@ describe("IntegrityLedgerService", () => {
   });
 
   test("el asiento de hechos espaciales omite lat/lon del payload (minimización)", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     const s = await startAndArrive(siteA);
     const arrival = (await IntegrityLedgerService.listForSession(s.id)).find((e) => e.intent === "ARRIVAL_CONFIRMED")!;
     expect(arrival.payloadJson).not.toMatch(/"lat"|"lon"/);

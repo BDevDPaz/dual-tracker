@@ -12,11 +12,11 @@ import { rollupIntegrity } from "../PayrollEngineService";
 import { SessionEngineService } from "../SessionEngineService";
 import { HOUR, MONDAY_8AM, makeClosedSession } from "../../../../test/fixtures/session.fixture";
 import { makeBreadcrumb, makeEnter } from "../../../../test/fixtures/spatial.fixture";
-import { mustDispatch, seedWorld } from "../../../../test/helpers";
+import { mustDispatch, seedWorldAuto } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
 
 async function workday(note?: string) {
-  const { siteA } = await seedWorld();
+  const { siteA } = await seedWorldAuto();
   const s = await mustDispatch({ type: "START_DAY", siteId: siteA, note: note ?? null });
   await mustDispatch({ type: "ARRIVAL_CONFIRMED", fact: makeEnter({ sessionId: s.id, siteId: siteA, timestampMs: time.now() }) }, "GEOFENCE");
   return { s, siteA };

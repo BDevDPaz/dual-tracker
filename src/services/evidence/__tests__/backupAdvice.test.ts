@@ -10,7 +10,7 @@ import { PersistenceService } from "../../persistence/PersistenceService";
 import { EvidencePackService } from "../EvidencePackService";
 import { HOUR, MONDAY_8AM, makeClosedSession } from "../../../../test/fixtures/session.fixture";
 import { makeEnter } from "../../../../test/fixtures/spatial.fixture";
-import { mustDispatch, seedWorld } from "../../../../test/helpers";
+import { mustDispatch, seedWorldAuto } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
 
 const WEEK = 7 * 24 * HOUR;
@@ -30,7 +30,7 @@ async function sharedEntries() {
 
 describe("C7 — registro de exportación (PACK_SHARED)", () => {
   test("shareEmployee y shareEmployer dejan PACK_SHARED {packId, target} y actualizan Store.packs.sharedIds", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     await workDay(MONDAY_8AM, siteA);
     time.set(MONDAY_8AM + WEEK);
     const r = await EvidencePackService.seal(week(MONDAY_8AM));
@@ -54,7 +54,7 @@ describe("C7 — registro de exportación (PACK_SHARED)", () => {
   });
 
   test("EXPORT_PACK sella si falta y comparte; con pack existente lo reutiliza", async () => {
-    const { siteA } = await seedWorld();
+    const { siteA } = await seedWorldAuto();
     await workDay(MONDAY_8AM, siteA);
     time.set(MONDAY_8AM + WEEK);
     const p = week(MONDAY_8AM);

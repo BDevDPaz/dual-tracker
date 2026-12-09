@@ -6,7 +6,7 @@ import type { SessionRuntimePorts } from "../SessionEngineService";
 import { SessionEngineService } from "../SessionEngineService";
 import { HOUR, MIN } from "../../../../test/fixtures/session.fixture";
 import { makeExit } from "../../../../test/fixtures/spatial.fixture";
-import { acceptDisclosure, mustDispatch, seedWorld, startAndArrive } from "../../../../test/helpers";
+import { acceptDisclosure, mustDispatch, seedWorldAuto, startAndArrive } from "../../../../test/helpers";
 import { time } from "../../../../test/time";
 import { setDeviceUptimeReader } from "../../runtime/health/deviceUptime";
 
@@ -29,7 +29,7 @@ function fakePorts() {
 describe("SessionEngineService", () => {
   let sites: { siteA: number; siteB: number };
   beforeEach(async () => {
-    sites = await seedWorld();
+    sites = await seedWorldAuto();
   });
   afterEach(() => SessionEngineService.setRuntimePorts(null));
 
