@@ -19,6 +19,8 @@ export type SpatialFactType =
 
 export type SpatialSource = "gps" | "network" | "unknown";
 
+export type PrivacyGateState = "AB1331_OFF_DUTY_TELEMETRY_SUSPENDED" | "AB1331_ON_DUTY_ACTIVE";
+
 export interface SpatialFact {
   id?: number;
   sessionId: number;
@@ -40,6 +42,8 @@ export interface SpatialFact {
   mocked?: boolean;
   /** FieldCrypto v1.3 §14: coordenadas ilegibles (kid perdido); lat/lon llegan null. */
   unreadable?: boolean;
+  /** Compuerta AB 1331 (LA 2026–2027): estado de privacidad off-duty. */
+  privacyGateState?: PrivacyGateState;
 }
 
 /**
