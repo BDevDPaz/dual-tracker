@@ -48,6 +48,7 @@ import { FeedbackService } from "../application/FeedbackService";
 import { deviceOffGap } from "../evidence/deviceOffGap";
 import { appendSessionSeal } from "../evidence/sessionSeal";
 import { readDeviceUptimeMs } from "../runtime/health/deviceUptime";
+import { isOffDutyStatus, sanitizeSpatialFactForAb1331 } from "../evidence/ab1331PrivacyGate";
 import { TimeAuthorityService } from "../evidence/TimeAuthorityService";
 import { LoggingService } from "../persistence/LoggingService";
 import { PersistenceService, type WriteReport } from "../persistence/PersistenceService";
@@ -510,7 +511,12 @@ export const SessionEngineService = {
    * de perímetro y de calidad (ENTER/EXIT/DWELL/ACCURACY_DROP/PROVIDER_LOSS)
    * generan asiento; los BREADCRUMB no (se resumen y sellan en EvidencePack).
    */
-  async recordSpatialFact(fact: SpatialFact & { speedMps?: number | null; altitudeM?: number | null; battery?: number | null }): Promise<number> {
+  async recordSpatialFact(rawFact: SpatialFact & { speedMps?: number | null; altitudeM?: number | null; battery?: number | null }): Promise<number> {
+    const sessionForGate = await PersistenceService.getSession(rawFact.sessionId);
+    if (sessionForGate && isOffDutyStatus(sessionForGate.domainStatus) && rawFact.type === "BREADCRUMB") {
+      return 0;
+    }
+    const fact = sessionForGate ? sanitizeSpatialFactForAb1331(rawFact, sessionForGate.domainStatus) : rawFact;
     const report: WriteReport = { degradedFields: [] };
     let blocked = false;
     let coalesced = false;
