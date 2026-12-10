@@ -28,7 +28,7 @@ Si la línea no trae `(RC1)` o el número no es mayor que 3, para. Ese APK no es
 4. Idioma: **I1–I19**.
 5. Visual y teclado: **V1–V20** (fuente 1.0, 1.3 y 2.0, como pide esa lista).
 6. Confiabilidad: **R1–R12**.
-7. PIN, portal, rangos y plano: **T1–T18**.
+7. PIN, portal HTTPS (Labor OS), rangos, plano y AB 1331: **T1–T21**.
 8. Matriz de cifrado: **D1–D15**, con el reparto de la sección siguiente.
 
 Un caso no se da por hecho porque otro lo roce. Si un paso ya salió bien dentro de otro bloque, anótalo como Aprobado y escribe en Notas en qué caso se vio. No dejes la celda vacía.
@@ -43,7 +43,7 @@ Un caso no se da por hecho porque otro lo roce. Si un paso ya salió bien dentro
 | I1–I19 | [IDIOMA.md](IDIOMA.md) | Arranque, pestañas, fechas, avisos, notificación, PDF sellado en español, zona admin. |
 | V1–V20 | [UI_SISTEMA_VISUAL.md](UI_SISTEMA_VISUAL.md) | Ancho, fuente, gestos, cada pantalla y la cadena de foco del teclado. |
 | R1–R12 | [CONFIABILIDAD_TANDA1.md](CONFIABILIDAD_TANDA1.md) | Abandono, sensores, hora de red, firma, retención. |
-| T1–T18 | [TANDA2.md](TANDA2.md) | PIN local y de empleador, clave fijada, portal, rangos de Reportes, plano del rastro, diagnóstico sin secretos. |
+| T1–T21 | [TANDA2.md](TANDA2.md) | PIN local y de empleador, clave fijada, portal, rangos de Reportes, plano del rastro, diagnóstico sin secretos. |
 | D1–D15 | [PRUEBAS_DISPOSITIVO.md](PRUEBAS_DISPOSITIVO.md) | Matriz de cifrado de campos. |
 
 ## Matriz D en esta candidata
@@ -71,7 +71,7 @@ La migración de bases de datos anteriores a Dual Tracker V1.0.0 no se prueba. N
 Se promueve solo si todo esto es cierto en **el mismo** APK real (y, para D11 y D12, en sus builds indicados):
 
 1. La línea de Ajustes, la de Soporte y `versionLine` del diagnóstico son `Versión 1.0.0 (RC1) · build N` en español y `Version 1.0.0 (RC1) · build N` en inglés, con el mismo N > 3.
-2. G1–G7, M1–M8, S1–S16, I1–I19, V1–V20, R1–R12 y T1–T18 están en Aprobado. Un Fallido, un bloqueo o una celda vacía deja la candidata en RC.
+2. G1–G7, M1–M8, S1–S16, I1–I19, V1–V20, R1–R12 y T1–T21 están en Aprobado (incluyendo ingesta `202`/`409` en staging HTTPS de Labor OS y compuerta AB 1331). Un Fallido, un bloqueo o una celda vacía deja la candidata en RC.
 3. D1, D2, D3, D6, D7, D8, D9, D11, D12, D13, D14 y D15 están en Aprobado en la plataforma de la tabla anterior.
 4. Las cuatro limitaciones de arriba se anotaron y se comportaron como están escritas. No hace falta un caso extra para “superarlas”.
 5. iOS sigue sin ejecutar. Eso no impide el paso a final: es decisión del dueño para después de la 1.0.0.
@@ -94,7 +94,7 @@ Al promover, en un cambio posterior (no en esta candidata):
 | I1–I19 | | | |
 | V1–V20 | | | |
 | R1–R12 | | | |
-| T1–T18 | | | |
+| T1–T21 (incl. Labor OS HTTPS y AB 1331) | | | |
 | D1 D2 D3 D6 D7 D8 D9 D13 D14 D15 | | | |
 | D11 (APK D11) | | | |
 | D12 (web) | | | |

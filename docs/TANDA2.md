@@ -2,7 +2,7 @@
 
 Build de desarrollo, sin APK de tienda. Español al empezar. Anota versión, compilación y guía `soporte.v6`.
 
-No hace falta portal real ni clave de mapas. El código de PIN se genera en un ordenador con `printf '%s\n' '……' > /tmp/dt-pin && npx tsx scripts/provision-admin-pin.ts --pin-file /tmp/dt-pin --hours 1` y se pega en el teléfono. El PIN se dice aparte: no está dentro del código. `--pin` avisa: deja el secreto en el historial del shell.
+Para T1–T18 no hace falta portal real ni clave de mapas; para **T19–T21** (Bloque A Pre-RC1) se apunta al entorno staging HTTPS de Labor OS (`/v1/portal/packs:ingest`). El código de PIN se genera en un ordenador con `printf '%s\n' '……' > /tmp/dt-pin && npx tsx scripts/provision-admin-pin.ts --pin-file /tmp/dt-pin --hours 1` y se pega en el teléfono. El PIN se dice aparte: no está dentro del código. `--pin` avisa: deja el secreto en el historial del shell.
 
 | Caso | Pasos | Esperado |
 | --- | --- | --- |
@@ -24,6 +24,9 @@ No hace falta portal real ni clave de mapas. El código de PIN se genera en un o
 | T16 | Soporte, preguntas del PIN, del portal, del rango y del plano. English y otra vez Español. | Las cuatro existen en los dos idiomas y cambian en el acto. La del PIN dice que la primera clave pide la huella que el empleador dio por otro canal. La línea de versión dice `soporte.v6`. |
 | T17 | Comparte el diagnóstico y ábrelo. | No hay dirección del portal, ni coordenadas, ni PIN. Puede decir `unconfigured`, `disabled` o `enabled`. |
 | T18 | Sin desbloquear, pega un código de otra clave (otro archivo, o tras `--rotate`). Luego desbloquea con el PIN actual, pega ese código y bloquea. | Cerrado, se rechaza y el aviso pide desbloquear para cambiar de clave. Abierto, el PIN nuevo entra. Un código de la clave anterior ya no entra. |
+| T19 | En zona admin, activa el portal con URL HTTPS de staging de Labor OS (`/v1/portal/packs:ingest`) y sella una semana. | La cola pasa de `PENDING` a `SYNCED` (`202 Accepted`), Labor OS ejecuta `PrePayrollAuditGate` y devuelve recibo TSA RFC 3161. |
+| T20 | Fuerza reintento idempotente con el mismo `packHash` (`Idempotency-Key`) y luego prueba un sello en modo avión. | El duplicado responde `409 Conflict` y queda `SYNCED` sin duplicar expediente; en modo avión queda en cola con espera exponencial sin pérdida local. |
+| T21 | Con jornada abierta, pasa a `PAUSADA` (almuerzo/descanso) y muévete 5 min antes de reanudar. | Compuerta AB 1331 activa: cero `BREADCRUMB` nuevos durante la pausa y sin coordenadas `lat`/`lon` en hechos de calidad off-duty. |
 
 | Caso | Fecha | Modelo | SO | Build | Resultado | Notas |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -45,3 +48,6 @@ No hace falta portal real ni clave de mapas. El código de PIN se genera en un o
 | T16 | | | | | | |
 | T17 | | | | | | |
 | T18 | | | | | | |
+| T19 | | | | | | |
+| T20 | | | | | | |
+| T21 | | | | | | |
