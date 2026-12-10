@@ -2,8 +2,8 @@
 
 ## 1. Propósito y Alcance
 - **Proyecto:** Dual Tracker (`BDevDPaz/dual-tracker`, paquete `com.bdevdpaz.dualtracker`).
-- **Objetivo actual:** Consolidar `1.0.0-rc.1` (cierre de acta de pruebas en dispositivo `docs/PRUEBAS_RC1.md`, confirmación legal final sobre `DT-04` ya publicado en `docs/privacy.html` y validación visual en claro/oscuro/alto contraste).
-- **Fuera de alcance:** Backend/portal remoto v2.0 (`DT-10`), autoridad externa de tiempo (TSA/RFC 3161) y reglas o flujos fuera del alcance de `1.0.0-rc.1`.
+- **Objetivo actual:** Desbloquear `1.0.0-rc.1` (candidata suspendida para integrar Labor OS) mediante el **Bloque A Pre-RC1** (`docs/INFORME_INTEGRACION_DUAL_TRACKER_LABOR_OS.md` y `docs/GUIA_IMPLEMENTACION_DUAL_TRACKER_LABOR_OS.md`): puente `POST /v1/portal/packs:ingest` con verificación `Ed25519` + `PrePayrollAuditGate` + TSA externa RFC 3161, compuerta AB 1331 off-duty, paridad LA 2026–2027, cierre de acta `docs/PRUEBAS_RC1.md` contra staging HTTPS, confirmación legal `DT-04` (`docs/privacy.html`) y validación visual en claro/oscuro/alto contraste.
+- **Fuera de alcance de `1.0.0-rc.1` (Bloque B / GA `1.0.0`):** Canal granular `/v1/edge/punches:batch`, implementación nativa de `modules/device-integrity` (`Play Integrity` / `App Attest`), worker de renovación RFC 4998 a 90 días, vistas móviles del Portal DLSE y Terraform WORM de producción.
 
 ## 2. Arquitectura y Convenciones Técnicas
 - **Stack principal:** TypeScript, Expo SDK 54 (`expo ~54.0.35`), React Native `0.81.5`, Expo Router, SQLite local en modo `WAL` (`expo-sqlite`), cifrado de campos AES-GCM / firmas Ed25519 (`@noble/ciphers`, `@noble/ed25519`, `@noble/hashes`), Jest (`jest --runInBand --watchman=false`) y EAS Build.
