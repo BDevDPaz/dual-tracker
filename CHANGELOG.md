@@ -242,7 +242,7 @@ Cambios en `main` después de los PRs #1–#12. La candidata 1.0.0-rc.1, abierta
   - `REM-07`: Añadido canal `NOTIFICATION_CHANNELS.DEFAULT_SILENT` (`src/constants/notifications.ts`) y selección dinámica vía `activeAndroidChannelId()` en `NotificationService.ts` según `vibrationEnabled` para Android 8+.
 
 - **REM-01 (Fase 1A): Contacto de emergencia en copias `.dtbackup` entre dispositivos** (2026-12-05, rama `fix/rem01-backup-emergency-contact` sobre `1f8df24`).
-  - `src/services/persistence/backupStore.ts`: `exportBackupData` descifra `emergencyContactSealed` de `KV_KEYS.PROFILE` (usando `"settings.emergencyContact"`) y `replaceAllFromBackup` lo re-cifra con la Master Key del dispositivo destino, evitando pérdida de datos al restaurar en otro teléfono.
+  - `src/services/persistence/backupStore.ts`: `dumpForBackup` descifra `emergencyContactSealed` de `KV_KEYS.PROFILE` (usando `"settings.emergencyContact"`) y `replaceAllFromBackup` lo re-cifra con la Master Key del dispositivo destino, evitando pérdida de datos al restaurar en otro teléfono.
   - `src/services/application/useCases/__tests__/appBackup.test.ts`: test de round-trip con rotación de teléfono/Master Key (`newPhone()`).
 
 - **Solicitud 8, PR 1 (Reportes: D6 + D4 + D5)**, rama `feat/reportes-d6-d4-d5` sobre `main` en `dd2878a09`, #72, fusionada por squash como `3b4b1ac`. Decisiones de Byron del 2026-11-27.
