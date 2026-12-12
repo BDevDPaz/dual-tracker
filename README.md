@@ -246,7 +246,7 @@ TimeAuthority, PayrollEngine (políticas `CA_DAILY8_WEEKLY40_V1` y `LEGACY_DAILY
 
 ## Atajos de demo: qué se hizo con ellos
 
-Ninguno se arrastra en silencio. `src/constants/flags.ts` define `DEMO_MODE = false`, y **no existe ningún atajo activable**:
+Ninguno se arrastra en silencio: **no existe ningún atajo activable** ni bandera de demo en el código:
 
 | Atajo en los dumps | Decisión |
 |---|---|
