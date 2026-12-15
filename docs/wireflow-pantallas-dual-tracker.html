@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wireflow de pantallas conectadas — Dual Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian + Technical Wireflow · Answer-first compact hero · Wireframe SVG 1 (Daily Ops + Modals + Session/Sites) -> Wireframe SVG 2 (Onboarding + Reports + Settings/System) -> Hotspots Tables (2 max) -> Layout Anatomy Split · Space Grotesk + IBM Plex Sans + IBM Plex Mono · Crisp White (#FFFFFF) + Cobalt (#1E40AF / #2563EB) + Teal (#115E59 / #0F766E) · 0px radius · 6 core flows emphasis numeral · Pure-CSS SVG wireframes with <title> tooltips */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #111827;
+  --ink2: #374151;
+  --mute: #4B5563;
+  --hair: #D1D5DB;
+  --accent: #2563EB;
+  --accent-text: #1E40AF;
+  --accent-2: #0F766E;
+  --accent-2-text: #115E59;
+  --pad-x: clamp(24px, 10.4vw, 112px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 68px var(--pad-x) 92px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.grid-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+.measure { max-width: 68ch; }
+
+/* Hero */
+.hero {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  padding-bottom: 36px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hero-copy { grid-column: 1 / 10; }
+
+.hero-stat {
+  grid-column: 10 / -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  text-align: right;
+  border-left: 1px solid var(--hair);
+  padding-left: 24px;
+}
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 4.2vw, 52px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+.deck {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin: 0;
+  max-width: 64ch;
+}
+
+.hero-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+}
+
+.hero-num-cap {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mute);
+  margin-top: 8px;
+  max-width: 24ch;
+}
+
+/* Sections */
+.sec-s {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+}
+
+.sec-first {
+  border-top: none;
+  margin-top: 44px;
+  padding-top: 0;
+}
+
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  max-width: 68ch;
+}
+
+strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-text);
+  padding: 0 2px;
+}
+
+.route {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-2-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Figures & SVG */
+figure {
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.fig-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin-top: 10px;
+}
+
+svg.wire {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+svg.wire .scr {
+  cursor: default;
+  transition: opacity 0.15s ease;
+}
+
+svg.wire:hover .scr { opacity: 0.45; }
+svg.wire .scr:hover { opacity: 1; }
+svg.wire .scr:hover .frame { stroke-width: 2.2; }
+
+/* Asymmetric split */
+.split {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.split-l { grid-column: 1 / 5; }
+.split-r { grid-column: 5 / -1; }
+
+ul.clean {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+ul.clean li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 10px;
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+ul.clean li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Open Tables (max 2) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 12px 10px 0;
+  vertical-align: bottom;
+}
+
+tbody td {
+  border-bottom: 1px solid var(--hair);
+  padding: 12px 12px 12px 0;
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  color: var(--ink);
+  font-weight: 600;
+  min-width: 165px;
+}
+
+/* Pull Quote */
+.quote-band {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding: 28px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+}
+
+blockquote {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  max-width: 50ch;
+}
+
+.quote-sub {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+@media screen and (max-width: 900px) {
+  .hero-copy, .hero-stat, .split-l, .split-r {
+    grid-column: 1 / -1;
+  }
+  .hero-stat {
+    border-left: none;
+    border-top: 1px solid var(--hair);
+    padding-left: 0;
+    padding-top: 16px;
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+  :root { --pad-x: 4mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  *:not(.img-wrap) { overflow: visible !important; }
+  * { white-space: normal !important; }
+  section, .sec, .sec-s { margin-top: 32px !important; }
+  table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+  img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+  pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+  tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child) { break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+  .split { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="grid-page">
+
+  <header class="hero">
+    <div class="hero-copy">
+      <h1>Wireflow de pantallas conectadas: dónde vive cada bloque visual y hacia dónde dispara</h1>
+      <p class="deck">Diagramas esquemáticos (wireframes enlazados) de <strong>Dual Tracker</strong> que muestran la anatomía interna de cada pantalla —cabecera, banners, tarjeta hero, listas y modales— y las conexiones exactas desde cada zona táctil hasta su pantalla destino.</p>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-num">6</div>
+      <div class="hero-num-cap">circuitos de pantallas conectadas: Operación Hoy, Sesión/GPS, Destinos, Reportes, Ajustes y Onboarding/Sistema</div>
+    </div>
+  </header>
+
+  <!-- WIREFLOW 1: OPERACION DIARIA, MODALES, SESION Y DESTINOS -->
+  <section class="sec-s sec-first">
+    <h2>Wireflow 1: Operación en Hoy, Modales, Sesión y Destinos</h2>
+    <p class="measure">La pantalla <strong>Hoy</strong> concentra los tres niveles verticales del usuario: alertas arriba, tarjeta operativa al centro y controles de turno abajo. Tocar un bloque abre un modal superpuesto (<code>TodayModals</code>) o navega a las pantallas de inspección y destinos.</p>
+
+    <figure>
+      <div class="fig-title">Conexiones visuales desde Hoy hacia Modales, Detalle de Sesión, Auditoría/Rastro y Destinos</div>
+      <svg class="wire" viewBox="0 0 720 450" width="100%" role="img" aria-label="Wireflow operativo diario de Dual Tracker">
+        <defs>
+          <marker id="w-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+          </marker>
+          <marker id="w-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+          </marker>
+          <marker id="w-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B5563" />
+          </marker>
+        </defs>
+
+        <!-- Flechas de conexion desde zonas de HOY -->
+        <!-- Banner -> Sistema -->
+        <path d="M 192 92 L 246 60" stroke="#4B5563" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#w-k)" />
+        <!-- Hero -> TodayModals -->
+        <path d="M 192 178 L 246 178" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#w-b)" />
+        <!-- LiveShift / Detalle -> /session/[id] -->
+        <path d="M 192 276 L 246 318" stroke="#0F766E" stroke-width="1.8" fill="none" marker-end="url(#w-t)" />
+        <!-- Destino link -> /sites -->
+        <path d="M 110 388 L 110 416 L 520 416 L 520 388" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#w-k)" />
+
+        <!-- /session/[id] -> /audit & /trace -->
+        <path d="M 432 308 L 486 270" stroke="#0F766E" stroke-width="1.6" fill="none" marker-end="url(#w-t)" />
+        <path d="M 432 346 L 486 346" stroke="#2563EB" stroke-width="1.6" fill="none" marker-end="url(#w-b)" />
+
+        <!-- WIREFRAME 1: HOY (/(tabs)/index) -->
+        <g class="scr">
+          <title>Hoy (/(tabs)/index.tsx): PageHeader + Banners + OperationalHeroCard + LiveShiftPanel + TabBar</title>
+          <rect class="frame" x="16" y="20" width="176" height="368" fill="#FFFFFF" stroke="#111827" stroke-width="1.8" />
+          <!-- Header -->
+          <rect x="26" y="30" width="156" height="28" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2" />
+          <text x="34" y="49" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#111827">Hoy</text>
+          <text x="174" y="49" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">? · ●</text>
+          <!-- Banner -->
+          <rect x="26" y="68" width="156" height="42" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.2" stroke-dasharray="3 2" />
+          <text x="34" y="86" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#111827">Banners alerta</text>
+          <text x="34" y="102" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">Conflicto/Huérfana</text>
+          <!-- Hero Card -->
+          <rect x="26" y="120" width="156" height="106" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
+          <text x="34" y="140" font-family="Space Grotesk, sans-serif" font-size="12.5" font-weight="700" fill="#1E40AF">Hero Card</text>
+          <text x="34" y="158" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Reloj + Sitio</text>
+          <rect x="34" y="170" width="140" height="24" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4" />
+          <text x="104" y="186" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#1E40AF">Botón Primario</text>
+          <text x="104" y="214" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Secundario / Detalle</text>
+          <!-- LiveShiftPanel -->
+          <rect x="26" y="236" width="156" height="104" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4" />
+          <text x="34" y="256" font-family="Space Grotesk, sans-serif" font-size="12.5" font-weight="700" fill="#115E59">Turno Activo</text>
+          <text x="34" y="274" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Mandado · Otro sitio</text>
+          <text x="34" y="292" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Pausa · Nota · 12h</text>
+          <text x="34" y="310" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Ver sesión / Sitio</text>
+          <!-- TabBar -->
+          <rect x="26" y="350" width="156" height="28" fill="#FFFFFF" stroke="#111827" stroke-width="1.2" />
+          <text x="104" y="368" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#111827">Hoy|Hist|Rep|Ajus</text>
+        </g>
+
+        <!-- WIREFRAME 2: SISTEMA (/system/conflict & /health) -->
+        <g class="scr">
+          <title>Sistema (/system/conflict y /system/health): resolución de traslapes y permisos</title>
+          <rect class="frame" x="248" y="20" width="184" height="82" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" />
+          <text x="258" y="42" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#111827">Sistema (/conflict · /health)</text>
+          <text x="258" y="62" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Conservar GPS · Dividir</text>
+          <text x="258" y="82" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Reparar OS · Exportar ledger</text>
+        </g>
+
+        <!-- WIREFRAME 3: TODAY MODALS (TodayModals.tsx) -->
+        <g class="scr">
+          <title>TodayModals.tsx: 6 modales superpuestos sobre Hoy</title>
+          <rect class="frame" x="248" y="122" width="184" height="114" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
+          <text x="258" y="144" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#1E40AF">Modales de Hoy (6)</text>
+          <text x="258" y="164" font-family="IBM Plex Mono, monospace" font-size="12" fill="#374151">SETUP · SETUP_TRANSIT</text>
+          <text x="258" y="182" font-family="IBM Plex Mono, monospace" font-size="12" fill="#374151">PAUSE_KIND · NOTE</text>
+          <text x="258" y="200" font-family="IBM Plex Mono, monospace" font-size="12" fill="#374151">LUNCH · EXTEND · TRUST</text>
+          <text x="258" y="220" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Confirmar o cancelar acción</text>
+        </g>
+
+        <!-- WIREFRAME 4: DETALLE SESION (/session/[id]) -->
+        <g class="scr">
+          <title>/session/[id].tsx: edición, borrado con PIN, notas y accesos a auditoría/rastro</title>
+          <rect class="frame" x="248" y="256" width="184" height="132" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" />
+          <text x="258" y="278" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#115E59">Sesión (/session/[id])</text>
+          <text x="258" y="298" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Resumen horas y tarifa</text>
+          <text x="258" y="318" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Editar · Borrar (PIN)</text>
+          <text x="258" y="338" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Agregar nota cifrada</text>
+          <rect x="258" y="350" width="164" height="24" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.2" />
+          <text x="340" y="366" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#115E59">Ver auditoría · Ver rastro</text>
+        </g>
+
+        <!-- WIREFRAME 5: AUDIT & TRACE -->
+        <g class="scr">
+          <title>/session/[id]/audit y /session/[id]/trace</title>
+          <rect class="frame" x="488" y="214" width="216" height="82" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4" />
+          <text x="498" y="236" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#115E59">Auditoría (/audit)</text>
+          <text x="498" y="256" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Bitácora inmutable de eventos</text>
+          <text x="498" y="276" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">← PageHeader back()</text>
+        </g>
+
+        <g class="scr">
+          <title>/session/[id]/trace: plano GPS interactivo por capas</title>
+          <rect class="frame" x="488" y="306" width="216" height="82" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4" />
+          <text x="498" y="328" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#1E40AF">Rastro GPS (/trace)</text>
+          <text x="498" y="348" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">TracePlane + toggles capas</text>
+          <text x="498" y="368" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">← PageHeader back()</text>
+        </g>
+
+        <!-- WIREFRAME 6: DESTINOS (/sites) -->
+        <g class="scr">
+          <title>/sites, /sites/new y /sites/[id]: alta, fijar punto GPS y radio</title>
+          <rect class="frame" x="488" y="20" width="216" height="172" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" />
+          <text x="498" y="42" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#111827">Destinos (/sites/*)</text>
+          <text x="498" y="64" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">/sites: lista + Nuevo sitio</text>
+          <text x="498" y="84" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">/sites/new: GPS o sin punto</text>
+          <text x="498" y="106" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E40AF">/sites/[id]: Estoy aquí</text>
+          <text x="498" y="126" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Radio · Historial visitas</text>
+          <text x="498" y="148" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Archivar (si sin turno activo)</text>
+          <text x="498" y="172" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">Visitas → /session/[id]</text>
+        </g>
+      </svg>
+      <figcaption>Wireflow 1: anatomía de <code>Hoy</code> y sus salidas hacia modales, resolución de sistema, expediente de sesión y gestión de sitios.</figcaption>
+    </figure>
+  </section>
+
+  <!-- WIREFLOW 2: REPORTES, HISTORIAL, AJUSTES Y SOPORTE -->
+  <section class="sec-s">
+    <h2>Wireflow 2: Historial, Reportes sellados, Ajustes y Soporte</h2>
+    <p class="measure">Las otras tres pestañas de la barra inferior conectan con las pantallas de consolidación semanal, expedientes verificables, configuración protegida por PIN/biometría y el centro de ayuda con modo práctica.</p>
+
+    <figure>
+      <div class="fig-title">Conexiones visuales desde Historial, Reportes y Ajustes hacia Periodos, Packs, Soporte y Legal</div>
+      <svg class="wire" viewBox="0 0 720 400" width="100%" role="img" aria-label="Wireflow de Historial, Reportes y Ajustes">
+        <defs>
+          <marker id="w2-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+          </marker>
+          <marker id="w2-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+          </marker>
+          <marker id="w2-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B5563" />
+          </marker>
+        </defs>
+
+        <!-- Conexiones -->
+        <path d="M 192 86 L 254 86" stroke="#0F766E" stroke-width="1.6" fill="none" marker-end="url(#w2-t)" />
+        <path d="M 192 224 L 254 196" stroke="#0F766E" stroke-width="1.8" fill="none" marker-end="url(#w2-t)" />
+        <path d="M 442 150 L 494 150" stroke="#0F766E" stroke-width="1.8" fill="none" marker-end="url(#w2-t)" />
+        <path d="M 442 92 L 494 128" stroke="#2563EB" stroke-width="1.5" fill="none" marker-end="url(#w2-b)" />
+
+        <path d="M 192 332 L 254 332" stroke="#111827" stroke-width="1.6" fill="none" marker-end="url(#w2-k)" />
+        <path d="M 442 332 L 494 332" stroke="#2563EB" stroke-width="1.6" fill="none" marker-end="url(#w2-b)" />
+
+        <!-- Columna izquierda: 3 Tabs -->
+        <g class="scr">
+          <title>/history: selector semanal, filtros SegmentedControl, filas y resumen</title>
+          <rect class="frame" x="16" y="20" width="176" height="120" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="26" y="42" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">Historial (/history)</text>
+          <text x="26" y="62" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Semana &lt; &gt; · Filtros</text>
+          <text x="26" y="82" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Filas → /session/[id]</text>
+          <text x="26" y="102" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#115E59">Resumen → /[periodId]</text>
+          <text x="26" y="122" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">Info → VmacSheet</text>
+        </g>
+
+        <g class="scr">
+          <title>/reports: sellar semana, exportar PDF/CSV, compartir y reemitir</title>
+          <rect class="frame" x="16" y="156" width="176" height="122" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" />
+          <text x="26" y="178" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">Reportes (/reports)</text>
+          <text x="26" y="198" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Sellar semana (SEAL_PACK)</text>
+          <text x="26" y="218" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Exportar PDF / CSV / Pack</text>
+          <text x="26" y="238" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Compartir Empl. / Patrón</text>
+          <text x="26" y="258" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">Reemitir · Cargar más</text>
+        </g>
+
+        <g class="scr">
+          <title>/settings: rol trabajador, copias, consentimiento y Zona Admin</title>
+          <rect class="frame" x="16" y="294" width="176" height="86" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="26" y="316" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">Ajustes (/settings)</text>
+          <text x="26" y="336" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Rol · Tema · Idioma</text>
+          <text x="26" y="356" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Backup · Admin PIN</text>
+        </g>
+
+        <!-- Columna central: Periodo y Subpaneles de Ajustes -->
+        <g class="scr">
+          <title>/report/[periodId]: cálculo consolidado semanal con enlaces a auditoría</title>
+          <rect class="frame" x="256" y="20" width="186" height="106" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5" />
+          <text x="266" y="42" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#115E59">Periodo (/[periodId])</text>
+          <text x="266" y="62" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Desglose horas y pagos</text>
+          <text x="266" y="82" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E40AF">Línea → /session/[id]/audit</text>
+          <text x="266" y="102" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Sellar / Exportar / Conflicto</text>
+        </g>
+
+        <g class="scr">
+          <title>ShareNotLatestModal y enlace a /settings desde Reportes</title>
+          <rect class="frame" x="256" y="142" width="186" height="102" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.5" />
+          <text x="266" y="164" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#111827">Puente Reportes</text>
+          <text x="266" y="184" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">ShareNotLatestModal</text>
+          <text x="266" y="204" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Ajuste tarifa → /settings</text>
+          <text x="266" y="224" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">Conflicto → /conflict</text>
+        </g>
+
+        <g class="scr">
+          <title>Subpaneles en Ajustes: WorkerMonitoring, Backup, Consent, AdminZone</title>
+          <rect class="frame" x="256" y="264" width="186" height="116" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" />
+          <text x="266" y="286" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#111827">Paneles en Ajustes</text>
+          <text x="266" y="306" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Backup (6 acciones)</text>
+          <text x="266" y="326" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Admin PIN / Biometría</text>
+          <text x="266" y="346" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">OT · Calendario · CA</text>
+          <text x="266" y="366" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">Retirar consent. → /</text>
+        </g>
+
+        <!-- Columna derecha: Pack y Soporte/Legal -->
+        <g class="scr">
+          <title>/report/pack/[packId]: expediente sellado con verificación criptográfica</title>
+          <rect class="frame" x="496" y="88" width="208" height="122" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" />
+          <text x="506" y="110" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#115E59">Expediente (/pack/[packId])</text>
+          <text x="506" y="130" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Toggles: annexLedger / EnterExit</text>
+          <text x="506" y="150" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E40AF">Verificar expediente (runVerify)</text>
+          <text x="506" y="170" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Reemitir · Compartir OS</text>
+          <text x="506" y="190" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">Volver a /[periodId]</text>
+        </g>
+
+        <g class="scr">
+          <title>/support/* y /legal/*: guías, modo práctica aislado y avisos legales</title>
+          <rect class="frame" x="496" y="264" width="208" height="116" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
+          <text x="506" y="286" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#1E40AF">Soporte y Legal</text>
+          <text x="506" y="306" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">/support → /guide/[id]</text>
+          <text x="506" y="326" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">/support/practice (17 ctrls)</text>
+          <text x="506" y="346" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">/legal/disclosure · /retention</text>
+          <text x="506" y="366" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">Linking web · mailto:</text>
+        </g>
+      </svg>
+      <figcaption>Wireflow 2: conexión entre las pestañas <code>Historial</code>, <code>Reportes</code> y <code>Ajustes</code> hacia expedientes sellados, soporte y documentos legales.</figcaption>
+    </figure>
+  </section>
+
+  <!-- TABLA DE HOTSPOTS -->
+  <section class="sec-s">
+    <h2>Zonas táctiles (hotspots) y contratos de enlace entre pantallas</h2>
+    <p class="measure">Cada conexión del wireflow transfiere un parámetro o dispara una precondición antes de abrir la vista destino.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Zona en Wireframe origen</th>
+            <th>Pantalla destino o modal</th>
+            <th>Dato transferido / Precondición</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Banner rojo o ámbar en <strong>Hoy</strong> / <strong>Historial</strong></td>
+            <td><span class="route">/system/conflict</span> o <span class="route">/system/health</span></td>
+            <td>Prioriza el conflicto activo o diagnóstico de permisos/ledger antes de operar.</td>
+          </tr>
+          <tr>
+            <td>Botón primario de <code>OperationalHeroCard</code></td>
+            <td><code>TodayModals</code> (<code>SETUP</code>, <code>LUNCH</code>, <code>EXTEND</code>)</td>
+            <td>Depende del estado en <code>SessionState</code>; si no hay sitios, redirige a <span class="route">/sites/new</span>.</td>
+          </tr>
+          <tr>
+            <td>Acción <em>Ver sesión</em> o fila en <strong>Historial</strong></td>
+            <td><span class="route">/session/[id]</span></td>
+            <td>Pasa <code>id</code> de la jornada seleccionada para inspección, edición o borrado.</td>
+          </tr>
+          <tr>
+            <td>Botones <em>Auditoría</em> / <em>Rastro</em> en <strong>Sesión</strong></td>
+            <td><span class="route">/session/[id]/audit</span> · <span class="route">/trace</span></td>
+            <td>Conserva el mismo <code>id</code> y permite regresar con <code>PageHeader</code> (<code>back()</code>).</td>
+          </tr>
+          <tr>
+            <td><em>Sellar semana</em> o fila de expediente en <strong>Reportes</strong></td>
+            <td><span class="route">/report/pack/[packId]?sealed=1</span></td>
+            <td>Pasa el <code>packId</code> recién creado o seleccionado; muestra confirmación de sellado.</td>
+          </tr>
+          <tr>
+            <td><em>Resumen semanal</em> / <em>Vista previa</em></td>
+            <td><span class="route">/report/[periodId]</span></td>
+            <td>Calcula el <code>periodId</code> de la semana visible y enlaza a auditorías individuales.</td>
+          </tr>
+          <tr>
+            <td>Icono <code>?</code> en <code>HelpButton</code> (cualquier pantalla)</td>
+            <td><span class="route">/support/guide/[id]</span></td>
+            <td>Envía el identificador de la pantalla actual para abrir la guía contextual exacta.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ANATOMIA COMPARTIDA -->
+  <section class="sec-s">
+    <div class="split">
+      <div class="split-l">
+        <h2>Anatomía consistente en todas las pantallas</h2>
+        <p>Las 28 pantallas reutilizan los mismos bloques estructurales para que el usuario reconozca al instante dónde mirar alertas, dónde actuar y cómo regresar.</p>
+      </div>
+      <div class="split-r">
+        <ul class="clean">
+          <li><strong>Cabecera superior (<code>PageHeader</code>)</strong>: título a la izquierda, indicador de salud del sistema y botón de ayuda contextual <code>?</code> a la derecha; botón Atrás automático en rutas secundarias.</li>
+          <li><strong>Zona de alertas prioritarias</strong>: reservada al inicio del scroll para conflictos, permisos revocados o sesiones huérfanas que requieren atención inmediata.</li>
+          <li><strong>Área de acción principal</strong>: tarjeta operativa en <strong>Hoy</strong>, listas filtrables en <strong>Historial</strong>/<strong>Destinos</strong> o controles agrupados en <strong>Ajustes</strong>.</li>
+          <li><strong>Modales de confirmación</strong>: toda acción destructiva o irreversible (cancelar día, archivar sitio, borrar sesión, retirar consentimiento, mover punto GPS existente) intercepta el toque con un modal explícito.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote-band">
+    <blockquote>Cada pantalla sigue la misma gramática visual: cabecera con salud y ayuda arriba, alertas críticas debajo, acción principal al centro y confirmación explícita ante cambios irreversibles.</blockquote>
+    <div class="quote-sub">Wireflow verificado sobre los componentes de <code>app/</code> y <code>src/components/</code> en <code>dual-tracker</code>.</div>
+  </section>
+
+</main>
+</body>
+</html>

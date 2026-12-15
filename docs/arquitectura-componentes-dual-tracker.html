@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura de componentes — Dual Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian + Component Architecture · Answer-first compact hero · 4-Layer Dependency SVG -> Unidirectional Rule Split -> 9 Families Table -> Critical Screen Composition Table -> Core/Services 3-col Strip · Space Grotesk + IBM Plex Sans + IBM Plex Mono · Crisp White (#FFFFFF) + Cobalt (#1E40AF / #2563EB) + Teal (#115E59 / #0F766E) · 0px radius · 77 components emphasis numeral · Pure-CSS SVG architecture diagram with <title> tooltips */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #111827;
+  --ink2: #374151;
+  --mute: #4B5563;
+  --hair: #D1D5DB;
+  --accent: #2563EB;
+  --accent-text: #1E40AF;
+  --accent-2: #0F766E;
+  --accent-2-text: #115E59;
+  --pad-x: clamp(24px, 10.4vw, 112px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 68px var(--pad-x) 92px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.grid-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+.measure { max-width: 68ch; }
+
+/* Hero */
+.hero {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  padding-bottom: 36px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hero-copy { grid-column: 1 / 10; }
+
+.hero-stat {
+  grid-column: 10 / -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  text-align: right;
+  border-left: 1px solid var(--hair);
+  padding-left: 24px;
+}
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 4.2vw, 52px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+.deck {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin: 0;
+  max-width: 64ch;
+}
+
+.hero-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+}
+
+.hero-num-cap {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mute);
+  margin-top: 8px;
+  max-width: 24ch;
+}
+
+/* Sections */
+.sec-s {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+}
+
+.sec-first {
+  border-top: none;
+  margin-top: 44px;
+  padding-top: 0;
+}
+
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  max-width: 68ch;
+}
+
+strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-text);
+  padding: 0 2px;
+}
+
+.fam {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-2-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Figures & SVG */
+figure {
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.fig-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin-top: 10px;
+}
+
+svg.arch {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+svg.arch .box {
+  cursor: default;
+  transition: opacity 0.15s ease;
+}
+
+svg.arch:hover .box { opacity: 0.45; }
+svg.arch .box:hover { opacity: 1; }
+svg.arch .box:hover rect { stroke-width: 2.2; }
+
+/* Asymmetric split */
+.split {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.split-l { grid-column: 1 / 5; }
+.split-r { grid-column: 5 / -1; }
+
+/* Strip */
+.strip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
+  margin-top: 20px;
+}
+
+.strip-col {
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+
+ul.clean {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+ul.clean li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 10px;
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+ul.clean li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Open Tables (max 2) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 12px 10px 0;
+  vertical-align: bottom;
+}
+
+tbody td {
+  border-bottom: 1px solid var(--hair);
+  padding: 12px 12px 12px 0;
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  color: var(--ink);
+  font-weight: 600;
+  min-width: 150px;
+}
+
+tbody td.num {
+  white-space: nowrap;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+}
+
+/* Pull Quote */
+.quote-band {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding: 28px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+}
+
+blockquote {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  max-width: 50ch;
+}
+
+.quote-sub {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+@media screen and (max-width: 900px) {
+  .hero-copy, .hero-stat, .split-l, .split-r {
+    grid-column: 1 / -1;
+  }
+  .hero-stat {
+    border-left: none;
+    border-top: 1px solid var(--hair);
+    padding-left: 0;
+    padding-top: 16px;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .strip-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+  :root { --pad-x: 4mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  *:not(.img-wrap) { overflow: visible !important; }
+  * { white-space: normal !important; }
+  section, .sec, .sec-s { margin-top: 32px !important; }
+  table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+  img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+  pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+  tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child) { break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+  .strip-3, .split { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="grid-page">
+
+  <header class="hero">
+    <div class="hero-copy">
+      <h1>77 componentes en 9 familias separan la navegación, los bloques de negocio y el diseño puro</h1>
+      <p class="deck">Arquitectura de componentes y grafo de relaciones de <strong>Dual Tracker</strong> extraídos de <code>src/components/</code>, <code>app/</code> y <code>src/services/</code>. Explica cómo se ensamblan las pantallas sin acoplar la capa visual con la lógica criptográfica ni la persistencia.</p>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-num">77</div>
+      <div class="hero-num-cap">componentes activos en <code>src/components/</code> agrupados en 9 familias y 4 capas de dependencia</div>
+    </div>
+  </header>
+
+  <!-- DIAGRAMA DE ARQUITECTURA DE 4 CAPAS -->
+  <section class="sec-s sec-first">
+    <h2>Modelo de 4 capas y relaciones de dependencia</h2>
+    <p class="measure">Las dependencias fluyen siempre hacia abajo: las pantallas de <code>app/</code> ensamblan bloques de dominio y modales; estos consumen primitivas de <code>ui/</code> y despachan acciones al contexto y servicios de dominio.</p>
+
+    <figure>
+      <div class="fig-title">Jerarquía de composición desde las rutas de Expo Router hasta el motor de dominio</div>
+      <svg class="arch" viewBox="0 0 720 420" width="100%" role="img" aria-label="Arquitectura de componentes en 4 capas">
+        <defs>
+          <marker id="a-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+          </marker>
+          <marker id="a-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+          </marker>
+          <marker id="a-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B5563" />
+          </marker>
+        </defs>
+
+        <!-- Flechas Capa 1 -> Capa 2 -->
+        <path d="M 240 76 L 130 120" stroke="#2563EB" stroke-width="1.6" fill="none" marker-end="url(#a-b)" />
+        <path d="M 360 76 L 360 120" stroke="#2563EB" stroke-width="1.6" fill="none" marker-end="url(#a-b)" />
+        <path d="M 480 76 L 590 120" stroke="#0F766E" stroke-width="1.5" fill="none" marker-end="url(#a-t)" />
+
+        <!-- Flechas Capa 2 -> Capa 3 (ui + brand + feedback) -->
+        <path d="M 130 186 L 230 232" stroke="#0F766E" stroke-width="1.6" fill="none" marker-end="url(#a-t)" />
+        <path d="M 360 186 L 360 232" stroke="#0F766E" stroke-width="1.6" fill="none" marker-end="url(#a-t)" />
+        <path d="M 590 186 L 490 232" stroke="#4B5563" stroke-width="1.4" fill="none" marker-end="url(#a-k)" />
+
+        <!-- Flecha Capa 2 -> Capa 4 (context/services) -->
+        <path d="M 130 186 L 130 338 L 168 338" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#a-b)" />
+        <path d="M 360 296 L 360 322" stroke="#4B5563" stroke-width="1.5" fill="none" marker-end="url(#a-k)" />
+
+        <!-- CAPA 1: PANTALLAS (app/) -->
+        <g class="box">
+          <title>Capa 1: 28 pantallas y 9 layouts en app/</title>
+          <rect x="20" y="20" width="680" height="56" fill="#FFFFFF" stroke="#111827" stroke-width="1.8" />
+          <text x="360" y="43" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14.5" font-weight="700" fill="#111827">Capa 1 · Pantallas y Rutas (app/ · 38 archivos)</text>
+          <text x="360" y="62" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">(boot) · (onboarding) · (tabs) · session · report · sites · system · support · legal</text>
+        </g>
+
+        <!-- CAPA 2: BLOQUES, MODALES Y MODULOS DE DOMINIO -->
+        <g class="box">
+          <title>src/components/blocks/ (15 componentes compuestos)</title>
+          <rect x="20" y="122" width="220" height="64" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
+          <text x="130" y="146" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#1E40AF">blocks/ (15)</text>
+          <text x="130" y="165" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">TodayModals · AdminZonePanel</text>
+          <text x="130" y="180" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">BackupSection · OrphanReview</text>
+        </g>
+
+        <g class="box">
+          <title>src/components/modals/ (9) + support/ (5)</title>
+          <rect x="256" y="122" width="208" height="64" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
+          <text x="360" y="146" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#1E40AF">modals/ (9) · support/ (5)</text>
+          <text x="360" y="165" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">DailySetup · Lunch · EditSession</text>
+          <text x="360" y="180" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">HelpButton · Walkthrough · Tips</text>
+        </g>
+
+        <g class="box">
+          <title>Especializados: legal/ (2), sites/ (1), trace/ (1)</title>
+          <rect x="480" y="122" width="220" height="64" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5" />
+          <text x="590" y="146" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">legal · sites · trace (4)</text>
+          <text x="590" y="165" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">ConsentActions · Disclosure</text>
+          <text x="590" y="180" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">SiteRadiusField · TracePlane</text>
+        </g>
+
+        <!-- CAPA 3: PRIMITIVAS UI, MARCA Y FEEDBACK -->
+        <g class="box">
+          <title>ui/ (38), brand/ (4) y feedback/ (2): sistema de diseño base</title>
+          <rect x="20" y="234" width="680" height="62" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" />
+          <text x="360" y="258" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#115E59">Capa 3 · Sistema de Diseño Base: ui/ (38) · brand/ (4) · feedback/ (2)</text>
+          <text x="360" y="278" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#374151">PageHeader · Button · ModalShell · OperationalHeroCard · LiveShiftPanel · ErrorBoundary</text>
+        </g>
+
+        <!-- CAPA 4: CONTEXTO, SERVICIOS Y CORE -->
+        <g class="box">
+          <title>Capa 4: context/, services/, core/ e i18n/</title>
+          <rect x="170" y="324" width="530" height="62" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="435" y="348" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#111827">Capa 4 · Estado y Motor: context/ · services/ · core/ · i18n/</text>
+          <text x="435" y="368" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">SessionEngineService · SQLite/Ledger · Cifrado · Geocercas · ES/EN</text>
+        </g>
+      </svg>
+      <figcaption>Relación entre capas en <code>dual-tracker</code>. Ningún componente de Capa 3 (<code>ui/</code>) conoce rutas ni base de datos; solo recibe props y callbacks.</figcaption>
+    </figure>
+  </section>
+
+  <!-- REGLA UNIDIRECCIONAL -->
+  <section class="sec-s">
+    <div class="split">
+      <div class="split-l">
+        <h2>Regla de dependencia unidireccional</h2>
+        <p>El diseño del repositorio separa estrictamente <strong>qué se muestra</strong> de <strong>qué regla de negocio aplica</strong>, permitiendo auditar y testear 194 suites sin montar toda la navegación.</p>
+      </div>
+      <div class="split-r">
+        <ul class="clean">
+          <li><strong>Raíz única de resiliencia</strong>: <code>app/_layout.tsx</code> envuelve toda la aplicación en <code>ErrorBoundary</code> y <code>FeedbackBridge</code> (<code>src/components/feedback/</code>) para capturar fallos de renderizado y mostrar toasts/avisos globales.</li>
+          <li><strong>Composición en <code>blocks/</code></strong>: componentes como <code>TodayModals</code> o <code>AdminZonePanel</code> agrupan múltiples modales o formularios complejos para que las pantallas de <code>app/</code> se mantengan declarativas y legibles.</li>
+          <li><strong>Aislamiento de <code>ui/</code></strong>: los 38 archivos de <code>src/components/ui/</code> son reutilizados en 25 pantallas y también por <code>blocks/</code> y <code>modals/</code>, aplicando tokens de tema y contraste centralizados (validados por <code>npm run audit:theme</code>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABLA 1: LAS 9 FAMILIAS DE COMPONENTES -->
+  <section class="sec-s">
+    <h2>Inventario de las 9 familias en <code>src/components/</code></h2>
+    <p class="measure">Cada subcarpeta responde a un nivel de responsabilidad distinto dentro de la interfaz.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Familia</th>
+            <th>Archivos</th>
+            <th>Componentes principales</th>
+            <th>Rol y quién los consume</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="fam">ui/</span></td>
+            <td class="num">38</td>
+            <td><code>PageHeader</code>, <code>Button</code>, <code>Card</code>, <code>ModalShell</code>, <code>OperationalHeroCard</code>, <code>LiveShiftPanel</code>, <code>SegmentedControl</code>, <code>VmacSheet</code></td>
+            <td>Primitivas visuales, contenedores de scroll y widgets de tarjeta. Importados por 25 pantallas y todas las familias de Capa 2.</td>
+          </tr>
+          <tr>
+            <td><span class="fam">blocks/</span></td>
+            <td class="num">15</td>
+            <td><code>TodayModals</code>, <code>AdminZonePanel</code>, <code>AdminCalendarBlock</code>, <code>BackupSection</code>, <code>WorkerMonitoringSection</code>, <code>OrphanReviewCard</code></td>
+            <td>Secciones completas con lógica de formulario o estado. Importados por 13 pantallas principales (tabs, sistema, reportes).</td>
+          </tr>
+          <tr>
+            <td><span class="fam">modals/</span></td>
+            <td class="num">9</td>
+            <td><code>DailySetupModal</code>, <code>LunchModal</code>, <code>PauseKindModal</code>, <code>AddNoteModal</code>, <code>ExitDetectionModal</code>, <code>ConfirmActionModal</code>, <code>EditSessionModal</code>, <code>DeleteSessionModal</code>, <code>ShareNotLatestModal</code></td>
+            <td>Diálogos con validación y confirmación explícita. Consumidos por <code>TodayModals</code> y directamente por <code>reports</code>, <code>session/[id]</code>, <code>sites/[id]</code> y <code>conflict</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="fam">support/</span></td>
+            <td class="num">5</td>
+            <td><code>HelpButton</code>, <code>ScreenTips</code>, <code>Walkthrough</code>, <code>LanguageSwitch</code>, <code>ThemeSwitch</code></td>
+            <td>Ayuda contextual, recorridos y selectores de preferencia. <code>HelpButton</code> aparece en 15 pantallas; <code>ScreenTips</code> en 6.</td>
+          </tr>
+          <tr>
+            <td><span class="fam">brand/</span></td>
+            <td class="num">4</td>
+            <td><code>BrandMark</code>, <code>BrandHeaderTitle</code>, <code>ArrivalMark</code>, <code>PinClockMark</code></td>
+            <td>Identidad gráfica SVG e insignias de marca usadas en cabeceras, onboarding y pantallas de arranque.</td>
+          </tr>
+          <tr>
+            <td><span class="fam">feedback/</span></td>
+            <td class="num">2</td>
+            <td><code>ErrorBoundary</code>, <code>FeedbackBridge</code></td>
+            <td>Protección ante excepciones de React y puente global de notificaciones; montados una sola vez en <code>app/_layout.tsx</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="fam">legal/</span></td>
+            <td class="num">2</td>
+            <td><code>DisclosureContent</code>, <code>ConsentActions</code></td>
+            <td>Texto legal estructurado y acciones de consentimiento/retiro. Usados en <code>/legal/disclosure</code>, <code>/legal/retention</code> y onboarding.</td>
+          </tr>
+          <tr>
+            <td><span class="fam">sites/</span></td>
+            <td class="num">1</td>
+            <td><code>SiteRadiusField</code></td>
+            <td>Control especializado de radio de geocerca compartido entre <code>/sites/new</code> y <code>/sites/[id]</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="fam">trace/</span></td>
+            <td class="num">1</td>
+            <td><code>TracePlane</code></td>
+            <td>Plano visual interactivo de puntos GPS, geocercas y transiciones montado exclusivamente en <code>/session/[id]/trace</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TABLA 2: COMPOSICION EN PANTALLAS CRITICAS -->
+  <section class="sec-s">
+    <h2>Composición de las pantallas críticas</h2>
+    <p class="measure">Las cuatro pantallas más densas delegan su complejidad en bloques dedicados para evitar archivos monolíticos.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pantalla</th>
+            <th>Bloques (<code>blocks/</code>)</th>
+            <th>Modales (<code>modals/</code>)</th>
+            <th>Primitivas clave (<code>ui/</code> y <code>support/</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Hoy</strong> (<code>/(tabs)/index</code>)</td>
+            <td><code>OrphanReviewCard</code>, <code>ScreenStatusBanner</code>, <code>TodayModals</code></td>
+            <td><code>DailySetupModal</code>, <code>LunchModal</code>, <code>PauseKindModal</code>, <code>AddNoteModal</code>, <code>ExitDetectionModal</code>, <code>ConfirmActionModal</code></td>
+            <td><code>PageHeader</code>, <code>OperationalHeroCard</code>, <code>LiveShiftPanel</code>, <code>DailySummaryBlock</code>, <code>HelpButton</code>, <code>ScreenTips</code></td>
+          </tr>
+          <tr>
+            <td><strong>Ajustes</strong> (<code>/(tabs)/settings</code>)</td>
+            <td><code>WorkerMonitoringSection</code>, <code>BackupSection</code>, <code>AdminZonePanel</code>, <code>AdminCalendarBlock</code></td>
+            <td><code>ConfirmActionModal</code> (confirmar reglas California o retiro)</td>
+            <td><code>SettingsGroup</code>, <code>SettingsRow</code>, <code>SegmentedControl</code>, <code>ThemeSwitch</code>, <code>LanguageSwitch</code>, <code>ConsentActions</code></td>
+          </tr>
+          <tr>
+            <td><strong>Reportes</strong> (<code>/(tabs)/reports</code>)</td>
+            <td><code>PayrollReportActions</code>, <code>ScreenStatusBanner</code></td>
+            <td><code>ShareNotLatestModal</code></td>
+            <td><code>ExportStatusCard</code>, <code>DocumentPreviewWidget</code>, <code>IntegrityBadge</code>, <code>SealAnimation</code>, <code>VmacSheet</code></td>
+          </tr>
+          <tr>
+            <td><strong>Detalle de sesión</strong> (<code>/session/[id]</code>)</td>
+            <td><code>OrphanReviewCard</code>, <code>SessionAuditView</code></td>
+            <td><code>EditSessionModal</code>, <code>DeleteSessionModal</code>, <code>AddNoteModal</code></td>
+            <td><code>PageHeader</code>, <code>SessionTimeline</code>, <code>AlertCenter</code>, <code>VmacSheet</code>, <code>IntegrityBadge</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- MODULOS TRANSVERSALES -->
+  <section class="sec-s">
+    <h2>Soporte transversal en <code>src/</code></h2>
+    <p class="measure">Fuera de <code>components/</code>, la carpeta <code>src/</code> aporta la infraestructura que alimenta a toda la interfaz.</p>
+
+    <div class="strip-3">
+      <div class="strip-col">
+        <h3>Estado y Contexto</h3>
+        <ul class="clean">
+          <li><code>src/context/</code> expone el estado vivo de la sesión, ajustes y alertas hacia cualquier pantalla o bloque.</li>
+          <li><code>src/navigation/</code> centraliza helpers de enrutamiento seguro y cálculo de rutas iniciales.</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Dominio y Servicios</h3>
+        <ul class="clean">
+          <li><code>src/core/</code> define contratos estrictos (<code>SessionState</code>, intents, tipos de pack y geocercas).</li>
+          <li><code>src/services/</code> ejecuta <code>SessionEngineService</code>, SQLite/ledger, criptografía y exportación PDF/CSV.</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Internacionalización y Guías</h3>
+        <ul class="clean">
+          <li><code>src/i18n/</code> provee diccionarios completos <code>es.ts</code> y <code>en.ts</code> sin textos quemados.</li>
+          <li><code>src/support/</code> y <code>src/onboarding/</code> almacenan pasos de walkthroughs, FAQs y progreso inicial.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote-band">
+    <blockquote>Separar <code>ui/</code> de <code>blocks/</code> y <code>services/</code> permite cambiar cualquier pantalla o regla salarial sin romper la consistencia visual ni la trazabilidad.</blockquote>
+    <div class="quote-sub">Arquitectura verificada sobre 77 archivos en <code>src/components/</code> y 11 módulos en <code>src/</code>.</div>
+  </section>
+
+</main>
+</body>
+</html>

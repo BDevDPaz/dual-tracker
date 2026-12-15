@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arquitectura Funcional y Navegación por Módulo — Dual Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian + Functional Module Architecture · Answer-first compact hero · 7-Module Functional & Navigation SVG -> Modules Matrix Table -> Services & Core Table -> Cross-Module Connectors 3-col Strip · Space Grotesk + IBM Plex Sans + IBM Plex Mono · Crisp White (#FFFFFF) + Cobalt (#1E40AF / #2563EB) + Teal (#115E59 / #0F766E) · 0px radius · 7 functional modules emphasis numeral · Pure-CSS SVG module map with <title> tooltips */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #111827;
+  --ink2: #374151;
+  --mute: #4B5563;
+  --hair: #D1D5DB;
+  --accent: #2563EB;
+  --accent-text: #1E40AF;
+  --accent-2: #0F766E;
+  --accent-2-text: #115E59;
+  --pad-x: clamp(24px, 10.4vw, 112px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 68px var(--pad-x) 92px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.grid-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+.measure { max-width: 68ch; }
+
+/* Hero */
+.hero {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  padding-bottom: 36px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hero-copy { grid-column: 1 / 10; }
+
+.hero-stat {
+  grid-column: 10 / -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  text-align: right;
+  border-left: 1px solid var(--hair);
+  padding-left: 24px;
+}
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 4.2vw, 52px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+.deck {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin: 0;
+  max-width: 64ch;
+}
+
+.hero-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+}
+
+.hero-num-cap {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mute);
+  margin-top: 8px;
+  max-width: 24ch;
+}
+
+/* Sections */
+.sec-s {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+}
+
+.sec-first {
+  border-top: none;
+  margin-top: 44px;
+  padding-top: 0;
+}
+
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  max-width: 68ch;
+}
+
+strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-text);
+  padding: 0 2px;
+}
+
+.mod {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Figures & SVG */
+figure {
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.fig-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin-top: 10px;
+}
+
+svg.func {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+svg.func .mnode {
+  cursor: default;
+  transition: opacity 0.15s ease;
+}
+
+svg.func:hover .mnode { opacity: 0.45; }
+svg.func .mnode:hover { opacity: 1; }
+svg.func .mnode:hover rect { stroke-width: 2.2; }
+
+/* Strip */
+.strip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
+  margin-top: 20px;
+}
+
+.strip-col {
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+
+ul.clean {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+ul.clean li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 10px;
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+ul.clean li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Open Tables (max 2) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 12px 10px 0;
+  vertical-align: bottom;
+}
+
+tbody td {
+  border-bottom: 1px solid var(--hair);
+  padding: 12px 12px 12px 0;
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  color: var(--ink);
+  font-weight: 600;
+  min-width: 170px;
+}
+
+/* Pull Quote */
+.quote-band {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding: 28px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+}
+
+blockquote {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  max-width: 50ch;
+}
+
+.quote-sub {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+@media screen and (max-width: 900px) {
+  .hero-copy, .hero-stat {
+    grid-column: 1 / -1;
+  }
+  .hero-stat {
+    border-left: none;
+    border-top: 1px solid var(--hair);
+    padding-left: 0;
+    padding-top: 16px;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .strip-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+  :root { --pad-x: 4mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  *:not(.img-wrap) { overflow: visible !important; }
+  * { white-space: normal !important; }
+  section, .sec, .sec-s { margin-top: 32px !important; }
+  table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+  img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+  pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+  tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child) { break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+  .strip-3 { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="grid-page">
+
+  <header class="hero">
+    <div class="hero-copy">
+      <h1>Siete módulos funcionales articulan las 28 pantallas, 77 componentes y 5 motores de servicio</h1>
+      <p class="deck">Mapa unificado de arquitectura funcional y navegación por módulo de <strong>Dual Tracker</strong>: vincula cada capacidad de negocio (alta, fichaje, auditoría, geocercas, sellado, gobierno y resiliencia) con sus pantallas exactas en <code>app/</code> y sus motores en <code>src/services/</code> y <code>src/core/</code>.</p>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-num">7</div>
+      <div class="hero-num-cap">módulos funcionales integrados sobre 5 capas de servicio y 6 dominios de estado en <code>src/core/</code></div>
+    </div>
+  </header>
+
+  <!-- MAPA VISUAL DE MODULOS FUNCIONALES -->
+  <section class="sec-s sec-first">
+    <h2>Mapa funcional y puentes de navegación entre módulos</h2>
+    <p class="measure">Cada módulo agrupa un conjunto acotado de pantallas y un motor dedicado, pero se comunica con los demás mediante puentes de navegación explícitos cuando cambia la etapa del ciclo laboral.</p>
+
+    <figure>
+      <div class="fig-title">Los 7 módulos funcionales de Dual Tracker, su motor de respaldo y sus rutas de enlace</div>
+      <svg class="func" viewBox="0 0 720 430" width="100%" role="img" aria-label="Mapa de arquitectura funcional por módulo">
+        <defs>
+          <marker id="f-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+          </marker>
+          <marker id="f-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+          </marker>
+          <marker id="f-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B5563" />
+          </marker>
+        </defs>
+
+        <!-- Conexiones entre modulos -->
+        <!-- M1 -> M2 -->
+        <path d="M 224 62 L 254 62" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#f-b)" />
+        <!-- M2 -> M4 (Destinos) -->
+        <path d="M 464 62 L 494 62" stroke="#4B5563" stroke-width="1.5" fill="none" marker-end="url(#f-k)" />
+        <!-- M2 -> M3 (Historial/Sesion) -->
+        <path d="M 359 104 L 359 138" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#f-b)" />
+        <!-- M3 -> M5 (Reportes) -->
+        <path d="M 464 182 L 494 182" stroke="#0F766E" stroke-width="1.8" fill="none" marker-end="url(#f-t)" />
+        <!-- M5 -> M6 (Ajustes tarifa) -->
+        <path d="M 599 224 L 599 258 L 226 258 L 226 286" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#f-k)" />
+        <!-- M6 -> M1 (Retiro consentimiento) -->
+        <path d="M 120 286 L 120 106" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#f-k)" />
+        <!-- M6 -> M4 (Destinos) -->
+        <path d="M 332 328 L 690 328 L 690 106" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#f-k)" />
+        <!-- M2/M3/M6 -> M7 (Resiliencia transversal) -->
+        <path d="M 254 182 L 226 182" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#f-t)" />
+        <path d="M 332 328 L 378 328" stroke="#0F766E" stroke-width="1.5" fill="none" marker-end="url(#f-t)" />
+
+        <!-- M1: Boot & Onboarding -->
+        <g class="mnode">
+          <title>M1: Arranque y Alta Inicial</title>
+          <rect x="16" y="20" width="208" height="84" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="26" y="42" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">1. Arranque y Alta</text>
+          <text x="26" y="61" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">hydrating · (onboarding)</text>
+          <text x="26" y="80" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Motor: boot.ts · initialRoute</text>
+          <text x="26" y="96" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E40AF">Sale a: Hoy (replace)</text>
+        </g>
+
+        <!-- M2: Operacion Diaria -->
+        <g class="mnode">
+          <title>M2: Operación Diaria y Control de Jornada</title>
+          <rect x="256" y="20" width="208" height="84" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" />
+          <text x="266" y="42" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#1E40AF">2. Operación Diaria</text>
+          <text x="266" y="61" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/(tabs)/index · TodayModals</text>
+          <text x="266" y="80" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Motor: SessionEngineService</text>
+          <text x="266" y="96" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E40AF">8 estados · 6 modales</text>
+        </g>
+
+        <!-- M4: Destinos y Geocercas -->
+        <g class="mnode">
+          <title>M4: Destinos y Geocercas</title>
+          <rect x="496" y="20" width="208" height="84" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" />
+          <text x="506" y="42" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">4. Destinos y Geocercas</text>
+          <text x="506" y="61" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/sites · /new · /[id]</text>
+          <text x="506" y="80" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Motor: runtime · SiteRadius</text>
+          <text x="506" y="96" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Visitas → /session/[id]</text>
+        </g>
+
+        <!-- M3: Historial, Auditoria y Rastro -->
+        <g class="mnode">
+          <title>M3: Historial, Auditoría y Rastro GPS</title>
+          <rect x="256" y="140" width="208" height="84" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" />
+          <text x="266" y="162" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">3. Historial y Auditoría</text>
+          <text x="266" y="181" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/history · /session/[id]/*</text>
+          <text x="266" y="200" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Motor: locationTrust · evidence</text>
+          <text x="266" y="216" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#115E59">/audit · /trace (TracePlane)</text>
+        </g>
+
+        <!-- M5: Nomina, Reportes y Sellado -->
+        <g class="mnode">
+          <title>M5: Nómina, Reportes y Sellado Criptográfico</title>
+          <rect x="496" y="140" width="208" height="84" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" />
+          <text x="506" y="162" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">5. Reportes y Sellado</text>
+          <text x="506" y="181" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/reports · /[periodId] · /[packId]</text>
+          <text x="506" y="200" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Motor: evidence (PDF/CSV/Pack)</text>
+          <text x="506" y="216" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#115E59">Verificación y reemisión</text>
+        </g>
+
+        <!-- M6: Configuracion, Backups y Admin -->
+        <g class="mnode">
+          <title>M6: Configuración, Backups y Zona Administrativa</title>
+          <rect x="16" y="288" width="316" height="84" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="26" y="310" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">6. Gobierno, Ajustes y Backups</text>
+          <text x="26" y="329" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/settings · AdminZonePanel · BackupSection</text>
+          <text x="26" y="348" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Motor: persistence (cifrado, PIN, biometría, i18n)</text>
+          <text x="26" y="364" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Puentes a: /sites · /health · /support · /legal</text>
+        </g>
+
+        <!-- M7: Resiliencia, Soporte y Legal -->
+        <g class="mnode">
+          <title>M7: Sistema, Soporte, Modo Práctica y Legal</title>
+          <rect x="380" y="288" width="290" height="84" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5" />
+          <text x="390" y="310" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">7. Resiliencia, Soporte y Legal</text>
+          <text x="390" y="329" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/system/* · /support/* · /legal/*</text>
+          <text x="390" y="348" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Motor: healthPolicy · conflictDefer · practice</text>
+          <text x="390" y="364" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#115E59">Acceso transversal vía ? y banners</text>
+        </g>
+      </svg>
+      <figcaption>Arquitectura funcional por módulo en <code>dual-tracker</code>. Las flechas continuas marcan el flujo operativo natural; las discontinuas indican desvíos de configuración, recuperación o retiro.</figcaption>
+    </figure>
+  </section>
+
+  <!-- TABLA 1: MATRIZ POR MODULO FUNCIONAL -->
+  <section class="sec-s">
+    <h2>Matriz de módulos funcionales y su navegación</h2>
+    <p class="measure">Resumen operativo de los 7 módulos: qué problema resuelve cada uno, qué pantallas abarca y hacia qué módulos vecinos navega.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Módulo funcional</th>
+            <th>Pantallas (<code>app/</code>)</th>
+            <th>Bloques y componentes clave</th>
+            <th>Navegación de entrada / salida</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="mod">1. Arranque y Alta</span></td>
+            <td><code>/(boot)/hydrating</code>, <code>(onboarding)/*</code>, <code>+not-found</code></td>
+            <td><code>PermissionsStep</code>, <code>DisclosureContent</code>, <code>ConsentActions</code>, <code>ThemeSwitch</code>, <code>LanguageSwitch</code></td>
+            <td>Entrada al abrir la app; sale con <code>replace("/")</code> al módulo de Operación Diaria o regresa si se retira el consentimiento.</td>
+          </tr>
+          <tr>
+            <td><span class="mod">2. Operación Diaria</span></td>
+            <td><code>/(tabs)/index</code> (Hoy)</td>
+            <td><code>OperationalHeroCard</code>, <code>LiveShiftPanel</code>, <code>TodayModals</code>, <code>OrphanReviewCard</code>, <code>DailySummaryBlock</code></td>
+            <td>Centro de la barra inferior; enlaza a <code>/session/[id]</code>, <code>/sites/*</code>, <code>/system/conflict</code> y <code>/system/health</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="mod">3. Historial y Auditoría</span></td>
+            <td><code>/history</code>, <code>/session/[id]</code>, <code>/audit</code>, <code>/trace</code></td>
+            <td><code>SessionListItem</code>, <code>SessionTimeline</code>, <code>SessionAuditView</code>, <code>TracePlane</code>, <code>EditSessionModal</code>, <code>DeleteSessionModal</code></td>
+            <td>Desde Tab 2 o Hoy; permite abrir auditoría/rastro y enlaza a <code>/report/[periodId]</code> o <code>/system/conflict</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="mod">4. Destinos y Geocercas</span></td>
+            <td><code>/sites</code>, <code>/sites/new</code>, <code>/sites/[id]</code></td>
+            <td><code>SiteRadiusField</code>, <code>ConfirmActionModal</code>, lista de visitas recientes</td>
+            <td>Desde Hoy (sin sitios / sin GPS) o Ajustes; las visitas registradas abren <code>/session/[id]</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="mod">5. Reportes y Sellado</span></td>
+            <td><code>/reports</code>, <code>/report/[periodId]</code>, <code>/report/pack/[packId]</code></td>
+            <td><code>PayrollReportActions</code>, <code>PeriodAuditSection</code>, <code>ExportStatusCard</code>, <code>SealAnimation</code>, <code>ShareNotLatestModal</code></td>
+            <td>Desde Tab 3 o resumen en Historial; enlaza a <code>/session/[id]/audit</code>, <code>/system/conflict</code> y <code>/settings</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="mod">6. Gobierno y Ajustes</span></td>
+            <td><code>/(tabs)/settings</code></td>
+            <td><code>WorkerMonitoringSection</code>, <code>BackupSection</code>, <code>AdminZonePanel</code>, <code>AdminCalendarBlock</code>, <code>ConsentActions</code></td>
+            <td>Desde Tab 4 o enlace de tarifa en Reportes; distribuye hacia <code>/sites</code>, <code>/system/health</code>, <code>/support</code> y <code>/legal/*</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="mod">7. Resiliencia, Soporte y Legal</span></td>
+            <td><code>/system/health</code>, <code>/conflict</code>, <code>/support/*</code>, <code>/legal/*</code></td>
+            <td><code>HealthRow</code>, <code>PermissionGuidancePanel</code>, <code>Walkthrough</code>, <code>ScreenTips</code>, <code>HelpButton</code></td>
+            <td>Transversal vía banners o icono <code>?</code>; retorna a la pantalla origen con <code>router.back()</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TABLA 2: MOTORES EN SRC/SERVICES Y SRC/CORE -->
+  <section class="sec-s">
+    <h2>Motores de negocio en <code>src/services/</code> y <code>src/core/</code></h2>
+    <p class="measure">La lógica compartida se reparte en cinco capas de servicio y seis subcarpetas de núcleo para que las pantallas nunca dupliquen reglas salariales ni criptográficas.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Capa / Carpeta</th>
+            <th>Responsabilidad funcional</th>
+            <th>Módulos que la consumen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>src/services/domain/</code></td>
+            <td>Ejecuta <code>SessionEngineService</code>, máquina de 8 estados, reglas de horas extra, pausas, traslados y bloqueos de certificación.</td>
+            <td>Operación Diaria, Historial, Conflictos y Modo Práctica.</td>
+          </tr>
+          <tr>
+            <td><code>src/services/evidence/</code></td>
+            <td>Calcula períodos de nómina, genera PDF/CSV, sella expedientes inmutables (<code>SEAL_PACK</code>) y verifica integridad.</td>
+            <td>Reportes y Sellado, Historial y Auditoría.</td>
+          </tr>
+          <tr>
+            <td><code>src/services/persistence/</code></td>
+            <td>Almacenamiento SQLite, ledger append-only, cifrado de campos sensibles, PIN/biometría admin y copias de seguridad.</td>
+            <td>Arranque, Gobierno y Ajustes, Salud del sistema.</td>
+          </tr>
+          <tr>
+            <td><code>src/services/runtime/</code></td>
+            <td>Integración con GPS, geocercas en segundo plano, notificaciones y apertura de ajustes del sistema operativo.</td>
+            <td>Operación Diaria, Destinos, Onboarding (permisos) y Salud.</td>
+          </tr>
+          <tr>
+            <td><code>src/services/application/</code></td>
+            <td>Orquestación de casos de uso y despacho unificado de intents desde la UI hacia dominio y persistencia.</td>
+            <td>Todos los módulos interactivos vía contexto.</td>
+          </tr>
+          <tr>
+            <td><code>src/core/</code></td>
+            <td>Contratos estrictos (<code>contracts/</code>), selectores (<code>selectors/</code>), store reactivo, políticas de salud (<code>healthPolicy.ts</code>) y confianza GPS (<code>locationTrust.ts</code>).</td>
+            <td>Toda la aplicación (Capa 1, Capa 2 y Capa 4).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CONECTORES TRANSVERSALES -->
+  <section class="sec-s">
+    <h2>Tres conectores transversales unen los 7 módulos</h2>
+    <p class="measure">Más allá de las rutas por módulo, tres mecanismos mantienen sincronizada la experiencia sin importar en qué pantalla se encuentre el trabajador.</p>
+
+    <div class="strip-3">
+      <div class="strip-col">
+        <h3>Cabecera universal (<code>PageHeader</code>)</h3>
+        <ul class="clean">
+          <li>Inyecta el indicador de salud hacia <code>/system/health</code> y el botón <code>?</code> hacia <code>/support/guide/[id]</code> en casi todas las pantallas.</li>
+          <li>Garantiza retorno consistente con <code>router.back()</code> en cualquier ruta secundaria.</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Banners de prioridad (<code>ScreenStatusBanner</code>)</h3>
+        <ul class="clean">
+          <li>Propagan alertas críticas (conflictos, huérfanas, permisos revocados) hacia Hoy, Historial y Reportes.</li>
+          <li>Permiten saltar directo al módulo de resolución sin navegar manualmente por menús.</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Despacho único de intents</h3>
+        <ul class="clean">
+          <li>Cada acción pasa por <code>SessionEngineService.dispatch</code> o acciones tipadas en <code>application/</code>.</li>
+          <li>Si una regla de negocio o guardia de estado rechaza la transición, la UI informa sin corromper el historial.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote-band">
+    <blockquote>Cada módulo es autónomo en su dominio —arranque, turno, auditoría, geocercas, sellado, gobierno y resiliencia— pero comparte un único bus de intents y tres conectores transversales.</blockquote>
+    <div class="quote-sub">Arquitectura funcional verificada en <code>app/</code>, <code>src/components/</code>, <code>src/core/</code> y <code>src/services/</code>.</div>
+  </section>
+
+</main>
+</body>
+</html>

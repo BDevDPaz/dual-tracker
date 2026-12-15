@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Navigation Map &amp; Sitemap — Dual Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian + Technical Sitemap · Answer-first compact hero · Hierarchical Tree SVG -> Layouts Split -> Primary Routes Table -> Secondary Stacks Table -> Routing Rules 3-col Strip · Space Grotesk + IBM Plex Sans + IBM Plex Mono · Crisp White (#FFFFFF) + Cobalt (#1E40AF / #2563EB) + Teal (#115E59 / #0F766E) · 0px radius · 38 app/ files emphasis numeral · Pure-CSS SVG sitemap with <title> tooltips */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #111827;
+  --ink2: #374151;
+  --mute: #4B5563;
+  --hair: #D1D5DB;
+  --accent: #2563EB;
+  --accent-text: #1E40AF;
+  --accent-2: #0F766E;
+  --accent-2-text: #115E59;
+  --pad-x: clamp(24px, 10.4vw, 112px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 68px var(--pad-x) 92px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.grid-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+.measure { max-width: 68ch; }
+
+/* Hero */
+.hero {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  padding-bottom: 36px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hero-copy { grid-column: 1 / 10; }
+
+.hero-stat {
+  grid-column: 10 / -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  text-align: right;
+  border-left: 1px solid var(--hair);
+  padding-left: 24px;
+}
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 4.2vw, 52px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+.deck {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin: 0;
+  max-width: 64ch;
+}
+
+.hero-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+}
+
+.hero-num-cap {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mute);
+  margin-top: 8px;
+  max-width: 24ch;
+}
+
+/* Sections */
+.sec-s {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+}
+
+.sec-first {
+  border-top: none;
+  margin-top: 44px;
+  padding-top: 0;
+}
+
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  max-width: 68ch;
+}
+
+strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-text);
+  padding: 0 2px;
+}
+
+.route {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-2-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.file {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  color: var(--mute);
+}
+
+/* Figures & SVG */
+figure {
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.fig-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin-top: 10px;
+}
+
+svg.sitemap {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+svg.sitemap .grp {
+  cursor: default;
+  transition: opacity 0.15s ease;
+}
+
+svg.sitemap:hover .grp { opacity: 0.45; }
+svg.sitemap .grp:hover { opacity: 1; }
+svg.sitemap .grp:hover rect { stroke-width: 2.2; }
+
+/* Asymmetric split */
+.split {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.split-l { grid-column: 1 / 5; }
+.split-r { grid-column: 5 / -1; }
+
+/* Strip */
+.strip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
+  margin-top: 20px;
+}
+
+.strip-col {
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+
+ul.clean {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+ul.clean li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 10px;
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+ul.clean li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Open Tables (max 2) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 12px 10px 0;
+  vertical-align: bottom;
+}
+
+tbody td {
+  border-bottom: 1px solid var(--hair);
+  padding: 12px 12px 12px 0;
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  color: var(--ink);
+  font-weight: 600;
+  min-width: 170px;
+}
+
+/* Pull Quote */
+.quote-band {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding: 28px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+}
+
+blockquote {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  max-width: 50ch;
+}
+
+.quote-sub {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+@media screen and (max-width: 900px) {
+  .hero-copy, .hero-stat, .split-l, .split-r {
+    grid-column: 1 / -1;
+  }
+  .hero-stat {
+    border-left: none;
+    border-top: 1px solid var(--hair);
+    padding-left: 0;
+    padding-top: 16px;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .strip-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+  :root { --pad-x: 4mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  *:not(.img-wrap) { overflow: visible !important; }
+  * { white-space: normal !important; }
+  section, .sec, .sec-s { margin-top: 32px !important; }
+  table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+  img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+  pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+  tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child) { break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+  .strip-3, .split { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="grid-page">
+
+  <header class="hero">
+    <div class="hero-copy">
+      <h1>El Sitemap de Dual Tracker organiza 28 pantallas en 9 layouts de Expo Router</h1>
+      <p class="deck">Mapa de navegación completo extraído de la carpeta <code>app/</code>. Detalla la jerarquía de grupos, layouts protectores, rutas estáticas y dinámicas (<code>[id]</code>, <code>[periodId]</code>, <code>[packId]</code>), así como el patrón de historial (<code>push</code> vs. <code>replace</code>) en cada salto.</p>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-num">38</div>
+      <div class="hero-num-cap">archivos en <code>app/</code>: 28 pantallas navegables, 9 archivos <code>_layout.tsx</code> y 1 raíz <code>+html.tsx</code></div>
+    </div>
+  </header>
+
+  <!-- SITEMAP VISUAL SVG -->
+  <section class="sec-s sec-first">
+    <h2>Árbol jerárquico de rutas en Expo Router</h2>
+    <p class="measure">La jerarquía parte de <code>app/_layout.tsx</code>, que envuelve toda la aplicación con proveedores de tema, idioma y estado, y ramifica hacia cuatro grupos principales: Arranque (<code>(boot)</code>), Alta (<code>(onboarding)</code>), Pestañas (<code>(tabs)</code>) y los seis Stacks secundarios.</p>
+
+    <figure>
+      <div class="fig-title">Sitemap completo de Dual Tracker por grupo de rutas y nivel de profundidad</div>
+      <svg class="sitemap" viewBox="0 0 720 440" width="100%" role="img" aria-label="Sitemap jerárquico de Dual Tracker">
+        <!-- Tronco vertical izquierdo y ramas -->
+        <line x1="88" y1="68" x2="88" y2="386" stroke="#D1D5DB" stroke-width="1.6" />
+        <line x1="88" y1="120" x2="176" y2="120" stroke="#4B5563" stroke-width="1.4" />
+        <line x1="88" y1="194" x2="176" y2="194" stroke="#2563EB" stroke-width="1.6" />
+        <line x1="88" y1="318" x2="176" y2="318" stroke="#0F766E" stroke-width="1.6" />
+
+        <!-- Rama hacia Nivel 2 de Stacks -->
+        <line x1="398" y1="120" x2="432" y2="120" stroke="#D1D5DB" stroke-width="1.4" />
+        <line x1="432" y1="56" x2="432" y2="404" stroke="#D1D5DB" stroke-width="1.5" />
+        <line x1="432" y1="56" x2="462" y2="56" stroke="#2563EB" stroke-width="1.5" />
+        <line x1="432" y1="124" x2="462" y2="124" stroke="#0F766E" stroke-width="1.5" />
+        <line x1="432" y1="192" x2="462" y2="192" stroke="#111827" stroke-width="1.5" />
+        <line x1="432" y1="260" x2="462" y2="260" stroke="#0F766E" stroke-width="1.5" />
+        <line x1="432" y1="328" x2="462" y2="328" stroke="#111827" stroke-width="1.5" />
+        <line x1="432" y1="396" x2="462" y2="396" stroke="#4B5563" stroke-width="1.5" />
+
+        <!-- Nivel 0: Raiz -->
+        <g class="grp">
+          <title>app/_layout.tsx, app/index.tsx, app/+html.tsx y app/+not-found.tsx</title>
+          <rect x="16" y="20" width="210" height="48" fill="#FFFFFF" stroke="#111827" stroke-width="1.8" />
+          <text x="28" y="41" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#111827">Raíz (app/_layout.tsx)</text>
+          <text x="28" y="58" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/ · +html · +not-found</text>
+        </g>
+
+        <!-- Nivel 1A: Boot -->
+        <g class="grp">
+          <title>app/(boot)/_layout.tsx y hydrating.tsx</title>
+          <rect x="176" y="94" width="222" height="52" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.5" />
+          <text x="188" y="116" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">Grupo (boot)</text>
+          <text x="188" y="134" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/(boot)/hydrating</text>
+        </g>
+
+        <!-- Nivel 1B: Onboarding -->
+        <g class="grp">
+          <title>app/(onboarding)/*: 5 pasos secuenciales de alta inicial</title>
+          <rect x="176" y="162" width="222" height="106" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
+          <text x="188" y="184" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#1E40AF">Grupo (onboarding) · 5 rutas</text>
+          <text x="188" y="204" font-family="IBM Plex Mono, monospace" font-size="12" fill="#374151">/welcome → /disclosure</text>
+          <text x="188" y="222" font-family="IBM Plex Mono, monospace" font-size="12" fill="#374151">/permissions → /profile</text>
+          <text x="188" y="240" font-family="IBM Plex Mono, monospace" font-size="12" fill="#374151">/ready → replace("/")</text>
+        </g>
+
+        <!-- Nivel 1C: Tabs -->
+        <g class="grp">
+          <title>app/(tabs)/_layout.tsx: 4 pestañas principales con barra inferior</title>
+          <rect x="176" y="284" width="222" height="122" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" />
+          <text x="188" y="306" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">Grupo (tabs) · 4 pestañas</text>
+          <text x="188" y="326" font-family="IBM Plex Mono, monospace" font-size="12" fill="#111827">/(tabs)       Hoy (index)</text>
+          <text x="188" y="344" font-family="IBM Plex Mono, monospace" font-size="12" fill="#111827">/history      Historial</text>
+          <text x="188" y="362" font-family="IBM Plex Mono, monospace" font-size="12" fill="#111827">/reports      Reportes</text>
+          <text x="188" y="380" font-family="IBM Plex Mono, monospace" font-size="12" fill="#111827">/settings     Ajustes</text>
+        </g>
+
+        <!-- Nivel 2: 6 Stacks Secundarios -->
+        <g class="grp">
+          <title>Stack /session: detalle, auditoría y rastro GPS de una jornada</title>
+          <rect x="462" y="28" width="242" height="56" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
+          <text x="474" y="50" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#1E40AF">Stack /session (3 rutas)</text>
+          <text x="474" y="68" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">[id] · [id]/audit · [id]/trace</text>
+        </g>
+
+        <g class="grp">
+          <title>Stack /report: resumen semanal y expediente criptográfico sellado</title>
+          <rect x="462" y="96" width="242" height="56" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5" />
+          <text x="474" y="118" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">Stack /report (2 rutas)</text>
+          <text x="474" y="136" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">[periodId] · pack/[packId]</text>
+        </g>
+
+        <g class="grp">
+          <title>Stack /sites: listado, alta y configuración de geocercas</title>
+          <rect x="462" y="164" width="242" height="56" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" />
+          <text x="474" y="186" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">Stack /sites (3 rutas)</text>
+          <text x="474" y="204" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/sites · /sites/new · /sites/[id]</text>
+        </g>
+
+        <g class="grp">
+          <title>Stack /system: diagnóstico de permisos/ledger y resolución de conflictos</title>
+          <rect x="462" y="232" width="242" height="56" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5" />
+          <text x="474" y="254" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">Stack /system (2 rutas)</text>
+          <text x="474" y="272" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/system/health · /system/conflict</text>
+        </g>
+
+        <g class="grp">
+          <title>Stack /support: centro de ayuda, guías interactivas y modo práctica</title>
+          <rect x="462" y="300" width="242" height="56" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" />
+          <text x="474" y="322" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">Stack /support (3 rutas)</text>
+          <text x="474" y="340" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/support · guide/[id] · practice</text>
+        </g>
+
+        <g class="grp">
+          <title>Stack /legal: aviso de privacidad completo y retención de datos</title>
+          <rect x="462" y="368" width="242" height="56" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.4" />
+          <text x="474" y="390" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">Stack /legal (2 rutas)</text>
+          <text x="474" y="408" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/disclosure · /retention</text>
+        </g>
+      </svg>
+      <figcaption>Sitemap estructural generado a partir de los 38 archivos de <code>app/</code>. Cada bloque representa un grupo de Expo Router con su propio <code>_layout.tsx</code>.</figcaption>
+    </figure>
+  </section>
+
+  <!-- SECCION 1: LAYOUTS Y GUARDAS -->
+  <section class="sec-s">
+    <div class="split">
+      <div class="split-l">
+        <h2>Layouts y puertas de entrada</h2>
+        <p>Los archivos <code>_layout.tsx</code> no dibujan pantallas propias, pero controlan el contexto global, las cabeceras nativas y las guardas que impiden navegar fuera de lugar.</p>
+      </div>
+      <div class="split-r">
+        <ul class="clean">
+          <li><strong>Layout raíz</strong> (<code>app/_layout.tsx</code>): monta el árbol global de estado, tema, i18n y el Stack superior sin barra de título duplicada.</li>
+          <li><strong>Entrada raíz y HTML</strong> (<code>app/index.tsx</code> y <code>app/+html.tsx</code>): <code>index.tsx</code> actúa como puerta inicial hacia <code>hydrating</code> / <code>/(tabs)</code>; <code>+html.tsx</code> define el shell HTML para entorno web.</li>
+          <li><strong>Layout de pestañas</strong> (<code>app/(tabs)/_layout.tsx</code>): renderiza la barra inferior de 4 pestañas y aplica la guarda <code>exitPending</code> (si hay una salida de geocerca sin confirmar, fuerza permanencia en <code>/(tabs)</code>).</li>
+          <li><strong>Layouts de Stacks secundarios</strong> (<code>(boot)</code>, <code>(onboarding)</code>, <code>session</code>, <code>report</code>, <code>sites</code>, <code>system</code>, <code>support</code>, <code>legal</code>): aíslan cada módulo con su propia pila de retroceso hacia <code>router.back()</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABLA 1: ARRANQUE, ONBOARDING Y PESTAÑAS -->
+  <section class="sec-s">
+    <h2>Rutas de Arranque, Onboarding y Pestañas principales</h2>
+    <p class="measure">Inventario exacto de las 12 pantallas del nivel raíz, grupo de arranque, alta inicial y barra inferior de navegación.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ruta URL</th>
+            <th>Archivo en <code>app/</code></th>
+            <th>Tipo</th>
+            <th>Desde dónde se llega y adónde enlaza</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="route">/</span></td>
+            <td><span class="file">app/index.tsx</span></td>
+            <td>Entrada raíz</td>
+            <td>Punto de entrada inicial; redirige vía <code>hydrating</code> o directamente al grupo <code>(tabs)</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/+not-found</span></td>
+            <td><span class="file">app/+not-found.tsx</span></td>
+            <td>Fallback 404</td>
+            <td>Captura cualquier ruta inválida; ofrece botón único de retorno hacia <code>/</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/(boot)/hydrating</span></td>
+            <td><span class="file">app/(boot)/hydrating.tsx</span></td>
+            <td>Gate</td>
+            <td>Evalúa estado persistido y ejecuta <code>replace(initialHref)</code> hacia Onboarding o <code>/(tabs)</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/(onboarding)/welcome</span></td>
+            <td><span class="file">app/(onboarding)/welcome.tsx</span></td>
+            <td>Paso 1</td>
+            <td>Llega desde <code>hydrating</code> o rechazo de aviso; avanza a <code>/disclosure</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/(onboarding)/disclosure</span></td>
+            <td><span class="file">app/(onboarding)/disclosure.tsx</span></td>
+            <td>Paso 2</td>
+            <td>Enlaza a <code>/legal/disclosure</code>, política externa y <code>/permissions</code> (o vuelve a <code>/welcome</code>).</td>
+          </tr>
+          <tr>
+            <td><span class="route">/(onboarding)/permissions</span></td>
+            <td><span class="file">app/(onboarding)/permissions.tsx</span></td>
+            <td>Paso 3</td>
+            <td>Abre ajustes del OS si hace falta y avanza a <code>/profile</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/(onboarding)/profile</span></td>
+            <td><span class="file">app/(onboarding)/profile.tsx</span></td>
+            <td>Paso 4</td>
+            <td>Guarda nombre/tarifa base y avanza a <code>/ready</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/(onboarding)/ready</span></td>
+            <td><span class="file">app/(onboarding)/ready.tsx</span></td>
+            <td>Paso 5</td>
+            <td>Cierra el onboarding con <code>replace("/")</code> hacia la pestaña <strong>Hoy</strong>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/(tabs)</span></td>
+            <td><span class="file">app/(tabs)/index.tsx</span></td>
+            <td>Tab 1 · Hoy</td>
+            <td>Enlaza a <code>/session/[id]</code>, <code>/sites/new</code>, <code>/sites/[id]</code>, <code>/system/health</code>, <code>/system/conflict</code> y guías.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/history</span></td>
+            <td><span class="file">app/(tabs)/history.tsx</span></td>
+            <td>Tab 2 · Historial</td>
+            <td>Enlaza a <code>/session/[id]</code>, <code>/report/[periodId]</code> y <code>/system/conflict</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/reports</span></td>
+            <td><span class="file">app/(tabs)/reports.tsx</span></td>
+            <td>Tab 3 · Reportes</td>
+            <td>Enlaza a <code>/report/[periodId]</code>, <code>/report/pack/[packId]</code>, <code>/system/conflict</code> y <code>/settings</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/settings</span></td>
+            <td><span class="file">app/(tabs)/settings.tsx</span></td>
+            <td>Tab 4 · Ajustes</td>
+            <td>Enlaza a <code>/sites</code>, <code>/system/health</code>, <code>/support</code>, <code>/legal/*</code> y <code>replace("/")</code> al retirar consentimiento.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TABLA 2: STACKS SECUNDARIOS Y RUTAS DINAMICAS -->
+  <section class="sec-s">
+    <h2>Rutas secundarias y parámetros dinámicos</h2>
+    <p class="measure">Las 15 pantallas agrupadas en los 6 stacks secundarios reciben identificadores dinámicos por URL (<code>[id]</code>, <code>[periodId]</code>, <code>[packId]</code>) y permiten volver limpiamente al origen con <code>router.back()</code>.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ruta URL</th>
+            <th>Archivo en <code>app/</code></th>
+            <th>Parámetro / Query</th>
+            <th>Conexiones salientes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="route">/session/[id]</span></td>
+            <td><span class="file">app/session/[id].tsx</span></td>
+            <td><code>id</code> (ID de sesión)</td>
+            <td><code>/session/[id]/audit</code>, <code>/session/[id]/trace</code> y <code>/system/conflict</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/session/[id]/audit</span></td>
+            <td><span class="file">app/session/[id]/audit.tsx</span></td>
+            <td><code>id</code> (ID de sesión)</td>
+            <td>Bitácora de eventos y cambios; retorno vía <code>PageHeader</code> (<code>back()</code>).</td>
+          </tr>
+          <tr>
+            <td><span class="route">/session/[id]/trace</span></td>
+            <td><span class="file">app/session/[id]/trace.tsx</span></td>
+            <td><code>id</code> (ID de sesión)</td>
+            <td>Plano GPS interactivo por capas; retorno vía <code>PageHeader</code> (<code>back()</code>).</td>
+          </tr>
+          <tr>
+            <td><span class="route">/report/[periodId]</span></td>
+            <td><span class="file">app/report/[periodId].tsx</span></td>
+            <td><code>periodId</code> (ej. semana)</td>
+            <td><code>/session/[id]/audit</code>, <code>/report/pack/[packId]</code>, <code>/system/conflict</code> y <code>/settings</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/report/pack/[packId]</span></td>
+            <td><span class="file">app/report/pack/[packId].tsx</span></td>
+            <td><code>packId</code> + <code>?sealed=1</code></td>
+            <td><code>/report/[periodId]</code>, reemisión con <code>replace</code> y hoja compartir del OS.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/sites</span></td>
+            <td><span class="file">app/sites/index.tsx</span></td>
+            <td>—</td>
+            <td><code>/sites/new</code> y <code>/sites/[id]</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/sites/new</span></td>
+            <td><span class="file">app/sites/new.tsx</span></td>
+            <td>—</td>
+            <td>Tras guardar ejecuta <code>replace("/sites/${saved.id}")</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/sites/[id]</span></td>
+            <td><span class="file">app/sites/[id].tsx</span></td>
+            <td><code>id</code> (ID de destino)</td>
+            <td><code>/session/[id]</code> desde historial de visitas; <code>back()</code> al archivar.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/system/health</span></td>
+            <td><span class="file">app/system/health.tsx</span></td>
+            <td>—</td>
+            <td><code>/session/[id]</code>, <code>/(tabs)/settings</code> y ajustes del sistema operativo.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/system/conflict</span></td>
+            <td><span class="file">app/system/conflict.tsx</span></td>
+            <td>—</td>
+            <td><code>/session/[id]</code> o retorno a <code>/(tabs)</code> / <code>back()</code> al resolver o posponer.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/support</span></td>
+            <td><span class="file">app/support/index.tsx</span></td>
+            <td>—</td>
+            <td><code>/support/guide/[id]</code>, <code>/support/practice</code> y ajustes del sistema operativo.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/support/guide/[id]</span></td>
+            <td><span class="file">app/support/guide/[id].tsx</span></td>
+            <td><code>id</code> (flujo o pantalla)</td>
+            <td><code>/support</code>, siguiente guía <code>/support/guide/${flowId}</code> y <code>/support/practice</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/support/practice</span></td>
+            <td><span class="file">app/support/practice.tsx</span></td>
+            <td>—</td>
+            <td>Entorno aislado en memoria; sale con <code>router.back()</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="route">/legal/disclosure</span></td>
+            <td><span class="file">app/legal/disclosure.tsx</span></td>
+            <td>—</td>
+            <td>Política externa (<code>Linking.openURL</code>) y correo (<code>mailto:</code>).</td>
+          </tr>
+          <tr>
+            <td><span class="route">/legal/retention</span></td>
+            <td><span class="file">app/legal/retention.tsx</span></td>
+            <td>—</td>
+            <td>Documento informativo de retención local; retorno con <code>back()</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECCION 4: REGLAS DE ENRUTAMIENTO -->
+  <section class="sec-s">
+    <h2>Reglas de navegación entre pantallas</h2>
+    <p class="measure">La aplicación combina tres primitivas de Expo Router para mantener un historial limpio y evitar que el usuario regrese accidentalmente a pasos cerrados o modales expirados.</p>
+
+    <div class="strip-3">
+      <div class="strip-col">
+        <h3>Cuándo usa <code>router.replace</code></h3>
+        <ul class="clean">
+          <li>Al salir de <code>hydrating</code> para no dejar la pantalla de carga en el historial.</li>
+          <li>Al completar <code>onboarding/ready</code> o retirar el consentimiento hacia <code>/</code>.</li>
+          <li>Al crear un sitio (<code>/sites/new</code> → <code>/sites/[id]</code>) o reemitir un expediente sellado.</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Cuándo usa <code>router.push</code></h3>
+        <ul class="clean">
+          <li>Para abrir detalles desde listas: sesiones, auditorías, trazos, periodos y destinos.</li>
+          <li>Para navegar hacia soporte, guías contextuales, modo práctica y textos legales.</li>
+          <li>Permite usar el botón físico Atrás o <code>PageHeader</code> sin perder contexto.</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Salidas externas y bloqueos</h3>
+        <ul class="clean">
+          <li><code>Linking.openURL</code> abre la política web, el marcador <code>tel:</code> o el cliente <code>mailto:</code>.</li>
+          <li><code>OPEN_OS_SETTINGS</code> envía directo a permisos de ubicación y notificaciones de Android/iOS.</li>
+          <li>La guarda <code>exitPending</code> retiene al usuario en <strong>Hoy</strong> hasta resolver la salida pendiente.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote-band">
+    <blockquote>Cada ruta en <code>app/</code> tiene un propósito único y una salida predecible: <code>replace</code> sella transiciones irreversibles, mientras <code>push</code> preserva el retorno natural.</blockquote>
+    <div class="quote-sub">Inventario verificado sobre los 38 archivos de <code>app/</code> en el repositorio <code>dual-tracker</code>.</div>
+  </section>
+
+</main>
+</body>
+</html>

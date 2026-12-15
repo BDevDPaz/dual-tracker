@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía de botones, acciones y navegación — Dual Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian + Technical Reference · Answer-first compact hero · Topology SVG first, then Boot/Onboarding -> Global -> Today -> Reports -> Session/Sites -> Settings -> System/Support · Space Grotesk + IBM Plex Sans + IBM Plex Mono · Crisp White (#FFFFFF) + Cobalt (#1E40AF / #2563EB) + Teal (#115E59 / #0F766E) · 0px radius · 29 screens emphasis numeral · Pure-CSS SVG topology map with <title> tooltips · Bar/flow topology SVG */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #111827;
+  --ink2: #374151;
+  --mute: #4B5563;
+  --hair: #D1D5DB;
+  --accent: #2563EB;
+  --accent-text: #1E40AF;
+  --accent-2: #0F766E;
+  --accent-2-text: #115E59;
+  --pad-x: clamp(24px, 10.4vw, 112px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 68px var(--pad-x) 92px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.grid-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+.col-full { grid-column: 1 / -1; }
+.col-main { grid-column: 1 / 9; }
+.col-side { grid-column: 9 / -1; }
+.col-left { grid-column: 1 / 5; }
+.col-right { grid-column: 5 / -1; }
+
+.measure { max-width: 68ch; }
+
+/* Hero */
+.hero {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  padding-bottom: 36px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hero-copy {
+  grid-column: 1 / 10;
+}
+
+.hero-stat {
+  grid-column: 10 / -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  text-align: right;
+  border-left: 1px solid var(--hair);
+  padding-left: 24px;
+}
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 4.2vw, 52px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+.deck {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin: 0;
+  max-width: 64ch;
+}
+
+.hero-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+}
+
+.hero-num-cap {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mute);
+  margin-top: 8px;
+  max-width: 22ch;
+}
+
+/* Sections */
+.sec-s {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+}
+
+.sec-first {
+  border-top: none;
+  margin-top: 44px;
+  padding-top: 0;
+}
+
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 26px 0 10px;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  max-width: 68ch;
+}
+
+strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-text);
+  background: transparent;
+  padding: 0 2px;
+}
+
+.route {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-2-text);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.intent {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  color: var(--accent-text);
+  font-weight: 500;
+}
+
+/* Figures & SVG */
+figure {
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.fig-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin-top: 10px;
+}
+
+svg.topo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+svg.topo .node {
+  cursor: default;
+  transition: opacity 0.15s ease;
+}
+
+svg.topo:hover .node {
+  opacity: 0.45;
+}
+
+svg.topo .node:hover {
+  opacity: 1;
+}
+
+svg.topo .node:hover rect {
+  stroke-width: 2.2;
+}
+
+/* Open Multi-Column Strips */
+.strip-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 36px;
+  margin-top: 20px;
+}
+
+.strip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
+  margin-top: 20px;
+}
+
+.strip-col {
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+
+.strip-col h3 {
+  margin-top: 0;
+}
+
+/* Clean lists */
+ul.clean {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+ul.clean li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 10px;
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+ul.clean li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Asymmetric split */
+.split {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.split-l { grid-column: 1 / 5; }
+.split-r { grid-column: 5 / -1; }
+
+/* Open Tables (max 3) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 12px 10px 0;
+  vertical-align: bottom;
+}
+
+tbody td {
+  border-bottom: 1px solid var(--hair);
+  padding: 12px 12px 12px 0;
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  color: var(--ink);
+  font-weight: 600;
+  min-width: 165px;
+}
+
+tbody td.num {
+  white-space: nowrap;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+}
+
+/* Pull Quote */
+.quote-band {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding: 28px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+}
+
+blockquote {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  max-width: 48ch;
+}
+
+.quote-sub {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+@media screen and (max-width: 900px) {
+  .hero-copy, .hero-stat, .split-l, .split-r, .col-main, .col-side, .col-left, .col-right {
+    grid-column: 1 / -1;
+  }
+  .hero-stat {
+    border-left: none;
+    border-top: 1px solid var(--hair);
+    padding-left: 0;
+    padding-top: 16px;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .strip-2, .strip-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+  :root { --pad-x: 4mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  *:not(.img-wrap) { overflow: visible !important; }
+  * { white-space: normal !important; }
+  section, .sec, .sec-s { margin-top: 32px !important; }
+  table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+  img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+  pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+  tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child) { break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+  .strip-2, .strip-3, .split { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="grid-page">
+
+  <header class="hero">
+    <div class="hero-copy">
+      <h1>Cada botón de Dual Tracker ejecuta un intent auditado o conecta una de sus 29 pantallas</h1>
+      <p class="deck">Referencia completa de botones, interruptores, alertas y modales extraída directamente del código fuente de <strong>dual-tracker</strong> (<code>main</code>). Cada control detalla qué hace, qué regla o guarda de estado aplica y hacia qué pantalla, modal o ajuste del sistema operativo redirige.</p>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-num">29</div>
+      <div class="hero-num-cap">pantallas enlazadas: 4 pestañas principales, 5 pasos de alta, 1 puerta de arranque y 19 rutas secundarias o de soporte</div>
+    </div>
+  </header>
+
+  <section class="sec-s sec-first">
+    <h2>La navegación parte de un gate único hacia 4 pestañas y 3 ramas secundarias</h2>
+    <p class="measure">Al abrir la app, <code>app/(boot)/hydrating.tsx</code> evalúa el estado persistido (aviso aceptado, perfil, destinos y jornada abierta) y decide si el usuario entra al flujo de bienvenida o directo a las cuatro pestañas raíz. Desde esas pestañas nacen todas las pantallas de detalle, expedientes sellados, destinos, diagnóstico de sistema y modo práctica.</p>
+
+    <figure>
+      <div class="fig-title">Mapa completo de conexiones entre arranque, pestañas principales y pantallas secundarias</div>
+      <svg class="topo" viewBox="0 0 720 430" width="100%" role="img" aria-label="Mapa de navegación de Dual Tracker">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B5563" />
+          </marker>
+          <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+          </marker>
+          <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+          </marker>
+        </defs>
+
+        <!-- Conexiones principales -->
+        <path d="M 122 52 L 154 52" stroke="#4B5563" stroke-width="1.5" fill="none" marker-end="url(#arr)" />
+        <path d="M 100 76 L 100 120 L 185 120" stroke="#2563EB" stroke-width="1.6" fill="none" marker-end="url(#arr-b)" />
+        <path d="M 412 52 L 456 52 L 456 120 L 420 120" stroke="#4B5563" stroke-width="1.5" fill="none" marker-end="url(#arr)" />
+
+        <!-- Tabs hacia ramas -->
+        <!-- Hoy -> Sesion, Destinos, Sistema -->
+        <path d="M 110 176 L 110 232" stroke="#2563EB" stroke-width="1.5" fill="none" marker-end="url(#arr-b)" />
+        <path d="M 145 176 L 145 204 L 285 204 L 285 232" stroke="#2563EB" stroke-width="1.5" fill="none" marker-end="url(#arr-b)" />
+        <path d="M 165 176 L 165 194 L 460 194 L 460 232" stroke="#0F766E" stroke-width="1.5" fill="none" marker-end="url(#arr-t)" />
+
+        <!-- Historial -> Sesion y Periodo -->
+        <path d="M 275 176 L 275 214 L 130 214 L 130 232" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arr)" />
+        <path d="M 310 176 L 310 214 L 620 214 L 620 232" stroke="#0F766E" stroke-width="1.4" fill="none" marker-end="url(#arr-t)" />
+
+        <!-- Reportes -> Periodo / Pack -->
+        <path d="M 435 176 L 435 204 L 635 204 L 635 232" stroke="#0F766E" stroke-width="1.5" fill="none" marker-end="url(#arr-t)" />
+
+        <!-- Ajustes -> Destinos, Sistema, Soporte, Legal -->
+        <path d="M 555 176 L 555 188 L 305 188 L 305 232" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arr)" />
+        <path d="M 575 176 L 575 196 L 480 196 L 480 232" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arr)" />
+        <path d="M 595 176 L 595 330 L 340 330" stroke="#0F766E" stroke-width="1.5" fill="none" marker-end="url(#arr-t)" />
+        <path d="M 610 176 L 610 388 L 540 388" stroke="#4B5563" stroke-width="1.4" fill="none" marker-end="url(#arr)" />
+
+        <!-- Subrutas nivel 3 -->
+        <path d="M 110 282 L 110 318" stroke="#2563EB" stroke-width="1.5" fill="none" marker-end="url(#arr-b)" />
+        <path d="M 285 282 L 285 318" stroke="#4B5563" stroke-width="1.4" fill="none" marker-end="url(#arr)" />
+
+        <!-- Fila 1: Boot & Onboarding -->
+        <g class="node">
+          <title>hydrating.tsx: evalúa estado inicial y redirige a onboarding o /(tabs)</title>
+          <rect x="16" y="28" width="106" height="48" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="69" y="49" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">Arranque</text>
+          <text x="69" y="66" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">hydrating</text>
+        </g>
+
+        <g class="node">
+          <title>Onboarding: welcome -> disclosure -> permissions -> profile -> ready</title>
+          <rect x="156" y="28" width="256" height="48" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
+          <text x="284" y="49" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#1E40AF">Onboarding (5 pasos)</text>
+          <text x="284" y="66" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">welcome · disclosure · perms · profile · ready</text>
+        </g>
+
+        <g class="node">
+          <title>+not-found.tsx: cualquier ruta desconocida vuelve a /</title>
+          <rect x="492" y="28" width="212" height="48" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.4" />
+          <text x="598" y="49" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="600" fill="#111827">Ruta no encontrada</text>
+          <text x="598" y="66" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">+not-found → /</text>
+        </g>
+
+        <!-- Fila 2: 4 Tabs Raiz -->
+        <g class="node">
+          <title>/(tabs)/index.tsx: jornada activa, modales operativos y banners</title>
+          <rect x="48" y="128" width="136" height="48" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" />
+          <text x="116" y="149" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#1E40AF">Hoy</text>
+          <text x="116" y="166" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/(tabs)/index</text>
+        </g>
+
+        <g class="node">
+          <title>/(tabs)/history.tsx: lista semanal, filtros, huérfanas y resúmenes</title>
+          <rect x="206" y="128" width="136" height="48" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="274" y="149" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#111827">Historial</text>
+          <text x="274" y="166" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/history</text>
+        </g>
+
+        <g class="node">
+          <title>/(tabs)/reports.tsx: sellado semanal, PDF, CSV, expedientes y reemisión</title>
+          <rect x="364" y="128" width="136" height="48" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" />
+          <text x="432" y="149" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#115E59">Reportes</text>
+          <text x="432" y="166" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/reports</text>
+        </g>
+
+        <g class="node">
+          <title>/(tabs)/settings.tsx: rol, tarifa admin, calendario, copias y consentimiento</title>
+          <rect x="522" y="128" width="148" height="48" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="596" y="149" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#111827">Ajustes</text>
+          <text x="596" y="166" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/settings</text>
+        </g>
+
+        <!-- Fila 3: Ramas Secundarias -->
+        <g class="node">
+          <title>/session/[id].tsx: detalle de jornada, edición, borrado y notas</title>
+          <rect x="16" y="234" width="172" height="48" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
+          <text x="102" y="255" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#1E40AF">Detalle de sesión</text>
+          <text x="102" y="272" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/session/[id]</text>
+        </g>
+
+        <g class="node">
+          <title>/sites/index.tsx: lista de lugares de trabajo guardados</title>
+          <rect x="206" y="234" width="156" height="48" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" />
+          <text x="284" y="255" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">Destinos</text>
+          <text x="284" y="272" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/sites</text>
+        </g>
+
+        <g class="node">
+          <title>/system/health.tsx y /system/conflict.tsx: permisos, ledger y solapes</title>
+          <rect x="380" y="234" width="156" height="48" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5" />
+          <text x="458" y="255" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">Sistema</text>
+          <text x="458" y="272" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/health · /conflict</text>
+        </g>
+
+        <g class="node">
+          <title>/report/[periodId] y /report/pack/[packId]: resumen semanal y expediente sellado</title>
+          <rect x="554" y="234" width="150" height="48" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5" />
+          <text x="629" y="255" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">Periodo y Pack</text>
+          <text x="629" y="272" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/[periodId] · /[packId]</text>
+        </g>
+
+        <!-- Fila 4: Sub-pantallas -->
+        <g class="node">
+          <title>/session/[id]/audit y /session/[id]/trace: auditoría y mapa GPS por capas</title>
+          <rect x="16" y="320" width="172" height="48" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.4" />
+          <text x="102" y="341" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#111827">Auditoría y Rastro</text>
+          <text x="102" y="358" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/audit · /trace</text>
+        </g>
+
+        <g class="node">
+          <title>/sites/new y /sites/[id]: crear, ubicar por GPS, ajustar radio o archivar</title>
+          <rect x="206" y="320" width="156" height="48" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.4" />
+          <text x="284" y="341" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#111827">Alta y Ficha Destino</text>
+          <text x="284" y="358" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/new · /[id]</text>
+        </g>
+
+        <g class="node">
+          <title>/support/index, /support/guide/[id] y /support/practice: guías, FAQ y simulador</title>
+          <rect x="16" y="378" width="322" height="40" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4" />
+          <text x="177" y="402" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#115E59">Soporte, Guías y Modo Práctica (/support/*)</text>
+        </g>
+
+        <g class="node">
+          <title>/legal/disclosure y /legal/retention: aviso completo, privacidad y retención</title>
+          <rect x="380" y="378" width="158" height="40" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.4" />
+          <text x="459" y="402" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#111827">Legal (/disclosure · /retention)</text>
+        </g>
+      </svg>
+      <figcaption>Arquitectura de navegación verificada en <code>app/</code>. Pasa el cursor sobre cada bloque para ver su rol. Las líneas continuas azules o verde-azulado indican flujo principal; las discontinuas, accesos cruzados desde alertas o configuración.</figcaption>
+    </figure>
+  </section>
+
+  <!-- SECCION 1: ARRANQUE Y ONBOARDING -->
+  <section class="sec-s">
+    <h2>Arranque, puerta de entrada y los 5 pasos de Onboarding</h2>
+    <p class="measure">Antes de mostrar cualquier jornada, la aplicación valida la integridad del almacenamiento local y garantiza que el trabajador haya aceptado el aviso de privacidad y configurado su perfil mínimo.</p>
+
+    <div class="strip-2">
+      <div class="strip-col">
+        <h3>Puerta de arranque y ruta fallback</h3>
+        <ul class="clean">
+          <li><strong>Reintentar arranque</strong> (<span class="route">/(boot)/hydrating</span>): visible solo si falla la inicialización de base de datos o hidratación; vuelve a ejecutar <code>boot()</code>. Si el arranque tiene éxito, redirige automáticamente con <code>router.replace(initialHref)</code> hacia el paso pendiente o <code>/(tabs)</code>.</li>
+          <li><strong>Volver al inicio</strong> (<span class="route">/+not-found</span>): botón en <code>NotFoundState</code> para rescatar cualquier enlace roto y enviar a <code>/</code>.</li>
+          <li><strong>Tema e Idioma</strong> (<span class="route">/(onboarding)/welcome</span>): <code>ThemeSwitch</code> dispara <span class="intent">SAVE_SETTINGS</span> y <code>LanguageSwitch</code> ejecuta <span class="intent">SET_LANGUAGE</span> (ES/EN) de inmediato.</li>
+          <li><strong>Continuar</strong> (<span class="route">/(onboarding)/welcome</span>): avanza con <code>router.push</code> a <span class="route">/(onboarding)/disclosure</span>.</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Aviso legal, permisos, perfil y cierre del alta</h3>
+        <ul class="clean">
+          <li><strong>Leer aviso completo</strong> y <strong>Política de privacidad</strong> (<span class="route">/(onboarding)/disclosure</span>): el primero abre <span class="route">/legal/disclosure</span>; el segundo abre la URL externa con <code>Linking.openURL</code>.</li>
+          <li><strong>Checkbox + Continuar</strong> (<span class="route">/disclosure</span>): bloqueado hasta marcar aceptación; ejecuta <span class="intent">ACCEPT_DISCLOSURE</span> y <span class="intent">SAVE_ONBOARDING_PROGRESS(permissions)</span>, y navega a <span class="route">/(onboarding)/permissions</span> (o a <code>/</code> si el alta ya estaba completa).</li>
+          <li><strong>Rechazar aviso</strong> (<span class="route">/disclosure</span>): despliega confirmación inline con <strong>Volver</strong> (cierra el aviso) o <strong>Salir</strong> (<code>router.replace("/(onboarding)/welcome")</code>).</li>
+          <li><strong>Solicitar permiso / Ir a Ajustes / Continuar</strong> (<span class="route">/(onboarding)/permissions</span>): piden permiso OS (<span class="intent">REQUEST_PERMISSION</span>), abren ajustes del teléfono (<span class="intent">OPEN_OS_SETTINGS</span>) o guardan progreso hacia <span class="route">/(onboarding)/profile</span>.</li>
+          <li><strong>Continuar</strong> (<span class="route">/(onboarding)/profile</span>) y <strong>Empezar</strong> (<span class="route">/(onboarding)/ready</span>): guardan nombre/tarifa base (<span class="intent">SAVE_ONBOARDING_PROGRESS</span>) y cierran el alta con <span class="intent">COMPLETE_ONBOARDING</span> rumbo a <code>router.replace("/")</code> (redirige a <code>profile</code> o <code>disclosure</code> si falta algún requisito).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCION 2: BARRA GLOBAL Y CABECERAS -->
+  <section class="sec-s">
+    <div class="split">
+      <div class="split-l">
+        <h2>Cabeceras globales y barra de pestañas</h2>
+        <p>Cuatro pestañas fijas estructuran la operación diaria, protegidas por cabeceras reutilizables que dan acceso constante a diagnóstico, ayuda contextual y retroceso seguro.</p>
+      </div>
+      <div class="split-r">
+        <ul class="clean">
+          <li><strong>Pestañas raíz</strong> (<span class="route">app/(tabs)/_layout.tsx</span>): alternan entre <strong>Hoy</strong> (<span class="route">/(tabs)</span>), <strong>Historial</strong> (<span class="route">/history</span>), <strong>Reportes</strong> (<span class="route">/reports</span>) y <strong>Ajustes</strong> (<span class="route">/settings</span>). Si existe una salida pendiente (<code>exitPending</code>), el layout fuerza retorno a <span class="route">/(tabs)</span> para no perder la confirmación de cierre.</li>
+          <li><strong>Botón Atrás y Salud</strong> (<code>PageHeader.tsx</code>): el icono de retorno ejecuta <code>router.back()</code>; la insignia de estado de salud navega directo a <span class="route">/system/health</span>; admite un <code>rightAction</code> contextual por pantalla.</li>
+          <li><strong>Botón de Ayuda</strong> (<code>HelpButton.tsx</code>): el icono <code>?</code> abre la guía específica de la pantalla actual en <span class="route">/support/guide/${screen}</span>; el indicador secundario enlaza a <span class="route">/system/health</span>.</li>
+          <li><strong>Recorrido guiado</strong> (<code>Walkthrough.tsx</code>): botones de paso siguiente, anterior, omitir y finalizar dentro de las guías interactivas de soporte.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCION 3: TABLA 1 - HOY Y SUS MODALES -->
+  <section class="sec-s">
+    <h2>Pantalla Hoy y sus 6 modales operativos</h2>
+    <p class="measure">La pestaña principal (<code>app/(tabs)/index.tsx</code>) adapta su botón primario al estado de la máquina de jornada (<code>SessionEngineService</code>). Los banners superiores solo aparecen cuando hay conflictos, permisos revocados, sesiones huérfanas o traslados detectados.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Botón / Control</th>
+            <th>Para qué sirve y cómo funciona</th>
+            <th>Origen → Destino</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Banner de conflicto</td>
+            <td>Alerta de traslape temporal o doble jornada abierta; bloquea operaciones hasta conciliar.</td>
+            <td class="num">Hoy → /system/conflict</td>
+          </tr>
+          <tr>
+            <td>Banner permisos OS / Salud</td>
+            <td>Permisos de ubicación/notificaciones revocados o motor degradado.</td>
+            <td class="num">Hoy → OPEN_OS_SETTINGS / /system/health</td>
+          </tr>
+          <tr>
+            <td>Huérfana (<code>OrphanReviewCard</code>)</td>
+            <td>Jornada abierta de un día previo: <strong>Continuar</strong> (<span class="intent">CONTINUE_ORPHAN</span>) la retoma; <strong>Cerrar ahí</strong> (<span class="intent">CONFIRM_ORPHAN_END</span>) la sella.</td>
+            <td class="num">Hoy → Estado activo / Cerrado</td>
+          </tr>
+          <tr>
+            <td>Sugerencia traslado / Destino sin GPS</td>
+            <td>Acepta o descarta cambio automático entre sitios (<span class="intent">CONFIRM_SUGGESTED_TRANSFER</span> / <span class="intent">DISMISS_TRANSFER_SUGGESTION</span>) o abre ficha para fijar coordenadas.</td>
+            <td class="num">Hoy → /sites/[id] o /sites</td>
+          </tr>
+          <tr>
+            <td>Estado vacío sin sitios / Auto-cierre</td>
+            <td>Invita a crear el primer destino laboral o marca como visto el aviso de auto-cierre 12h (<span class="intent">AUTO_CLOSE_BANNER_SEEN</span>).</td>
+            <td class="num">Hoy → /sites/new o Cierra banner</td>
+          </tr>
+          <tr>
+            <td>Botón primario (<code>OperationalHeroCard</code>)</td>
+            <td>Cambia según estado: <strong>Iniciar jornada</strong> (abre modal <code>SETUP</code> → <span class="intent">START_DAY</span>), <strong>Sí, empecé</strong> (<span class="intent">CONFIRM_WORK_START</span>), <strong>Ya llegué</strong> (<span class="intent">CONFIRM_ARRIVAL</span>), <strong>Reanudar</strong> (<span class="intent">RESUME</span>), <strong>Sigo trabajando</strong> (<span class="intent">STAY_WORKING</span>) o <strong>Terminar jornada</strong> (abre modal <code>LUNCH</code>).</td>
+            <td class="num">Hoy → Modal / Motor de sesión</td>
+          </tr>
+          <tr>
+            <td>Botón secundario y detalle</td>
+            <td>Permite <strong>Cancelar jornada</strong> (<span class="intent">CANCEL_DAY</span> vía confirmación), cerrar directo (<span class="intent">CLOSE_DAY</span>) o inspeccionar la sesión en curso.</td>
+            <td class="num">Hoy → /session/[id]</td>
+          </tr>
+          <tr>
+            <td>Mandado de trabajo / Otro trabajo</td>
+            <td>En <code>LiveShiftPanel</code>: <strong>Mandado de trabajo</strong> dispara <span class="intent">START_TRANSFER(purpose:"ERRAND")</span> inmediato; <strong>Otro trabajo</strong> abre modal <code>SETUP_TRANSIT</code> para elegir destino.</td>
+            <td class="num">Hoy → Modal SETUP_TRANSIT</td>
+          </tr>
+          <tr>
+            <td>Pausa / Extender 12h / Nota / Cancelar traslado</td>
+            <td>Abren modales dedicados en <code>TodayModals.tsx</code>: <code>PAUSE_KIND</code> (<span class="intent">START_LUNCH</span> / <span class="intent">START_REST</span>), <code>EXTEND</code> (<span class="intent">EXTEND_SHIFT</span> tras 11h30), <code>NOTE</code> (<span class="intent">ADD_NOTE</span>) y <code>CANCEL_TRANSFER</code> (<span class="intent">CANCEL_TRANSFER</span>).</td>
+            <td class="num">Hoy → Modales TodayModals</td>
+          </tr>
+          <tr>
+            <td>Resumen de cierre y Confianza</td>
+            <td><strong>Entendido</strong> (<span class="intent">ACK_DAY_SUMMARY</span>) descarta el resumen del último cierre; <strong>Ver confianza</strong> abre modal <code>TRUST</code> con desglose de verificación GPS.</td>
+            <td class="num">Hoy → Modal TRUST / Limpia resumen</td>
+          </tr>
+          <tr>
+            <td>Modales de salida (<code>LunchModal</code> / <code>ExitDetectionModal</code>)</td>
+            <td>Ante detección de salida o cierre manual permiten confirmar salida (<span class="intent">CONFIRM_EXIT</span>), cerrar jornada (<span class="intent">CLOSE_DAY</span>), reanudar almuerzo (<span class="intent">RESUME</span>) o indicar <strong>Sigo trabajando</strong> (<span class="intent">STAY_WORKING</span>).</td>
+            <td class="num">TodayModals → Motor de sesión</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECCION 4: TABLA 2 - HISTORIAL, REPORTES Y EXPEDIENTES -->
+  <section class="sec-s">
+    <h2>Historial, Reportes, Periodos y Expedientes sellados</h2>
+    <p class="measure">Esta rama agrupa cuatro pantallas (<code>history.tsx</code>, <code>reports.tsx</code>, <code>report/[periodId].tsx</code> y <code>report/pack/[packId].tsx</code>) diseñadas para revisar jornadas pasadas, exportar hojas de cálculo o PDF y sellar expedientes criptográficos verificables.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pantalla y Botón</th>
+            <th>Para qué sirve y cómo funciona</th>
+            <th>Conexión / Resultado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Historial: Semana <code>&lt; / &gt;</code> y Filtros</td>
+            <td>Navega entre semanas calendario y filtra por estado mediante <code>SegmentedControl</code> (todas, completas, pendientes o con incidencias).</td>
+            <td class="num">/history (estado local)</td>
+          </tr>
+          <tr>
+            <td>Historial: Fila de sesión / Huérfana / Conflicto</td>
+            <td>Cada fila abre el expediente individual de la jornada; los banners superiores priorizan resolver traslapes o jornadas sin cierre.</td>
+            <td class="num">/history → /session/[id] o /system/conflict</td>
+          </tr>
+          <tr>
+            <td>Historial: Resumen semanal e Info</td>
+            <td>Abre el cálculo consolidado del periodo semanal; el botón de información abre <code>VmacSheet</code> (explicación de método de verificación).</td>
+            <td class="num">/history → /report/[periodId] o VmacSheet</td>
+          </tr>
+          <tr>
+            <td>Reportes: Sellar semana</td>
+            <td>Ejecuta <span class="intent">SEAL_PACK</span>: congela sesiones, tarifas y hashes de la semana en un expediente inmutable y redirige al resultado.</td>
+            <td class="num">/reports → /report/pack/[packId]?sealed=1</td>
+          </tr>
+          <tr>
+            <td>Reportes: Vista previa / Exportar PDF / CSV / Pack</td>
+            <td><strong>Vista previa</strong> abre el resumen del periodo; <strong>Exportar PDF</strong> (<span class="intent">EXPORT_RANGE_PDF</span>), <strong>Exportar CSV</strong> (<span class="intent">EXPORT_RANGE_CSV</span>) y <strong>Exportar expediente</strong> (<span class="intent">EXPORT_PACK</span>) generan archivos locales sin sellar.</td>
+            <td class="num">/reports → /report/[periodId] o Hoja compartir OS</td>
+          </tr>
+          <tr>
+            <td>Reportes: Compartir empleado / empleador</td>
+            <td>Ejecutan <span class="intent">SHARE_EMPLOYEE</span> o <span class="intent">SHARE_EMPLOYER</span>. Si existe una versión más reciente del periodo, abre antes <code>ShareNotLatestModal</code> para confirmar o actualizar.</td>
+            <td class="num">/reports → Modal aviso o Hoja compartir OS</td>
+          </tr>
+          <tr>
+            <td>Reportes: Reemitir / Cargar más / Ir a Ajustes</td>
+            <td><strong>Volver a emitir</strong> ejecuta <span class="intent">SEAL_PACK(reissue:true)</span> tras ediciones; <strong>Cargar más</strong> pagina historial de packs; enlace de tarifa abre configuración.</td>
+            <td class="num">/reports → /report/pack/[id] o /settings</td>
+          </tr>
+          <tr>
+            <td>Periodo (<code>[periodId]</code>): Auditoría y Conflicto</td>
+            <td>Además de sellar, exportar y compartir, cada línea con observación enlaza directo a su auditoría de jornada o a la resolución de conflictos.</td>
+            <td class="num">/[periodId] → /session/[id]/audit o /conflict</td>
+          </tr>
+          <tr>
+            <td>Expediente (<code>[packId]</code>): Anexos y Verificar</td>
+            <td>Switches locales (<code>annexLedger</code>, <code>annexEnterExit</code>) incluyen anexos técnicos al compartir; <strong>Verificar expediente</strong> (<code>runVerify</code>) valida la integridad criptográfica en pantalla. Permite volver a emitir (<span class="intent">SEAL_PACK reissue:true</span> con <code>router.replace</code>) o ir al periodo.</td>
+            <td class="num">/[packId] → Verifica local / /[periodId]</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECCION 5: SESION Y DESTINOS -->
+  <section class="sec-s">
+    <h2>Detalle de sesión, auditoría, rastro GPS y Destinos</h2>
+    <p class="measure">Las pantallas de inspección (<span class="route">/session/*</span>) y las de lugares de trabajo (<span class="route">/sites/*</span>) permiten corregir registros bajo trazabilidad estricta y calibrar las geocercas reales de cada obra o sucursal.</p>
+
+    <div class="strip-2">
+      <div class="strip-col">
+        <h3>Sesión, Auditoría y Rastro (<code>app/session/*</code>)</h3>
+        <ul class="clean">
+          <li><strong>Editar jornada</strong> (<span class="route">/session/[id]</span>): abre <code>EditSessionModal</code> para ajustar horas o tipo y persiste con <span class="intent">PATCH_SESSION</span> dejando huella en auditoría.</li>
+          <li><strong>Borrar jornada</strong> (<span class="route">/session/[id]</span>): abre <code>DeleteSessionModal</code>; si el modo administrador está bloqueado exige <span class="intent">UNLOCK_ADMIN</span> o <span class="intent">UNLOCK_ADMIN_BIOMETRIC</span> antes de ejecutar <span class="intent">DELETE_SESSION</span>.</li>
+          <li><strong>Agregar nota</strong> (<span class="route">/session/[id]</span>): abre <code>AddNoteModal</code> y guarda texto cifrado con <span class="intent">ADD_NOTE</span>.</li>
+          <li><strong>Ver auditoría</strong> y <strong>Ver rastro</strong> (<span class="route">/session/[id]</span>): navegan a <span class="route">/session/[id]/audit</span> (bitácora cronológica) y <span class="route">/session/[id]/trace</span>.</li>
+          <li><strong>Capas del plano</strong> (<span class="route">/session/[id]/trace</span>): botones toggle en <code>TracePlane</code> para mostrar u ocultar puntos GPS, geocercas y transiciones sobre el trazo.</li>
+          <li><strong>Resolver huérfana / Conflicto / VmacSheet</strong> (<span class="route">/session/[id]</span>): botones equivalentes a los de Hoy (<span class="intent">CONTINUE_ORPHAN</span>, <span class="intent">CONFIRM_ORPHAN_END</span>, enlace a <span class="route">/system/conflict</span> e info <code>VmacSheet</code>).</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Destinos y Geocercas (<code>app/sites/*</code>)</h3>
+        <ul class="clean">
+          <li><strong>Crear primer / nuevo sitio</strong> (<span class="route">/sites</span>): navega a <span class="route">/sites/new</span>; tocar cualquier tarjeta existente abre su ficha en <span class="route">/sites/[id]</span>.</li>
+          <li><strong>Guardar sitio / Guardar sin ubicación</strong> (<span class="route">/sites/new</span>): ejecutan <span class="intent">UPSERT_SITE</span> con coordenadas GPS actuales o sin punto fijado; al guardar, el botón <strong>Continuar</strong> reemplaza la ruta hacia <span class="route">/sites/${saved.id}</span>.</li>
+          <li><strong>Estoy aquí / Mover punto</strong> (<span class="route">/sites/[id]</span>): ejecuta <span class="intent">LOCATE_SITE</span> tomando lecturas GPS en vivo; si el destino ya tenía coordenadas, solicita confirmación previa mediante <code>ConfirmActionModal</code>.</li>
+          <li><strong>Guardar radio</strong> (<span class="route">/sites/[id]</span>): actualiza el radio de geocerca mediante <span class="intent">UPSERT_SITE</span>.</li>
+          <li><strong>Historial de visitas y Cargar más</strong> (<span class="route">/sites/[id]</span>): pagina las jornadas registradas en ese destino y cada fila enlaza a <span class="route">/session/${c.session.id}</span>.</li>
+          <li><strong>Archivar destino</strong> (<span class="route">/sites/[id]</span>): bloqueado si el sitio tiene una jornada abierta; abre <code>ConfirmActionModal</code>, ejecuta <span class="intent">ARCHIVE_SITE</span> y regresa con <code>router.back()</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECCION 6: TABLA 3 - AJUSTES -->
+  <section class="sec-s">
+    <h2>Ajustes: trabajador, copias de seguridad, consentimiento y Zona Admin</h2>
+    <p class="measure">La pestaña <code>settings.tsx</code> divide sus controles entre preferencias personales del trabajador (siempre accesibles) y políticas salariales o de calendario protegidas por PIN o biometría en <code>AdminZonePanel.tsx</code> y <code>AdminCalendarBlock.tsx</code>.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Bloque y Control</th>
+            <th>Para qué sirve y cómo funciona</th>
+            <th>Intent / Destino</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Selector de rol y Guardar / Descartar</td>
+            <td><code>SegmentedControl</code> alterna vista <strong>Trabajador</strong> / <strong>Administrador</strong>; <strong>Guardar</strong> persiste cambios y <strong>Descartar</strong> revierte borradores admin sin guardar.</td>
+            <td class="num">SAVE_SETTINGS / Estado local</td>
+          </tr>
+          <tr>
+            <td>Días laborales, Emergencia y Silencio</td>
+            <td>Chips de días activos, botón de llamada rápida a contacto de emergencia (<code>tel:...</code>) y switches de sonido, vibración y horario de silencio.</td>
+            <td class="num">SAVE_SETTINGS / Marcador tel:</td>
+          </tr>
+          <tr>
+            <td>Tema, Idioma, Comprobante y Alto contraste</td>
+            <td><code>ThemeSwitch</code>, <code>LanguageSwitch</code>, selector de estilo de comprobante y switch de alto contraste.</td>
+            <td class="num">SAVE_SETTINGS / SET_LANGUAGE</td>
+          </tr>
+          <tr>
+            <td><code>WorkerMonitoringSection</code> (Accesos)</td>
+            <td>Enlaces directos a diagnóstico, gestión de lugares de trabajo, permisos del sistema, ayuda y documentos legales.</td>
+            <td class="num">/system/health · /sites · /support · /legal/* · OPEN_OS_SETTINGS</td>
+          </tr>
+          <tr>
+            <td><code>BackupSection</code> (6 acciones)</td>
+            <td>Ciclo completo de respaldo cifrado: exportar archivo, confirmar guardado, descartar borrador, previsualizar archivo a importar, cancelar o restaurar copia.</td>
+            <td class="num">EXPORT_BACKUP · CONFIRM_BACKUP_SAVED · DISCARD_BACKUP_EXPORT · PREVIEW_BACKUP_IMPORT · CANCEL_BACKUP_IMPORT · IMPORT_BACKUP</td>
+          </tr>
+          <tr>
+            <td><code>ConsentActions</code></td>
+            <td><strong>Repetir bienvenida</strong> reinicia el recorrido informativo; <strong>Retirar consentimiento</strong> cancela recordatorios, bloquea el uso hasta aceptar de nuevo y vuelve al gate raíz.</td>
+            <td class="num">REPEAT_ONBOARDING / WITHDRAW_CONSENT → replace("/")</td>
+          </tr>
+          <tr>
+            <td><code>AdminZonePanel</code> (PIN y Biometría)</td>
+            <td>Permite crear PIN inicial, aprovisionar, desbloquear por PIN o biometría con ventana temporal, y volver a bloquear manualmente.</td>
+            <td class="num">SETUP_ADMIN_PIN · PROVISION_ADMIN_PIN · UNLOCK_ADMIN · UNLOCK_ADMIN_BIOMETRIC · LOCK_ADMIN</td>
+          </tr>
+          <tr>
+            <td><code>AdminZonePanel</code> (Tarifa, OT y Traslado)</td>
+            <td>Selector de política de horas extra y zona horaria, más switches de <code>transitPaid</code>, <code>transitCountsTowardOvertime</code> y <code>requireStartConfirmationOnArrival</code>.</td>
+            <td class="num">SAVE_SETTINGS (requiere Admin desbloqueado)</td>
+          </tr>
+          <tr>
+            <td><code>AdminCalendarBlock</code></td>
+            <td>Ajusta hora de inicio de jornada, día de inicio de semana (con botón Guardar o Cancelar cambio) y banderas de reglas California con modal de confirmación.</td>
+            <td class="num">SAVE_SETTINGS / CANCEL_CALENDAR_CHANGE</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECCION 7: SISTEMA, SOPORTE, PRACTICA Y LEGAL -->
+  <section class="sec-s">
+    <h2>Sistema, resolución de conflictos, Soporte, Modo Práctica y Legal</h2>
+    <p class="measure">Las rutas utilitarias cierran los bucles de error y aprendizaje: permiten reparar permisos, conciliar sesiones superpuestas sin perder evidencia GPS, entrenar en un entorno aislado y consultar los textos legales vigentes.</p>
+
+    <div class="strip-3">
+      <div class="strip-col">
+        <h3>Sistema (<code>/system/health</code> y <code>/conflict</code>)</h3>
+        <ul class="clean">
+          <li><strong>Salud</strong> (<span class="route">/system/health</span>): botones para reparar permisos (<span class="intent">REQUEST_PERMISSION</span> / <span class="intent">OPEN_OS_SETTINGS</span>), expandir detalle técnico, reconocer ruptura del ledger (<span class="intent">ACKNOWLEDGE_LEDGER_BREAK</span>), exportar incidente (<span class="intent">EXPORT_LEDGER_INCIDENT</span>), abrir la sesión afectada (<span class="route">/session/[id]</span>) o ir a <span class="route">/(tabs)/settings</span>.</li>
+          <li><strong>Conflictos</strong> (<span class="route">/system/conflict</span>): permite posponer (<code>router.back()</code> o ir a <span class="route">/(tabs)</span>), abrir la sesión involucrada (<span class="route">/session/[id]</span>), <strong>Conservar GPS</strong> (<span class="intent">RESOLVE_KEEP_GPS</span>), editar manualmente (<span class="intent">PATCH_SESSION</span> / <span class="intent">RESOLVE_MANUAL</span>) o <strong>Dividir</strong> (<span class="intent">RESOLVE_SPLIT</span>).</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Soporte y Guías (<code>/support/*</code>)</h3>
+        <ul class="clean">
+          <li><strong>Centro de soporte</strong> (<span class="route">/support</span>): lista de guías hacia <span class="route">/support/guide/[id]</span>, acordeón FAQ/troubleshooting, acceso directo a <span class="intent">OPEN_OS_SETTINGS</span>, botón <strong>Modo práctica</strong> (<span class="route">/support/practice</span>), reinicio de consejos contextuales y descarga de diagnóstico (<span class="intent">EXPORT_SUPPORT_DIAGNOSTIC</span>).</li>
+          <li><strong>Guía paso a paso</strong> (<span class="route">/support/guide/[id]</span>): combina <code>Walkthrough</code> con botones para volver a <span class="route">/support</span>, saltar al flujo siguiente (<span class="route">/support/guide/${flowId}</span>) o entrar a <span class="route">/support/practice</span>.</li>
+          <li><strong>Legal</strong> (<span class="route">/legal/disclosure</span> y <span class="route">/legal/retention</span>): botones para abrir la política web (<code>Linking.openURL</code>) y escribir al correo de privacidad (<code>mailto:</code>).</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Modo Práctica (<code>/support/practice</code>)</h3>
+        <ul class="clean">
+          <li><strong>Simulador aislado</strong>: 17 controles en memoria que no tocan datos reales ni el ledger de producción.</li>
+          <li><strong>Ciclo de entrada y pausas</strong>: <code>START_MANUAL</code>, <code>START_GEOFENCE</code>, <code>CONFIRM_ARRIVAL</code>, <code>SIMULATE_ENTER</code>, <code>START_LUNCH</code>, <code>START_TRANSFER</code> y <code>DETECT_EXIT</code>.</li>
+          <li><strong>Cierres e incidencias</strong>: <code>CLOSE_MANUAL</code>, <code>CLOSE_AUTO</code>, <code>RESUME</code>, <code>CANCEL_DAY</code>, <code>CANCEL_TRANSFER</code>, <code>STAY</code>, <code>EDIT_NOTE</code>, <code>FORGOT_CLOCK</code> y <code>SEAL</code>.</li>
+          <li><strong>Control del entorno</strong>: <code>RESET_DEMO</code> reinicia el escenario y el botón de salida vuelve con <code>router.back()</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote-band">
+    <blockquote>Ningún botón muta datos silenciosamente: cada acción pasa por una guarda de estado, registra evidencia verificable o abre una confirmación explícita antes de alterar una jornada o un expediente.</blockquote>
+    <div class="quote-sub">Fuente verificada directamente en el repositorio <code>dual-tracker</code> (<code>app/</code>, <code>src/components/</code> y <code>src/i18n/es.ts</code>).</div>
+  </section>
+
+</main>
+</body>
+</html>

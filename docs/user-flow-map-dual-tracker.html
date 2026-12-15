@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Flow Map — Dual Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Utilitarian + Technical Reference · Answer-first compact hero · End-to-End Flow SVG -> 8-State Machine SVG -> Onboarding Split -> Daily Table -> Exceptions Strip -> Weekly/Admin Table · Space Grotesk + IBM Plex Sans + IBM Plex Mono · Crisp White (#FFFFFF) + Cobalt (#1E40AF / #2563EB) + Teal (#115E59 / #0F766E) · 0px radius · 8 session states emphasis numeral · Pure-CSS SVG flow diagrams with <title> tooltips */
+
+:root {
+  --paper: #FFFFFF;
+  --ink: #111827;
+  --ink2: #374151;
+  --mute: #4B5563;
+  --hair: #D1D5DB;
+  --accent: #2563EB;
+  --accent-text: #1E40AF;
+  --accent-2: #0F766E;
+  --accent-2-text: #115E59;
+  --pad-x: clamp(24px, 10.4vw, 112px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 68px var(--pad-x) 92px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.grid-page {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+.measure { max-width: 68ch; }
+
+/* Hero */
+.hero {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  padding-bottom: 36px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hero-copy { grid-column: 1 / 10; }
+
+.hero-stat {
+  grid-column: 10 / -1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  text-align: right;
+  border-left: 1px solid var(--hair);
+  padding-left: 24px;
+}
+
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(36px, 4.2vw, 52px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+.deck {
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin: 0;
+  max-width: 64ch;
+}
+
+.hero-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--accent-text);
+}
+
+.hero-num-cap {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mute);
+  margin-top: 8px;
+  max-width: 24ch;
+}
+
+/* Sections */
+.sec-s {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+}
+
+.sec-first {
+  border-top: none;
+  margin-top: 44px;
+  padding-top: 0;
+}
+
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(24px, 2.5vw, 32px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  max-width: 68ch;
+}
+
+strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+code {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-text);
+  padding: 0 2px;
+}
+
+.route {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: var(--accent-2-text);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.state-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12.5px;
+  color: var(--accent-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Figures & SVG */
+figure {
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.fig-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin-top: 10px;
+}
+
+svg.flow {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+svg.flow .step {
+  cursor: default;
+  transition: opacity 0.15s ease;
+}
+
+svg.flow:hover .step { opacity: 0.45; }
+svg.flow .step:hover { opacity: 1; }
+svg.flow .step:hover rect,
+svg.flow .step:hover polygon { stroke-width: 2.2; }
+
+/* Asymmetric split */
+.split {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.split-l { grid-column: 1 / 5; }
+.split-r { grid-column: 5 / -1; }
+
+/* Ordered & clean lists */
+ol.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step-counter;
+}
+
+ol.steps li {
+  counter-increment: step-counter;
+  position: relative;
+  padding-left: 34px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--hair);
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+ol.steps li:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+ol.steps li::before {
+  content: counter(step-counter);
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.strip-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 32px;
+  margin-top: 20px;
+}
+
+.strip-col {
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+
+ul.clean {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+ul.clean li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 10px;
+  color: var(--ink2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+ul.clean li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Open Tables (max 2) */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mute);
+  border-bottom: 2px solid var(--ink);
+  padding: 10px 12px 10px 0;
+  vertical-align: bottom;
+}
+
+tbody td {
+  border-bottom: 1px solid var(--hair);
+  padding: 12px 12px 12px 0;
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  color: var(--ink);
+  font-weight: 600;
+  min-width: 160px;
+}
+
+/* Pull Quote */
+.quote-band {
+  grid-column: 1 / -1;
+  margin-top: 64px;
+  padding: 28px 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+}
+
+blockquote {
+  margin: 0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  max-width: 50ch;
+}
+
+.quote-sub {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--mute);
+}
+
+@media screen and (max-width: 900px) {
+  .hero-copy, .hero-stat, .split-l, .split-r {
+    grid-column: 1 / -1;
+  }
+  .hero-stat {
+    border-left: none;
+    border-top: 1px solid var(--hair);
+    padding-left: 0;
+    padding-top: 16px;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .strip-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+  :root { --pad-x: 4mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  *:not(.img-wrap) { overflow: visible !important; }
+  * { white-space: normal !important; }
+  section, .sec, .sec-s { margin-top: 32px !important; }
+  table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+  thead { display: table-header-group; }
+  tfoot { display: table-row-group; }
+  th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+  img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+  pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+  tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child) { break-inside: avoid; }
+  h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+  .strip-3, .split { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<main class="grid-page">
+
+  <header class="hero">
+    <div class="hero-copy">
+      <h1>El usuario recorre cuatro ciclos continuos desde el primer arranque hasta el expediente sellado</h1>
+      <p class="deck">Mapa integral de flujo de usuario (User Flow Map) de <strong>Dual Tracker</strong>: describe cada decisión, desvío por excepción y transición de pantalla desde que el trabajador abre la aplicación por primera vez hasta que sella su semana o resuelve incidencias.</p>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-num">8</div>
+      <div class="hero-num-cap">estados reales de jornada en <code>SessionState</code> que gobiernan lo que el usuario ve y puede hacer en cada momento</div>
+    </div>
+  </header>
+
+  <!-- VISUAL 1: FLUJO MAESTRO END-TO-END -->
+  <section class="sec-s sec-first">
+    <h2>Visión general del recorrido de punta a punta</h2>
+    <p class="measure">Todo recorrido comienza en <code>/(boot)/hydrating</code>. Si el usuario es nuevo, atraviesa un embudo lineal de 5 pantallas; si ya completó el alta, entra directo a la pestaña <strong>Hoy</strong> para operar su jornada, revisar su historial y sellar la semana en <strong>Reportes</strong>.</p>
+
+    <figure>
+      <div class="fig-title">Del arranque inicial al expediente semanal verificable, con desvíos automáticos ante excepciones</div>
+      <svg class="flow" viewBox="0 0 720 420" width="100%" role="img" aria-label="User Flow Map maestro de Dual Tracker">
+        <defs>
+          <marker id="ar-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B5563" />
+          </marker>
+          <marker id="ar-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+          </marker>
+          <marker id="ar-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+          </marker>
+        </defs>
+
+        <!-- Flechas Fila 1: Arranque -> Decision -> Onboarding -> Destino -->
+        <path d="M 120 56 L 160 56" stroke="#4B5563" stroke-width="1.5" fill="none" marker-end="url(#ar-k)" />
+        <!-- Decision SI -> Hoy -->
+        <path d="M 225 90 L 225 148" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#ar-b)" />
+        <text x="233" y="124" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#1E40AF">Sí (completo)</text>
+        <!-- Decision NO -> Onboarding -->
+        <path d="M 290 56 L 348 56" stroke="#4B5563" stroke-width="1.5" fill="none" marker-end="url(#ar-k)" />
+        <text x="319" y="46" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">No</text>
+        <!-- Onboarding -> Hoy -->
+        <path d="M 480 80 L 480 120 L 260 120 L 260 148" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#ar-b)" />
+
+        <!-- Fila 2: Flujo principal diario -->
+        <path d="M 134 184 L 160 184" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#ar-k)" />
+        <path d="M 320 184 L 368 184" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#ar-b)" />
+        <path d="M 526 184 L 568 184" stroke="#0F766E" stroke-width="1.8" fill="none" marker-end="url(#ar-t)" />
+
+        <!-- Fila 2 -> Fila 3 (Excepciones y Soporte) -->
+        <path d="M 210 218 L 210 278 L 162 278" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#ar-k)" />
+        <path d="M 240 218 L 240 318" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#ar-k)" />
+        <path d="M 446 218 L 446 318" stroke="#0F766E" stroke-width="1.5" fill="none" marker-end="url(#ar-t)" />
+        <path d="M 636 218 L 636 318" stroke="#0F766E" stroke-width="1.5" fill="none" marker-end="url(#ar-t)" />
+
+        <!-- Nodos Fila 1 -->
+        <g class="step">
+          <title>Paso 1: hydrating.tsx lee el estado local y decide la ruta inicial</title>
+          <rect x="16" y="32" width="104" height="48" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="68" y="53" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">Abrir App</text>
+          <text x="68" y="70" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">hydrating</text>
+        </g>
+
+        <g class="step">
+          <title>Decisión de puerta: ¿El usuario aceptó el aviso y completó el alta?</title>
+          <polygon points="225,22 290,56 225,90 160,56" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.6" />
+          <text x="225" y="53" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12.5" font-weight="700" fill="#1E40AF">¿Alta</text>
+          <text x="225" y="68" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12.5" font-weight="700" fill="#1E40AF">lista?</text>
+        </g>
+
+        <g class="step">
+          <title>Onboarding: Bienvenida -> Aviso Legal -> Permisos OS -> Perfil -> Listo</title>
+          <rect x="350" y="32" width="260" height="48" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" />
+          <text x="480" y="53" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="700" fill="#111827">Onboarding (5 pasos)</text>
+          <text x="480" y="70" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">welcome → … → ready</text>
+        </g>
+
+        <!-- Nodos Fila 2 -->
+        <g class="step">
+          <title>Si no hay sitios guardados, el usuario crea su primer destino laboral</title>
+          <rect x="16" y="152" width="118" height="64" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.5" />
+          <text x="75" y="176" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#111827">Crear Sitio</text>
+          <text x="75" y="193" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">GPS o manual</text>
+          <text x="75" y="208" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/sites/new</text>
+        </g>
+
+        <g class="step">
+          <title>Operación diaria en Hoy: iniciar, pausar, trasladar y cerrar jornada</title>
+          <rect x="162" y="152" width="158" height="64" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8" />
+          <text x="241" y="176" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#1E40AF">1. Operar Hoy</text>
+          <text x="241" y="193" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Turnos, pausas y notas</text>
+          <text x="241" y="208" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/(tabs)/index</text>
+        </g>
+
+        <g class="step">
+          <title>Revisión en Historial y detalle individual para editar o auditar</title>
+          <rect x="370" y="152" width="156" height="64" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="448" y="176" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#111827">2. Revisar y Editar</text>
+          <text x="448" y="193" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Historial y auditoría</text>
+          <text x="448" y="208" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/history · /session</text>
+        </g>
+
+        <g class="step">
+          <title>Cierre semanal: exportar PDF/CSV o sellar expediente criptográfico</title>
+          <rect x="570" y="152" width="134" height="64" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" />
+          <text x="637" y="176" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="700" fill="#115E59">3. Sellar Semana</text>
+          <text x="637" y="193" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">PDF, CSV o Pack</text>
+          <text x="637" y="208" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/reports</text>
+        </g>
+
+        <!-- Nodos Fila 3: Desvios y salidas -->
+        <g class="step">
+          <title>Desvío por excepción: conflicto de horarios, huérfana o permiso revocado</title>
+          <rect x="16" y="252" width="148" height="52" fill="#FFFFFF" stroke="#111827" stroke-width="1.4" />
+          <text x="90" y="274" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#111827">Excepciones</text>
+          <text x="88" y="292" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/conflict · /health</text>
+        </g>
+
+        <g class="step">
+          <title>Ajustes personales, copias cifradas y configuración administrativa con PIN</title>
+          <rect x="180" y="320" width="160" height="52" fill="#FFFFFF" stroke="#111827" stroke-width="1.4" />
+          <text x="260" y="342" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#111827">Ajustes y Respaldo</text>
+          <text x="260" y="360" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/settings · Admin PIN</text>
+        </g>
+
+        <g class="step">
+          <title>Auditoría cronológica y mapa GPS por capas de cada sesión</title>
+          <rect x="370" y="320" width="156" height="52" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4" />
+          <text x="448" y="342" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#115E59">Auditoría y Rastro</text>
+          <text x="448" y="360" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/audit · /trace</text>
+        </g>
+
+        <g class="step">
+          <title>Expediente inmutable verificado y compartido al empleador o empleado</title>
+          <rect x="570" y="320" width="134" height="52" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" />
+          <text x="637" y="342" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="#115E59">Pack Verificado</text>
+          <text x="637" y="360" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/report/pack/[id]</text>
+        </g>
+      </svg>
+      <figcaption>Flujo maestro de usuario en Dual Tracker. Las rutas azules marcan el camino diario principal; las verde-azulado señalan auditoría y sellado; las discontinuas corresponden a configuración previa o resolución de alertas.</figcaption>
+    </figure>
+  </section>
+
+  <!-- RECORRIDO 1: ONBOARDING -->
+  <section class="sec-s">
+    <div class="split">
+      <div class="split-l">
+        <h2>Recorrido 1: Primer uso y puerta de arranque</h2>
+        <p>El trabajador nunca aterriza en una pantalla vacía sin contexto. Si cerró la app a mitad del alta, <code>initialHref()</code> recuerda el último paso guardado y lo devuelve exactamente ahí.</p>
+        <p>Si el usuario rechaza el aviso de privacidad o retira su consentimiento después desde Ajustes, la app bloquea el acceso operativo y lo regresa al paso de bienvenida sin borrar sus jornadas previas.</p>
+      </div>
+      <div class="split-r">
+        <ol class="steps">
+          <li><strong>Hidratación (<span class="route">/(boot)/hydrating</span>)</strong>: carga base de datos local, perfil y ajustes. Si todo está completo, salta directo a <span class="route">/(tabs)</span> sin parpadeos; si falla el almacenamiento, muestra el botón de reintento.</li>
+          <li><strong>Bienvenida (<span class="route">/(onboarding)/welcome</span>)</strong>: el usuario elige tema visual y idioma (ES/EN) y pulsa <em>Continuar</em>.</li>
+          <li><strong>Aviso y consentimiento (<span class="route">/(onboarding)/disclosure</span>)</strong>: puede leer el aviso completo (<span class="route">/legal/disclosure</span>) o la política web, marcar la casilla obligatoria y avanzar. Si pulsa <em>Rechazar</em> y confirma <em>Salir</em>, vuelve a bienvenida.</li>
+          <li><strong>Permisos del sistema (<span class="route">/(onboarding)/permissions</span>)</strong>: solicita ubicación y notificaciones al sistema operativo (con enlace a Ajustes OS si fueron denegados) y avanza al perfil.</li>
+          <li><strong>Perfil laboral (<span class="route">/(onboarding)/profile</span>)</strong>: registra nombre y tarifa base del trabajador antes de cerrar el alta.</li>
+          <li><strong>Listo (<span class="route">/(onboarding)/ready</span>)</strong>: verifica por última vez que existan consentimiento y perfil; al pulsar <em>Empezar</em> dispara <code>COMPLETE_ONBOARDING</code> y reemplaza la pila hacia la pestaña <strong>Hoy</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISUAL 2: MAQUINA DE ESTADOS DE LA JORNADA -->
+  <section class="sec-s">
+    <h2>Recorrido 2: Ciclo diario de la jornada en sus 8 estados</h2>
+    <p class="measure">Dentro de la pestaña <strong>Hoy</strong>, el usuario no navega entre múltiples pantallas para fichar: la misma tarjeta principal muta según el estado actual en <code>SessionState</code>, guiándolo desde el inicio hasta el cierre o la cuarentena.</p>
+
+    <figure>
+      <div class="fig-title">Transiciones entre los 8 estados de SessionState durante un día laboral</div>
+      <svg class="flow" viewBox="0 0 720 380" width="100%" role="img" aria-label="Máquina de estados de jornada diaria">
+        <defs>
+          <marker id="m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+          </marker>
+          <marker id="m-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#4B5563" />
+          </marker>
+          <marker id="m-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E" />
+          </marker>
+        </defs>
+
+        <!-- Conexiones principales -->
+        <!-- NO_INICIADA -> ESPERANDO -->
+        <path d="M 136 62 L 194 62" stroke="#2563EB" stroke-width="1.6" fill="none" marker-end="url(#m-b)" />
+        <!-- NO_INICIADA -> ACTIVA (directo) -->
+        <path d="M 76 86 L 76 168 L 286 168" stroke="#2563EB" stroke-width="1.6" fill="none" marker-end="url(#m-b)" />
+        <text x="165" y="160" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#1E40AF">Inicio directo</text>
+        <!-- ESPERANDO -> ACTIVA -->
+        <path d="M 272 86 L 320 144" stroke="#2563EB" stroke-width="1.6" fill="none" marker-end="url(#m-b)" />
+
+        <!-- ACTIVA <-> PAUSADA -->
+        <path d="M 412 152 L 528 84" stroke="#0F766E" stroke-width="1.5" fill="none" marker-end="url(#m-t)" />
+        <path d="M 528 68 L 412 138" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-b)" />
+
+        <!-- ACTIVA <-> TRASLADO -->
+        <path d="M 412 178 L 528 216" stroke="#0F766E" stroke-width="1.5" fill="none" marker-end="url(#m-t)" />
+        <path d="M 528 202 L 412 164" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-b)" />
+
+        <!-- ACTIVA -> SALIDA -->
+        <path d="M 350 194 L 350 264" stroke="#4B5563" stroke-width="1.6" fill="none" marker-end="url(#m-k)" />
+        <!-- SALIDA -> ACTIVA (Sigo trabajando) -->
+        <path d="M 316 264 L 316 194" stroke="#2563EB" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-b)" />
+
+        <!-- SALIDA -> CERRADA -->
+        <path d="M 416 292 L 528 292" stroke="#0F766E" stroke-width="1.8" fill="none" marker-end="url(#m-t)" />
+        <!-- ACTIVA -> CERRADA (cierre manual o 12h) -->
+        <path d="M 390 194 L 535 272" stroke="#4B5563" stroke-width="1.4" fill="none" marker-end="url(#m-k)" />
+
+        <!-- Excepcion -> CUARENTENA -->
+        <path d="M 288 292 L 154 292" stroke="#4B5563" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m-k)" />
+
+        <!-- Cajas de estado -->
+        <g class="step">
+          <title>NO_INICIADA: esperando que el usuario pulse Iniciar jornada o entre a una geocerca</title>
+          <rect x="16" y="38" width="120" height="48" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="76" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#111827">NO_INICIADA</text>
+          <text x="76" y="76" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Sin turno activo</text>
+        </g>
+
+        <g class="step">
+          <title>ESPERANDO: en camino o esperando confirmación de llegada (Ya llegué / Sí, empecé)</title>
+          <rect x="196" y="38" width="144" height="48" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5" />
+          <text x="268" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#1E40AF">ESPERANDO</text>
+          <text x="268" y="76" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Confirmar llegada</text>
+        </g>
+
+        <g class="step">
+          <title>ACTIVA: cronómetro en marcha; permite pausas, traslados, notas y extensión 12h</title>
+          <rect x="288" y="144" width="124" height="50" fill="#FFFFFF" stroke="#2563EB" stroke-width="2" />
+          <text x="350" y="166" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="700" fill="#1E40AF">ACTIVA</text>
+          <text x="350" y="183" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Trabajando</text>
+        </g>
+
+        <g class="step">
+          <title>PAUSADA: almuerzo o descanso activo; se reanuda con el botón Reanudar</title>
+          <rect x="530" y="38" width="170" height="52" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" />
+          <text x="615" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#115E59">PAUSADA</text>
+          <text x="615" y="77" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Almuerzo / Descanso</text>
+        </g>
+
+        <g class="step">
+          <title>TRASLADO: mandado de trabajo u otro destino; permite cancelar traslado o llegar</title>
+          <rect x="530" y="182" width="170" height="52" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" />
+          <text x="615" y="204" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#115E59">TRASLADO</text>
+          <text x="615" y="221" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Mandado / Otro sitio</text>
+        </g>
+
+        <g class="step">
+          <title>SALIDA: geocerca detectó abandono de sitio; el usuario elige cerrar o Sigo trabajando</title>
+          <rect x="288" y="266" width="128" height="52" fill="#FFFFFF" stroke="#111827" stroke-width="1.6" />
+          <text x="352" y="288" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#111827">SALIDA</text>
+          <text x="352" y="305" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Confirmar salida</text>
+        </g>
+
+        <g class="step">
+          <title>CERRADA: jornada terminada; muestra resumen y queda lista para Historial y Reportes</title>
+          <rect x="530" y="266" width="170" height="52" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" />
+          <text x="615" y="288" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="700" fill="#115E59">CERRADA</text>
+          <text x="615" y="305" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#374151">Resumen y archivo</text>
+        </g>
+
+        <g class="step">
+          <title>CUARENTENA: sesión aislada por traslape o anomalía; requiere ir a /system/conflict</title>
+          <rect x="16" y="266" width="136" height="52" fill="#FFFFFF" stroke="#111827" stroke-width="1.5" />
+          <text x="84" y="288" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" fill="#111827">CUARENTENA</text>
+          <text x="84" y="305" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#4B5563">Resolver conflicto</text>
+        </g>
+      </svg>
+      <figcaption>Máquina de estados implementada en <code>src/core/contracts/session.ts</code> y ejecutada por <code>SessionEngineService</code>.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Estado actual</th>
+            <th>Qué ve el usuario en Hoy</th>
+            <th>Acción del usuario y siguiente estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="state-tag">NO_INICIADA</span></td>
+            <td>Tarjeta lista para fichar o invitación a crear primer destino si no hay sitios.</td>
+            <td>Pulsa <strong>Iniciar jornada</strong> → elige sitio en modal <code>SETUP</code> → pasa a <span class="state-tag">ESPERANDO</span> o <span class="state-tag">ACTIVA</span>.</td>
+          </tr>
+          <tr>
+            <td><span class="state-tag">ESPERANDO</span></td>
+            <td>Indicador de espera de llegada o inicio manual pendiente de confirmar.</td>
+            <td>Pulsa <strong>Ya llegué</strong> / <strong>Sí, empecé</strong> → pasa a <span class="state-tag">ACTIVA</span> (o <strong>Cancelar jornada</strong> → <span class="state-tag">CERRADA</span>).</td>
+          </tr>
+          <tr>
+            <td><span class="state-tag">ACTIVA</span></td>
+            <td>Cronómetro vivo, sitio actual, botones de pausa, mandado, otro trabajo y nota.</td>
+            <td>Puede pausar (<span class="state-tag">PAUSADA</span>), iniciar traslado (<span class="state-tag">TRASLADO</span>), extender tras 11h30 o pulsar <strong>Terminar jornada</strong> (<span class="state-tag">CERRADA</span>).</td>
+          </tr>
+          <tr>
+            <td><span class="state-tag">PAUSADA</span></td>
+            <td>Reloj de pausa (almuerzo o descanso) y tiempo transcurrido.</td>
+            <td>Pulsa <strong>Reanudar</strong> → regresa a <span class="state-tag">ACTIVA</span>, o cierra la jornada directamente.</td>
+          </tr>
+          <tr>
+            <td><span class="state-tag">TRASLADO</span></td>
+            <td>Estado en ruta por mandado de trabajo o hacia otro sitio asignado.</td>
+            <td>Confirma llegada al nuevo sitio (<span class="state-tag">ACTIVA</span>) o pulsa <strong>Cancelar traslado</strong> para revertir.</td>
+          </tr>
+          <tr>
+            <td><span class="state-tag">SALIDA</span></td>
+            <td>Modal o tarjeta de salida detectada por geocerca (<code>ExitDetectionModal</code>).</td>
+            <td>Elige <strong>Terminar jornada</strong> (<span class="state-tag">CERRADA</span>), <strong>Almuerzo</strong> (<span class="state-tag">PAUSADA</span>) o <strong>Sigo trabajando</strong> (<span class="state-tag">ACTIVA</span>).</td>
+          </tr>
+          <tr>
+            <td><span class="state-tag">CERRADA</span></td>
+            <td>Tarjeta resumen con horas totales y cálculo estimado del día.</td>
+            <td>Pulsa <strong>Entendido</strong> para limpiar la vista y volver a <span class="state-tag">NO_INICIADA</span>, o toca para abrir <code>/session/[id]</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="state-tag">CUARENTENA</span></td>
+            <td>Banner de bloqueo por traslape temporal o doble registro abierto.</td>
+            <td>Toca el banner → navega a <code>/system/conflict</code> para conservar GPS, editar o dividir sesiones.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- RECORRIDO 3: EXCEPCIONES -->
+  <section class="sec-s">
+    <h2>Recorrido 3: Excepciones, conflictos y recuperación</h2>
+    <p class="measure">Cuando ocurre un imprevisto (el usuario olvidó cerrar ayer, dos sesiones se solapan o Android revocó el permiso de ubicación), la app interrumpe el flujo normal con banners prioritarios que llevan directo a la solución.</p>
+
+    <div class="strip-3">
+      <div class="strip-col">
+        <h3>Sesión huérfana (día previo)</h3>
+        <ul class="clean">
+          <li><strong>Detección</strong>: aparece <code>OrphanReviewCard</code> en <strong>Hoy</strong> o alerta en <strong>Historial</strong>.</li>
+          <li><strong>Decisión A</strong>: pulsar <strong>Continuar</strong> retoma la jornada abierta sin perder continuidad.</li>
+          <li><strong>Decisión B</strong>: pulsar <strong>Cerrar ahí</strong> sella el turno en la hora sugerida y desbloquea el día actual.</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Conflicto de traslape</h3>
+        <ul class="clean">
+          <li><strong>Detección</strong>: banner rojo en <strong>Hoy</strong>, <strong>Historial</strong> o <strong>Reportes</strong> que enlaza a <span class="route">/system/conflict</span>.</li>
+          <li><strong>Resolución</strong>: el usuario elige <strong>Conservar GPS</strong>, editar manualmente las horas o <strong>Dividir</strong> el bloque, regresando al flujo limpio.</li>
+          <li><strong>Alternativa</strong>: desde Reportes puede optar por exportar un rango <em>no certificado</em> si no desea resolverlo aún.</li>
+        </ul>
+      </div>
+
+      <div class="strip-col">
+        <h3>Salud del motor y permisos</h3>
+        <ul class="clean">
+          <li><strong>Detección</strong>: insignia de alerta en <code>PageHeader</code> o banner de permisos en <strong>Hoy</strong>.</li>
+          <li><strong>Acción</strong>: navega a <span class="route">/system/health</span> para reparar ubicación/notificaciones en el OS o exportar un incidente del ledger.</li>
+          <li><strong>Aprendizaje</strong>: en cualquier momento el icono <code>?</code> lleva a <span class="route">/support/guide/[id]</span> o al simulador <span class="route">/support/practice</span>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECORRIDO 4: CIERRE SEMANAL Y AJUSTES -->
+  <section class="sec-s">
+    <h2>Recorrido 4: Cierre semanal, auditoría y control administrativo</h2>
+    <p class="measure">Al terminar la semana, el trabajador pasa de operar en tiempo real a revisar, auditar y emitir comprobantes. En paralelo, el flujo administrativo protege tarifas, reglas de horas extra y calendario mediante PIN o biometría.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Flujo</th>
+            <th>Secuencia de pantallas</th>
+            <th>Resultado para el usuario</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Inspección y corrección de jornada</td>
+            <td><code>/history</code> → <code>/session/[id]</code> → <code>/session/[id]/audit</code> o <code>/trace</code></td>
+            <td>Revisa horas, agrega notas cifradas, edita o borra (con PIN si aplica) y verifica puntos GPS por capas.</td>
+          </tr>
+          <tr>
+            <td>Vista previa y sellado semanal</td>
+            <td><code>/reports</code> → <code>/report/[periodId]</code> → <code>/report/pack/[packId]?sealed=1</code></td>
+            <td>Calcula totales, congela tarifas/sesiones en un expediente inmutable, verifica hashes y comparte al empleador o empleado.</td>
+          </tr>
+          <tr>
+            <td>Reemisión tras edición tardía</td>
+            <td><code>/reports</code> o <code>/report/pack/[packId]</code> → <em>Volver a emitir</em></td>
+            <td>Genera una nueva versión sellada del expediente; si intenta compartir una versión vieja, <code>ShareNotLatestModal</code> advierte antes.</td>
+          </tr>
+          <tr>
+            <td>Configuración y copias cifradas</td>
+            <td><code>/settings</code> → <code>BackupSection</code> / <code>ConsentActions</code></td>
+            <td>Exporta o restaura copias de seguridad cifradas, repite el onboarding o retira el consentimiento regresando al gate raíz.</td>
+          </tr>
+          <tr>
+            <td>Zona administrativa protegida</td>
+            <td><code>/settings</code> → Desbloquear PIN/Biometría → <code>AdminZonePanel</code> y <code>AdminCalendarBlock</code></td>
+            <td>Configura tarifa, política de horas extra, reglas California, pago de traslados e inicio de semana; luego bloquea manualmente.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="quote-band">
+    <blockquote>Cada desvío tiene retorno explícito: ningún bloqueo deja al trabajador atrapado sin salida hacia su jornada, su historial o su expediente sellado.</blockquote>
+    <div class="quote-sub">Flujos verificados en <code>app/(boot)/hydrating.tsx</code>, <code>src/core/contracts/session.ts</code> y las 29 pantallas de <code>dual-tracker</code>.</div>
+  </section>
+
+</main>
+</body>
+</html>
