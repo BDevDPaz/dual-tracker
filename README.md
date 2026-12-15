@@ -22,7 +22,7 @@ La interfaz está en español y en inglés. La estructura sigue las dos propuest
 - **Señales de riesgo, asentadas y sin recortar el pago.** Anomalías, ubicación simulada, integridad del dispositivo, cobertura y `sessionReplay` se escriben como evidencia y no cambian la nómina ni bloquean el fichaje (`anomalyEngine`: no borra hechos, no bloquea fichajes y no toca la nómina). Ubicación, servicio en primer plano y reloj sí pueden impedir VALIDADA (`src/core/healthPolicy.ts`). No reescriben minutos ya calculados. Batería, avisos y la ubicación aproximada de Android 12+ avisan y no bajan el pago.
 - **Español e inglés.** El chip aplica el idioma en el acto. `en.ts` y `supportEn.ts` tienen la misma forma que el español; `src/i18n/__tests__/i18n.test.ts` exige esa paridad.
 
-Este README describe el código de `main` en el commit `fac761c` (2026-11-25), con los PR #51–#57 ya mergeados. Después del rediseño visual (#33) entraron en `main` los PR #38 (Inicio de jornada v1.3), #39, #40, #41 (nombre del producto), #42 (almuerzo una vez por día de nómina), #46 (alta en cinco pasos), #47 (limpieza de exports sin uso), #48 y #49 (ciclos de importación) y #50 (correcciones P1-P10 Obsidian & Porcelain), más commits directos de robustez (ErrorBoundary raíz, StatusBar por tema, +not-found al gate, foco de la hoja de salida, teclado en Fabric). Fuente: `git log --first-parent main`.
+Este README está sincronizado con `main` en `f9480b1` (2026-12-14), incluyendo los PRs #108–#141 (`49662b7`), las guías de arquitectura y wireflows en `docs/architecture/` (`e2c27f9`) y la reorganización de `docs/` más limpieza de assets V1 obsoletos (`f9480b1`). Referencia histórica: sobre `fac761c` (2026-11-25) quedaron mergeados los PR #51–#57. Después del rediseño visual (#33) entraron en `main` los PR #38 (Inicio de jornada v1.3), #39, #40, #41 (nombre del producto), #42 (almuerzo una vez por día de nómina), #46 (alta en cinco pasos), #47 (limpieza de exports sin uso), #48 y #49 (ciclos de importación) y #50 (correcciones P1-P10 Obsidian & Porcelain), más commits directos de robustez (ErrorBoundary raíz, StatusBar por tema, +not-found al gate, foco de la hoja de salida, teclado en Fabric). Fuente: `git log --first-parent main`.
 
 ---
 
@@ -54,7 +54,7 @@ npm run build:ios:d11           # la misma variante D11 en iOS
 npm run build:android:dev       # development build
 ```
 
-Configuración única (`eas login`, `eas init`), instalación en Android y iPhone, variante D11 y su doble cerrojo: **[docs/BUILD.md](docs/BUILD.md)**. `app.config.ts` extiende `app.json` (versión **1.0.0**). Sin `APP_VARIANT` no cambia ids ni nombre; el perfil `preview` añade `extra.releaseChannel` = `RC1`. Historial: [CHANGELOG.md](CHANGELOG.md). Plan de teléfono de la candidata: [docs/PRUEBAS_RC1.md](docs/PRUEBAS_RC1.md).
+Configuración única (`eas login`, `eas init`), instalación en Android y iPhone, variante D11 y su doble cerrojo: **[docs/BUILD.md](docs/BUILD.md)**. `app.config.ts` extiende `app.json` (versión **1.0.0**). Sin `APP_VARIANT` no cambia ids ni nombre; el perfil `preview` añade `extra.releaseChannel` = `RC1`. Historial: [CHANGELOG.md](CHANGELOG.md). Plan de teléfono de la candidata: [docs/testing/PRUEBAS_RC1.md](docs/testing/PRUEBAS_RC1.md).
 
 **Permisos de Android.** La lista está en `app.json` (`android.permissions`). `android.blockedPermissions` bloquea `android.permission.SYSTEM_ALERT_WINDOW` (sin overlay). Lo traen la plantilla de prebuild de Expo (`expo/template.tgz`, manifiesto `main`, `debug` y `debugOptimized`) y el manifiesto de depuración de React Native. Con el bloqueo, el prebuild escribe `tools:node="remove"` en el manifiesto `main`. Los manifiestos `debug` y `debugOptimized` de la plantilla lo siguen declarando, así que un build de depuración (dev client) puede conservarlo. Falta comprobarlo en un APK de release generado con EAS. `READ_EXTERNAL_STORAGE` y `WRITE_EXTERNAL_STORAGE` (plantilla y `expo-file-system`) **no se bloquean**, por decisión del dueño. Test: `src/core/__tests__/buildConfig.test.ts`.
 
@@ -64,7 +64,7 @@ No hace falta `babel.config.js`: en SDK 54, `babel-preset-expo` se aplica por de
 
 - **Manifiesto v2** (`manifestVersion: 2`, `PACK_MANIFEST_VERSION`): añade `contentHash` = SHA-256 (expo-crypto, `canonicalJson`: claves ordenadas, sin `undefined`, fechas en epoch ms, no finitos → `null`) del contenido del periodo: el `PayrollStatement` sin `packHash` + la evidencia de sesiones (asientos con `sessionId`, trazas, conflictos). Excluye lo volátil de cada sello: `packId`, `sealedAtMs`, `ledgerHeadHash`, `ledgerChainValid` (estado global de la cadena) y los asientos sin sesión (`PAYROLL_SEALED` de sellos previos). `packHash` sigue siendo el hash del manifiesto completo y ahora incluye `manifestVersion` y `contentHash`; `statementHash` no cambia.
 - **Manifiesto v3** (FieldCrypto v1.3 §15): añade `sealWarnings: { code: "FIELD_CRYPTO_KEY_LOST"; sessionIds }[]` (vacío si no hay). Es contexto del dispositivo en el momento del sello: entra en `packHash` y **no** en `contentHash`, así que un resello tras perder la clave reutiliza el pack existente. El PDF y el detalle del pack muestran la advertencia.
-- **Manifiesto v4** (versión anterior): misma semántica de `packHash` y `contentHash` que v3, más una firma Ed25519 del cuerpo canónico (`{ ...cuerpoDePackHash, packHash }`). La firma no entra en ninguno de los dos hashes. Lleva `algorithm`, `keyId` y la clave pública. Sin llavero el sello sigue y añade `PACK_UNSIGNED` (eso sí entra en `packHash`). Un v4 que nació firmado y llega sin firma falla con `SIGNATURE_MISSING`. El sello con `PACK_UNSIGNED`, y los packs v1–v3, siguen como `unsigned-v1` cuando los hashes cuadran. Cómo comprueba el empleador: `docs/CONFIABILIDAD_TANDA1.md` y `docs/AUDITORIA_2026-10-20.md` (A2).
+- **Manifiesto v4** (versión anterior): misma semántica de `packHash` y `contentHash` que v3, más una firma Ed25519 del cuerpo canónico (`{ ...cuerpoDePackHash, packHash }`). La firma no entra en ninguno de los dos hashes. Lleva `algorithm`, `keyId` y la clave pública. Sin llavero el sello sigue y añade `PACK_UNSIGNED` (eso sí entra en `packHash`). Un v4 que nació firmado y llega sin firma falla con `SIGNATURE_MISSING`. El sello con `PACK_UNSIGNED`, y los packs v1–v3, siguen como `unsigned-v1` cuando los hashes cuadran. Cómo comprueba el empleador: `docs/audits/CONFIABILIDAD_TANDA1.md` y `docs/audits/AUDITORIA_2026-10-20.md` (A2).
 - **Manifiesto v5** (versión anterior): añade al `packHash` la identidad del build (`appVersion`, `versionCode`, `gitCommit`) y la zona de cada sesión (`sessionTimeZones`). Esas claves no están en el cuerpo de un v1–v4, así que un sello anterior sigue verificando. No cambia el `contentHash` de un pack que no traiga `transitSegments` ni `prevHash` en los eslabones. En un sello nuevo, y solo si la clave está en el expediente, el contenido también puede llevar tramos (`transitSegments`), sellos de jornada (`sessionSeals`), confianza de la ubicación (`locationTrust`), integridad del dispositivo (`deviceIntegrity`), cobertura (`monitoringCoverage`) y la reconstrucción (`sessionReplay`). Cada eslabón exportado trae `prevHash` y `payloadJson` para recomputar `sha256(prevHash + payloadJson)` sin la base del teléfono. La plantilla del PDF es otra versión: `DOCUMENT_VERSION = 3` en el mismo archivo (ausente o 1 = HTML heredado; 2 = comprobante premium; 3 = ese premium más el anexo de tramos y la identidad del build en el pie). `documentVersion`, `documentTheme` y `documentLocale` quedan fuera de `packHash` y de `contentHash`.
 - **Verificación** (`EvidencePackService.verify` en `src/services/evidence/EvidencePackService.ts`): recomputa `statementHash`, `evidenceHash`, `contentHash` y `packHash` y comprueba que `statement.packHash` coincide. En v4 y v5 con firma, comprueba Ed25519 y, si hay ancla (el llavero de este teléfono o la que pasa quien verifica), que la clave coincida. Si la firma cuadra y no hay ancla usable, la identidad queda `unverified` (`IDENTITY_UNVERIFIED`). En v5 recomputa la cadena exportada (`LEDGER_EXPORT`, `LEDGER_HASH`, `LEDGER_LINK`) y el `sessionHash` de `SESSION_SEALED` cuando el pack lo trae (`SESSION_HASH`, `src/services/evidence/sessionSeal.ts`). En el teléfono, `sessionReplay` (`src/services/domain/sessionReplay.ts`) compara los minutos del libro con la fila viva; un desajuste añade `SESSION_REPLAY` y no reescribe la nómina. Un paso que no se puede repetir queda `INCOMPLETE` y no falla la verificación. Devuelve `{ valid, legacy, scheme, identity, identityNote, failures[] }`.
 - **Manifiesto v6** (`PACK_MANIFEST_VERSION = 6` en `src/core/contracts/evidence.ts`, #66): el vigente. Añade `payrollTerms = { overtimeMultiplier, payrollLegalFlags: { transitionWeeklyThreshold, caDoubleTime, caSeventhDay } }`, los términos con los que se calcularon los importes. Entra en `packHash` solo si `manifestVersion >= 6` (`packHashBody`); los cuerpos de v1–v5 no cambian y siguen verificando. No entra en `contentHash`. Alterar o quitar los términos de un v6 falla con `PACK_HASH`. Al resellar o reemitir un periodo con pack previo (el más reciente del periodo, el mismo de `policyForPeriod`) se usan sus términos y el pack nuevo los vuelve a guardar. El primer sello guarda los vigentes, y las semanas sin sellar usan los vigentes (spec v1.3 §5.2 N3). Un periodo cuyo pack es v1–v5 se calcula con los vigentes, y el expediente, la vista previa del periodo y la lista de Reportes muestran «términos no congelados» (`report.termsNotFrozen`). La frescura (`describeFreshness`, RR-1) usa esos mismos términos. Traslado y almuerzo no se congelan.
@@ -94,8 +94,8 @@ npm run gm             # typecheck && lint && test:domain && expo-doctor  (puert
 - Correspondencia de nombres de la propuesta: `california-daily-8-weekly-40` = `CA_DAILY8_WEEKLY40_V1`; `PersistenceService.updateStatus` (no existe) = cualquier `updateSession`/`insertSession` fuera de `SessionEngineService.dispatch`; `PATCH_SESSION` (vista) = `MANUAL_PATCH` (motor); `CERRADA`, `intentRouter`, `startDay`… existen con ese nombre.
 - Ya no queda ningún `test.failing`: el de cifrado de campos pasa desde C2 (spec FieldCrypto v1.3 §17 #3).
 - Estático (`src/core/__tests__/staticGuards.test.ts`): `FieldCryptoService` solo se importa desde `src/services/persistence/**` y `src/core/boot.ts`; `LoggingService` no recibe campos sensibles; Jest resuelve los subpaths `.js` de `@noble`.
-- Matriz de dispositivo D1–D15 (spec §18): checklist en `docs/PRUEBAS_DISPOSITIVO.md`; builds para ejecutarla en `docs/BUILD.md`.
-- Pruebas de campo en teléfono: `docs/PRUEBA_CAMPO_1.md`, `docs/PRUEBA_CAMPO_2.md`, `docs/PRUEBA_CAMPO_3.md`, `docs/PRUEBA_CAMPO_4.md`, `docs/PRUEBA_CAMPO_5.md`, `docs/PRUEBA_CAMPO_6.md`, `docs/PRUEBA_CAMPO_7.md` y `docs/PRUEBA_CAMPO_8.md`.
+- Matriz de dispositivo D1–D15 (spec §18): checklist en `docs/testing/PRUEBAS_DISPOSITIVO.md`; builds para ejecutarla en `docs/BUILD.md`.
+- Pruebas de campo en teléfono: `docs/testing/PRUEBA_CAMPO_1.md`, `docs/testing/PRUEBA_CAMPO_2.md`, `docs/testing/PRUEBA_CAMPO_3.md`, `docs/testing/PRUEBA_CAMPO_4.md`, `docs/testing/PRUEBA_CAMPO_5.md`, `docs/testing/PRUEBA_CAMPO_6.md`, `docs/testing/PRUEBA_CAMPO_7.md` y `docs/testing/PRUEBA_CAMPO_8.md`.
 - Build (`src/core/__tests__/buildConfig.test.ts`): solo `preview-d11` fija `EXPO_PUBLIC_DT_FORCE_KEYSTORE_FAILURE` y siempre con `APP_VARIANT=d11`; `app.config.ts` rechaza la bandera en cualquier otra variante; `keyStore` solo la obedece en la variante d11.
 - `npm run check:dates` (`scripts/check-dates.ts`) se mantiene para el camino **sin Intl** en Hermes real; su equivalente Node vive en `src/utils/__tests__/dateUtils.test.ts`.
 - Jest no sustituye la matriz de dispositivo: permisos reales, Foreground Service y geocerca en hardware siguen siendo prueba manual / Maestro.
@@ -187,15 +187,11 @@ dual-tracker/
 │                                permissionGuidance, siteRadius, locateReadings
 ├── assets/images/               icon, splash, adaptive-icon, favicon, notification (marca A y D)
 ├── assets/brand/                SVG fuente A y D; se regeneran con scripts/brand/build.py
-├── docs/                        28 archivos
-│                                AUDITORIA_2026-10-20.md, AUDITORIA_2_2026-10-20.md, AUDITORIA_3_2026-10-20.md,
-│                                AUDITORIA_CALCULOS_Y_OPERACION.md, AUDITORIA_DESTINOS_Y_TRASLADO.md,
-│                                BUILD.md, COMPROBANTES_PREMIUM.md, CONFIABILIDAD_TANDA1.md, IDIOMA.md,
-│                                PIN_APROVISIONAMIENTO.md, PORTAL_EMPLEADOR.md,
-│                                PRUEBA_CAMPO_1.md, PRUEBA_CAMPO_2.md, PRUEBA_CAMPO_3.md, PRUEBA_CAMPO_4.md,
-│                                PRUEBA_CAMPO_5.md, PRUEBA_CAMPO_6.md, PRUEBA_CAMPO_7.md, PRUEBA_CAMPO_8.md,
-│                                PRUEBAS_DISPOSITIVO.md, PRUEBAS_GEOCERCA.md, PRUEBAS_MULTI_DESTINO.md, PRUEBAS_RC1.md,
-│                                SOPORTE.md, TANDA2.md, UI_PREMIUM.md, UI_SISTEMA_VISUAL.md, VALORES_PROVISIONALES.md
+├── docs/                        raíz (`BUILD.md`, `DEUDA_TECNICA.md`, `privacy.html`, `terms.html`) y 4 subcarpetas:
+│   ├── architecture/            7 mapas/guías HTML de navegación, wireflows y arquitectura funcional por módulo
+│   ├── audits/                  auditorías técnicas, de UI (`UI_ARCHITECTURE_AUDIT.md`), Tanda 1/2 y remediación V1.0.0
+│   ├── guides/                  guías funcionales (`COMPROBANTES_PREMIUM.md`, `IDIOMA.md`, `PIN_APROVISIONAMIENTO.md`, `SOPORTE.md`, etc.)
+│   └── testing/                 plan RC1 (`PRUEBAS_RC1.md`), matriz de dispositivo y pruebas de campo 1–8
 ├── scripts/                     check-dates.ts, provision-admin-pin.ts, sample-comprobantes.ts, brand/ (build.py)
 ├── plugins/                     withDataExtractionRules.js (reglas de extracción de datos de Android: sin copia ni transferencia del sistema)
 ├── app.json  app.config.ts      config base + variante de build (APP_VARIANT=d11)
@@ -288,7 +284,7 @@ Ninguno se arrastra en silencio. `src/constants/flags.ts` define `DEMO_MODE = fa
   - El hecho A son los tiempos originales capturados antes del ajuste; el hecho B, los vigentes.
   - La diferencia y el impacto en nómina los calcula un selector con `PayrollEngineService`.
   - El back queda bloqueado (`beforeRemove`) mientras haya conflictos abiertos.
-- **Rastro**: lista de puntos y, encima, un plano local dibujado en el teléfono (sin teselas ni clave de mapas). Ver `docs/TANDA2.md`.
+- **Rastro**: lista de puntos y, encima, un plano local dibujado en el teléfono (sin teselas ni clave de mapas). Ver `docs/audits/TANDA2.md`.
 - **Evidencia**
   - Los puntos de miga de pan no se escriben en el ledger (se resumen en el pack). El resto de hechos espaciales sí.
   - OS_KILL se detecta con un hueco de heartbeat de más de 45 min y solo deja asiento en el ledger.
@@ -388,7 +384,7 @@ Ninguno se arrastra en silencio. `src/constants/flags.ts` define `DEMO_MODE = fa
 
 ## Hecho en la tanda 1 de confiabilidad
 
-Detalle y checklist de teléfono: `docs/CONFIABILIDAD_TANDA1.md`.
+Detalle y checklist de teléfono: `docs/audits/CONFIABILIDAD_TANDA1.md`.
 
 - Jornada huérfana: hueco de heartbeat sin fix dentro del sitio → Revisar (`ORPHAN_SESSION`). No se cierra sola ni se inventan horas.
 - Sensores que bloquean VALIDADA: ubicación, servicio en primer plano y reloj. El resto solo avisa (`src/core/healthPolicy.ts`).
@@ -399,17 +395,17 @@ Detalle y checklist de teléfono: `docs/CONFIABILIDAD_TANDA1.md`.
 
 ## Hecho en la tanda 2
 
-Checklist de teléfono: `docs/TANDA2.md`.
+Checklist de teléfono: `docs/audits/TANDA2.md`.
 
-- PIN de administración del empleador: código de un solo uso (`DTPIN1`), caduca, no se repite, asiento `ADMIN_PIN_PROVISIONED`. La primera clave Ed25519 del empleador no se fija a ciegas: hace falta la huella que el empleador dio por otro canal, o la clave anclada en el build. Otra clave se rechaza hasta desbloquear la zona admin (`EMPLOYER_KEY_PINNED` / `EMPLOYER_KEY_REPINNED`). El hash es scrypt; uno legado se reescribe al acertar. Hasta el primer código, el usuario lo fija y Ajustes dice «PIN local (no aprovisionado por empleador)». Generador sin servidor, con archivo de clave: `docs/PIN_APROVISIONAMIENTO.md`.
-- Portal del empleador: POST HTTPS del expediente firmado, clave de idempotencia = `packHash`, reintentos con espera exponencial. Apagado y sin URL por defecto. Ajustes dice «Portal del empleador: no configurado». Contrato: `docs/PORTAL_EMPLEADOR.md`.
+- PIN de administración del empleador: código de un solo uso (`DTPIN1`), caduca, no se repite, asiento `ADMIN_PIN_PROVISIONED`. La primera clave Ed25519 del empleador no se fija a ciegas: hace falta la huella que el empleador dio por otro canal, o la clave anclada en el build. Otra clave se rechaza hasta desbloquear la zona admin (`EMPLOYER_KEY_PINNED` / `EMPLOYER_KEY_REPINNED`). El hash es scrypt; uno legado se reescribe al acertar. Hasta el primer código, el usuario lo fija y Ajustes dice «PIN local (no aprovisionado por empleador)». Generador sin servidor, con archivo de clave: `docs/guides/PIN_APROVISIONAMIENTO.md`.
+- Portal del empleador: POST HTTPS del expediente firmado, clave de idempotencia = `packHash`, reintentos con espera exponencial. Apagado y sin URL por defecto. Ajustes dice «Portal del empleador: no configurado». Contrato: `docs/guides/PORTAL_EMPLEADOR.md`.
 - Reportes: semana actual, semana anterior, quincena, mes o fechas. El rango se parte en semanas laborales y cada una usa el motor de siempre. El sello sigue siendo de una semana.
 - Rastro: plano local con `react-native-svg` (miga, geocercas, entradas, salidas, traslados, norte y escala). No hay teselas ni se envían coordenadas. Un tramo expurgado se ve como hueco.
-- Cifras provisionales en un solo módulo: `src/config/provisional.ts` y `docs/VALORES_PROVISIONALES.md`.
+- Cifras provisionales en un solo módulo: `src/config/provisional.ts` y `docs/guides/VALORES_PROVISIONALES.md`.
 
 ## Hecho en Soporte
 
-Detalle: `docs/SOPORTE.md`. Entra con el PR #7 y el texto vigente es `soporte.v6` (`src/support/contentVersion.ts`).
+Detalle: `docs/guides/SOPORTE.md`. Entra con el PR #7 y el texto vigente es `soporte.v6` (`src/support/contentVersion.ts`).
 
 - Vive en Ajustes y en `app/support`: índice, guía por pantalla (`guide/[id]`) y modo práctica (`practice`).
 - Los textos están en `src/i18n/supportEs.ts` y `src/i18n/supportEn.ts`. El inglés tiene la misma forma que el español.
@@ -418,7 +414,7 @@ Detalle: `docs/SOPORTE.md`. Entra con el PR #7 y el texto vigente es `soporte.v6
 
 ## Hecho en los comprobantes premium
 
-Detalle: `docs/UI_PREMIUM.md` (PR #14) y `docs/COMPROBANTES_PREMIUM.md` (PR #15). La plantilla vigente es la v3 (`DOCUMENT_VERSION` en `src/core/contracts/evidence.ts`).
+Detalle: `docs/guides/UI_PREMIUM.md` (PR #14) y `docs/guides/COMPROBANTES_PREMIUM.md` (PR #15). La plantilla vigente es la v3 (`DOCUMENT_VERSION` en `src/core/contracts/evidence.ts`).
 
 - El restyle de presentación (ritmo de 8 px) no cambia la nómina, el libro ni los hashes. La interfaz vigente usa Inter y los tokens de Dual Tracker V1.0.0 en `src/constants/theme.ts`.
 - Un sello nuevo pinta el comprobante premium. `documentVersion`, `documentTheme` y `documentLocale` quedan fuera de `packHash` y de `contentHash`. Un expediente ya sellado no se reescribe.
@@ -428,7 +424,7 @@ Detalle: `docs/UI_PREMIUM.md` (PR #14) y `docs/COMPROBANTES_PREMIUM.md` (PR #15)
 
 ## Hecho en las pruebas de campo 1 a 4
 
-Listas: `docs/PRUEBA_CAMPO_1.md` (PR #16), `docs/PRUEBA_CAMPO_2.md` (PR #17), `docs/PRUEBA_CAMPO_3.md` (PR #19) y `docs/PRUEBA_CAMPO_4.md` (PR #22). El rechazo de horas que todavía no han pasado es el PR #18 (`src/services/domain/sessionTimeGuard.ts`).
+Listas: `docs/testing/PRUEBA_CAMPO_1.md` (PR #16), `docs/testing/PRUEBA_CAMPO_2.md` (PR #17), `docs/testing/PRUEBA_CAMPO_3.md` (PR #19) y `docs/testing/PRUEBA_CAMPO_4.md` (PR #22). El rechazo de horas que todavía no han pasado es el PR #18 (`src/services/domain/sessionTimeGuard.ts`).
 
 - Una deriva de reloj ruidosa, con ubicación buena, avisa y no quita VALIDADA. El ENTER repetido y la salida en la banda de histéresis dejan de fichar de más. El sello «SELLADO» del PDF no se parte.
 - Seguir tras un corte deja la clase MANUAL. El servicio de ubicación sigue durante el almuerzo y no guarda migas en `PAUSADA`. Una regla sale en `appliedRules` solo si produjo minutos. En sitio, la miga la manda el reloj.
@@ -437,7 +433,7 @@ Listas: `docs/PRUEBA_CAMPO_1.md` (PR #16), `docs/PRUEBA_CAMPO_2.md` (PR #17), `d
 
 ## Hecho en la auditoría del 2026-10-20
 
-Detalle: `docs/AUDITORIA_2026-10-20.md`. PR #20. La regresión queda en `src/services/domain/__tests__/auditFixes.2026-10-20.test.ts`.
+Detalle: `docs/audits/AUDITORIA_2026-10-20.md`. PR #20. La regresión queda en `src/services/domain/__tests__/auditFixes.2026-10-20.test.ts`.
 
 - A1. Un sello no reutiliza el pack si el libro está roto.
 - A2. Un v4 sin firma y sin `PACK_UNSIGNED` no verifica. La clave que se compara es la del llavero de firma del pack.
@@ -451,7 +447,7 @@ Detalle: `docs/AUDITORIA_2026-10-20.md`. PR #20. La regresión queda en `src/ser
 
 ## Hecho en la auditoría 2
 
-Detalle: `docs/AUDITORIA_2_2026-10-20.md`. PR #21. La regresión queda en `src/services/domain/__tests__/audit2Fixes.2026-10-20.test.ts`.
+Detalle: `docs/audits/AUDITORIA_2_2026-10-20.md`. PR #21. La regresión queda en `src/services/domain/__tests__/audit2Fixes.2026-10-20.test.ts`.
 
 - El sello (asiento, pack y cola) va en una sola transacción. El candado solo suelta el lease de este runtime. Si el asiento del PIN no se escribe, SecureStore vuelve atrás y el código se puede repetir.
 - `CompanyPolicy` rechaza rangos imposibles. Cada sesión guarda la zona en que se registró. Las horas extra siguen en California.
@@ -462,7 +458,7 @@ Detalle: `docs/AUDITORIA_2_2026-10-20.md`. PR #21. La regresión queda en `src/s
 
 ## Hecho en la auditoría 3
 
-Detalle: `docs/AUDITORIA_3_2026-10-20.md`. PR #23. La regresión queda en `src/services/domain/__tests__/audit3Fixes.2026-10-20.test.ts`.
+Detalle: `docs/audits/AUDITORIA_3_2026-10-20.md`. PR #23. La regresión queda en `src/services/domain/__tests__/audit3Fixes.2026-10-20.test.ts`.
 
 - La primera clave del PIN exige la huella tecleada o la clave anclada en el build (`src/config/employerKeyAnchor.ts`). Un rechazo de huella no gasta el nonce.
 - `verify` sin ancla independiente no deja la identidad como verificada: `identity` queda `unverified` aunque la firma Ed25519 cuadre.
@@ -470,7 +466,7 @@ Detalle: `docs/AUDITORIA_3_2026-10-20.md`. PR #23. La regresión queda en `src/s
 
 ## Hecho en la fase 1
 
-Detalle: `docs/PRUEBA_CAMPO_5.md`. PR #24. La regresión queda en `src/services/runtime/__tests__/phase1Audit.2026-10-21.test.ts`. No cambia la nómina ni el hash de los asientos ya escritos.
+Detalle: `docs/testing/PRUEBA_CAMPO_5.md`. PR #24. La regresión queda en `src/services/runtime/__tests__/phase1Audit.2026-10-21.test.ts`. No cambia la nómina ni el hash de los asientos ya escritos.
 
 - Ubicación simulada. `LocationObject.mocked` no ficha solo (`GeofenceRuntimeService`). Queda en el libro, en Salud y en el PDF (`mockedFacts`). El aviso sale una vez por jornada abierta (`src/services/runtime/mockLocationNotice.ts`). El registro a mano sigue permitido.
 - Salto falso. La distancia que se juzga es la que no cabe en el error de los dos fixes (`effectiveJumpMeters` en `src/services/runtime/geofencePolicy.ts`). El intervalo usa la hora del fix y `clampSampleTimestamp` no la deja pasar de `TimeAuthority`. Dos lecturas a 60 m, separadas 1 s, con ±40 m de error, no son un salto.
@@ -478,7 +474,7 @@ Detalle: `docs/PRUEBA_CAMPO_5.md`. PR #24. La regresión queda en `src/services/
 
 ## Hecho en la fase 2
 
-Detalle: `docs/PRUEBA_CAMPO_6.md`. PR #25. La regresión queda en `src/services/domain/__tests__/phase2Audit.2026-10-21.test.ts`. No cambia la nómina ni la clase de integridad por estas señales.
+Detalle: `docs/testing/PRUEBA_CAMPO_6.md`. PR #25. La regresión queda en `src/services/domain/__tests__/phase2Audit.2026-10-21.test.ts`. No cambia la nómina ni la clase de integridad por estas señales.
 
 - Cada `MANUAL_PATCH` guarda el antes y el después de las horas (`sessionMachine`). Una segunda corrección trae como antes el después de la primera. La nota sigue como `noteDigest`, no en claro.
 - Al cerrar se añade `SESSION_SEALED`. `sessionHash` es el SHA-256 de los hashes de los asientos de esa jornada, en orden, sin el propio sello (`src/services/evidence/sessionSeal.ts`). El PDF y el JSON lo muestran como id forense. Una jornada cerrada antes de esta versión no tiene ese asiento, y verificar un expediente viejo no lo exige.
@@ -487,7 +483,7 @@ Detalle: `docs/PRUEBA_CAMPO_6.md`. PR #25. La regresión queda en `src/services/
 
 ## Hecho en la fase 3
 
-Detalle: `docs/PRUEBA_CAMPO_7.md`. PR #26. La regresión queda en `src/services/domain/__tests__/phase3Audit.2026-10-22.test.ts`. El puntaje y las anomalías no cambian el pago ni VALIDADA.
+Detalle: `docs/testing/PRUEBA_CAMPO_7.md`. PR #26. La regresión queda en `src/services/domain/__tests__/phase3Audit.2026-10-22.test.ts`. El puntaje y las anomalías no cambian el pago ni VALIDADA.
 
 - Estado de monitoreo derivado (`src/core/monitoringState.ts`): Inactivo, Iniciando, Monitoreando, Degradado, Recuperando, Fallo. No es el estado de la jornada. Degradado aparece si no hay muestra en 5 minutos.
 - Latido por componente en la tabla `service_health` (`src/services/runtime/serviceHealth.ts`, `src/services/persistence/schema.ts`): ubicación, geocerca, worker y vigilante. Es local y no entra en el expediente.
@@ -498,7 +494,7 @@ Detalle: `docs/PRUEBA_CAMPO_7.md`. PR #26. La regresión queda en `src/services/
 
 ## Hecho en la fase 4
 
-Detalle: `docs/PRUEBA_CAMPO_8.md`. PR #27. La regresión queda en `src/services/domain/__tests__/phase4Audit.2026-10-22.test.ts`. La cobertura y la reconstrucción son informativas.
+Detalle: `docs/testing/PRUEBA_CAMPO_8.md`. PR #27. La regresión queda en `src/services/domain/__tests__/phase4Audit.2026-10-22.test.ts`. La cobertura y la reconstrucción son informativas.
 
 - Cobertura de la jornada (`src/core/monitoringCoverage.ts`): porcentaje con monitoreo y minutos sin él. El hueco es la unión de `MONITORING_GAP`, de `GPS_LOST` hasta `GPS_RESTORED`, y del servicio parado hasta un `SERVICE_RECOVERY` con éxito. Entra en el expediente como `monitoringCoverage`.
 - Auditoría de avisos críticos (`src/services/runtime/criticalNotices.ts`): llegada, salida, ubicación simulada, monitoreo detenido y recuperación fallida. `displayConfirmed` queda en false: Android no confirma que la notificación se haya pintado. `acceptedByOs` dice si el sistema aceptó programarla. Un toque del operario es `userAcknowledged`.
@@ -562,17 +558,17 @@ Resumen verificable en el código de `main` (`fac761c`, con #51–#57 mergeados)
 
 ## Límites conocidos
 
-- **Android 12+ y el servicio en primer plano.** El sistema puede negar el arranque desde segundo plano (`ForegroundServiceStartNotAllowedException`), salvo exenciones; la que importa aquí es tener Dual Tracker fuera de la optimización de batería. La app lo anota como `SERVICE_RECOVERY_FAILED` y pide abrir Dual Tracker. No hay forma de forzarlo desde el worker. Android 14 exige además el tipo `location`. Ver `src/services/runtime/monitoringRecovery.ts`, `src/services/runtime/bootResume.ts` y `docs/PRUEBA_CAMPO_5.md`.
-- **Sueño profundo y Force Stop en Samsung.** Con la app en suspensión profunda, o tras un Force Stop, el relanzamiento no ocurre hasta que alguien abre Dual Tracker. El worker de fondo no baja de 15 minutos y, con Doze, puede tardar horas. Volver a registrar la geocerca sí se puede intentar desde el fondo. Ver `docs/PRUEBA_CAMPO_5.md`.
-- **Magisk oculto.** El root se lee por existencia de rutas (`su`, Magisk, busybox) en `modules/device-integrity`. Un Magisk oculto puede no salir. Una huella con «generic» puede marcar emulador sin serlo. Sin el binario de EAS, root y opciones de desarrollador quedan sin lectura y no se afirma que el teléfono esté limpio. Ver `docs/PRUEBA_CAMPO_7.md`.
-- **Reconstrucción y política de tránsito.** `sessionReplay` vuelve a pasar los asientos por la máquina con la política vigente. Si la política de tránsito cambia después de congelar un tramo, la reconstrucción puede marcar desajuste (`SESSION_REPLAY`) aunque nadie haya tocado la fila. No se copian las banderas de pago guardadas: eso ocultaría el cambio. Ver `src/services/domain/sessionReplay.ts` y `docs/PRUEBA_CAMPO_8.md`.
+- **Android 12+ y el servicio en primer plano.** El sistema puede negar el arranque desde segundo plano (`ForegroundServiceStartNotAllowedException`), salvo exenciones; la que importa aquí es tener Dual Tracker fuera de la optimización de batería. La app lo anota como `SERVICE_RECOVERY_FAILED` y pide abrir Dual Tracker. No hay forma de forzarlo desde el worker. Android 14 exige además el tipo `location`. Ver `src/services/runtime/monitoringRecovery.ts`, `src/services/runtime/bootResume.ts` y `docs/testing/PRUEBA_CAMPO_5.md`.
+- **Sueño profundo y Force Stop en Samsung.** Con la app en suspensión profunda, o tras un Force Stop, el relanzamiento no ocurre hasta que alguien abre Dual Tracker. El worker de fondo no baja de 15 minutos y, con Doze, puede tardar horas. Volver a registrar la geocerca sí se puede intentar desde el fondo. Ver `docs/testing/PRUEBA_CAMPO_5.md`.
+- **Magisk oculto.** El root se lee por existencia de rutas (`su`, Magisk, busybox) en `modules/device-integrity`. Un Magisk oculto puede no salir. Una huella con «generic» puede marcar emulador sin serlo. Sin el binario de EAS, root y opciones de desarrollador quedan sin lectura y no se afirma que el teléfono esté limpio. Ver `docs/testing/PRUEBA_CAMPO_7.md`.
+- **Reconstrucción y política de tránsito.** `sessionReplay` vuelve a pasar los asientos por la máquina con la política vigente. Si la política de tránsito cambia después de congelar un tramo, la reconstrucción puede marcar desajuste (`SESSION_REPLAY`) aunque nadie haya tocado la fila. No se copian las banderas de pago guardadas: eso ocultaría el cambio. Ver `src/services/domain/sessionReplay.ts` y `docs/testing/PRUEBA_CAMPO_8.md`.
 
 ## TODO (no especificado en las propuestas ni en el código previo)
 
 Se marcan en el código como `TODO(propuesta)`:
 
 - **Seguridad**
-  - Cifrado de campos: implementado (spec FieldCrypto v1.3). Pendiente fuera de Jest: la matriz de dispositivo D1–D15 (`docs/PRUEBAS_DISPOSITIVO.md`).
+  - Cifrado de campos: implementado (spec FieldCrypto v1.3). Pendiente fuera de Jest: la matriz de dispositivo D1–D15 (`docs/testing/PRUEBAS_DISPOSITIVO.md`).
 - **Evidencia**
   - No hay revocación de packs en el modelo actual.
   - El orden relativo AUTO frente a otras severidades de integridad.

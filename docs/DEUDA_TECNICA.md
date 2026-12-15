@@ -1,9 +1,9 @@
 # Deuda Técnica y Plan Post-RC1 — Dual Tracker V1.0.0
 
-**Fecha:** 2026-12-08
-**Base de referencia:** `main` en `49662b7` (`tsc` 0, `audit:theme` 0/164, `check:dates` 119/119, `lint` 0 errores / 5 warnings; **194/194 suites, 1388/1388 tests, 2/2 snapshots**)
+**Fecha:** 2026-12-14
+**Base de referencia:** `main` en `f9480b1` (tras PR #141 `49662b7`, `e2c27f9` y `f9480b1`; `tsc` 0, `audit:theme` 0/164, `check:dates` 119/119; baseline completo en `49662b7`: **194/194 suites, 1388/1388 tests, 2/2 snapshots**)
 **Origen:** confrontación de capacidades de la familia Track contra `dual-tracker@1.0.0`.
-**Regla de alcance:** estos ítems no bloquean el acta RC1 en dispositivo (`docs/PRUEBAS_RC1.md`) y se ejecutan en PRs independientes posteriores, sin alterar `packHash`, `contentHash` de packs ya sellados ni la puerta `npm run gm`.
+**Regla de alcance:** estos ítems no bloquean el acta RC1 en dispositivo (`docs/testing/PRUEBAS_RC1.md`) y se ejecutan en PRs independientes posteriores, sin alterar `packHash`, `contentHash` de packs ya sellados ni la puerta `npm run gm`.
 
 ---
 
@@ -193,11 +193,11 @@
 ## Descartado por diseño en `dual-tracker@1.0.0`
 
 - **Doble tipografía y anillo con nodos (W Tracker):** el proyecto ya consolida `Inter` 400/500/600, `PinClockMark`, `ArrivalMark` y paleta Obsidian/Porcelain auditada por `npm run audit:theme`.
-- **Servidor multi-rol en v1.0.0:** fuera de alcance hasta cerrar pruebas de campo RC1 en dispositivo (`docs/PRUEBAS_RC1.md`).
+- **Servidor multi-rol en v1.0.0:** fuera de alcance hasta cerrar pruebas de campo RC1 en dispositivo (`docs/testing/PRUEBAS_RC1.md`).
 
 ---
 
-## Deuda UI/Arquitectura (`docs/UI_ARCHITECTURE_AUDIT.md`, estado al 2026-12-08)
+## Deuda UI/Arquitectura (`docs/audits/UI_ARCHITECTURE_AUDIT.md`, estado al 2026-12-08)
 
 - **Cerrado en PRs `#129` y `#135`–`#141`:** estados de error en pantallas `useQuery` (`REM-09`), error de PIN en `DeleteSessionModal`, correo oficial `bdevdpaz@gmail.com`, limpieza de código muerto (`flags.ts`, `CardHeader`, `Row`, `KeyValueRow`, `LoadingOverlay`), `IconBox`, `FONT.mono`/`font()`, desacoplo de los 10 imports `components → services`, división de `AdminZonePanel`/`index.tsx`/`settings.tsx` (>700 L), `BrandMark` semántico y alineación de las 194/194 suites de Jest.
 - **Pospuesto para V1.x (no bloquea RC1):** consolidar 5 `<ModalShell>` inline en `ConfirmActionModal` o modales dedicados, dividir `LunchModal` (3 modos), unificar `ScreenContainer`/`headerRight` en rutas secundarias, tokenizar ~6 `letterSpacing`/`borderWidth`/`height: 6` menores, retirar ~60 símbolos exportados sin consumidores externos y limpiar 5 *warnings* menores de `lint` (`import/no-duplicates`).
