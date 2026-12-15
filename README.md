@@ -37,6 +37,7 @@ npm run web             # expo start --web
 npm run typecheck       # tsc --noEmit
 npm run lint            # expo lint (incluye la regla de imports prohibidos en app/)
 npm run doctor          # npx expo-doctor
+npm run audit:theme     # scripts/audit-theme.ts, auditoría de tema y tokens
 npm run check:dates     # scripts/check-dates.ts, camino sin Intl (Hermes)
 ```
 
@@ -90,7 +91,7 @@ npm run gm             # typecheck && lint && test:domain && expo-doctor  (puert
 - `test/setup.ts`: reloj fijo `2026-09-26T15:00:00.000Z` (`test/time.ts`: `time.set`, `time.travel`, `time.jumpWall` para simular deriva), reset de candados del ConcurrencyGuard y del anti-rebote de geocerca, SQLite en memoria recreada por caso, dobles de Expo cableados aquí.
 - `test/mocks/`: un doble por módulo. `expo-sqlite` es SQLite real en memoria (sql.js), así los triggers append-only del ledger y `checkOverlap` se prueban de verdad.
 - `test/fixtures/`: `SessionRecord`, `SpatialFact`, `PayrollStatement`, `LedgerEntry` tipados con los contratos (sin `any`).
-- `__tests__/` colocados por capa. Medido con `npm test` (`jest --runInBand --watchman=false`): **182 suites**, **1329 tests** y **2 snapshots** (medido por Byron en Termux sobre `9c90e2b`, cabeza de la rama del #74, fusionada como `10a48cac`), **todos en verde**. Los 2 tests que #50 rompió (`OperationalHeroCard.test.tsx` y `layoutInset.test.tsx`) se arreglaron en #52. Los componentes cubiertos van más allá de `IntegrityBadge`, `StatusPill` y `SessionTimeline`: `src/components/ui`, `src/components/brand`, `src/components/blocks`, `src/components/feedback`, `src/components/modals`, `src/components/sites` y `src/components/trace`, más nueve archivos de flujo en `app/(tabs)/__tests__` y `app/session/__tests__` (fichar, cerrar, cancelar jornada, almuerzo, sellar, ajustes, PIN, edición y cuarentena).
+- `__tests__/` colocados por capa. Medido con `npm test` (`jest --runInBand --watchman=false`): **194 suites**, **1388 tests** y **2 snapshots** (medido en Termux sobre `main` tras PR #141, `49662b7`), **todos en verde**. Los 2 tests que #50 rompió (`OperationalHeroCard.test.tsx` y `layoutInset.test.tsx`) se arreglaron en #52. Los componentes cubiertos van más allá de `IntegrityBadge`, `StatusPill` y `SessionTimeline`: `src/components/ui`, `src/components/brand`, `src/components/blocks`, `src/components/feedback`, `src/components/modals`, `src/components/sites` y `src/components/trace`, más nueve archivos de flujo en `app/(tabs)/__tests__` y `app/session/__tests__` (fichar, cerrar, cancelar jornada, almuerzo, sellar, ajustes, PIN, edición y cuarentena).
 - Correspondencia de nombres de la propuesta: `california-daily-8-weekly-40` = `CA_DAILY8_WEEKLY40_V1`; `PersistenceService.updateStatus` (no existe) = cualquier `updateSession`/`insertSession` fuera de `SessionEngineService.dispatch`; `PATCH_SESSION` (vista) = `MANUAL_PATCH` (motor); `CERRADA`, `intentRouter`, `startDay`… existen con ese nombre.
 - Ya no queda ningún `test.failing`: el de cifrado de campos pasa desde C2 (spec FieldCrypto v1.3 §17 #3).
 - Estático (`src/core/__tests__/staticGuards.test.ts`): `FieldCryptoService` solo se importa desde `src/services/persistence/**` y `src/core/boot.ts`; `LoggingService` no recibe campos sensibles; Jest resuelve los subpaths `.js` de `@noble`.
@@ -106,14 +107,14 @@ npm run gm             # typecheck && lint && test:domain && expo-doctor  (puert
 
 ```
 dual-tracker/
-├── app/                         ← Expo Router (raíz del proyecto, junto a src/) — 37 archivos `.tsx` de ruta (incluye `_layout`, `+html` y `+not-found`); los flujos de prueba viven en `app/(tabs)/__tests__` y `app/session/__tests__` (Producto §2)
+├── app/                         ← Expo Router (raíz del proyecto, junto a src/) — 38 archivos `.tsx` de ruta (incluye `_layout`, `+html` y `+not-found`); los flujos de prueba viven en `app/(tabs)/__tests__` y `app/session/__tests__` (Producto §2)
 │   ├── _layout.tsx              fuentes Inter, Theme/Toast, FeedbackBridge, boot(), registro de tareas
 │   ├── index.tsx                gate: hidratación → onboarding → descargo → tabs
 │   ├── +not-found.tsx  +html.tsx
 │   ├── (boot)/                  _layout, hydrating
 │   ├── (onboarding)/            _layout (progreso 5 pasos), welcome, disclosure, permissions, profile, ready
 │   ├── (tabs)/                  _layout, index (Hoy), history, reports, settings
-│   ├── session/                 _layout, [id], [id]/trace
+│   ├── session/                 _layout, [id], [id]/trace, [id]/audit
 │   ├── sites/                   _layout, index, new, [id]
 │   ├── report/                  _layout, [periodId], pack/[packId]
 │   ├── support/                 _layout, index, guide/[id], practice
@@ -133,6 +134,7 @@ dual-tracker/
 │   │   │                        useScreenRefresh (useAutoRefresh, usePullToRefresh), useBusyAction
 │   │   ├── refresh/             dataRevision, weekCursor
 │   │   ├── boot.ts              ensureRuntimeReady(), boot(), registerBackgroundTasks()
+│   │   ├── componentPorts.ts    puertos inyectados para desacoplar UI de src/services/
 │   │   ├── conflictDefer.ts     aplazamiento controlado del bloqueo por conflicto
 │   │   ├── healthPolicy.ts      qué sensor bloquea VALIDADA
 │   │   ├── monitoringState.ts   estado derivado de monitoreo
@@ -163,36 +165,38 @@ dual-tracker/
 │   │   │                        provisionAdminPin, exportSupportDiagnostic, fieldCryptoHealth)
 │   ├── support/                 catalog, practice, tips, memory, diagnostic, contentVersion, types, buildLabel, versionLine
 │   ├── components/
-│   │   ├── ui/                  design system: OperationalHeroCard,
+│   │   ├── ui/                  design system: IconBox, AppBrandTitle, OperationalHeroCard,
 │   │   │                        SessionTimeline, IntegrityBadge, StatusPill, ModalShell, PageHeader, Button, Input,
 │   │   │                        Card, Chip, Banner, GlassSurface, VmacSheet, SealAnimation, PracticeWatermark,
 │   │   │                        DocumentPreviewWidget, EmptyState, LiveShiftPanel, DailySummaryBlock,
 │   │   │                        GpsExceptionCard, NotFoundState, LoadingState, keyboard, motion, responsive
-│   │   ├── brand/               PinClockMark, ArrivalMark, BrandHeaderTitle
+│   │   ├── brand/               BrandMark, PinClockMark, ArrivalMark, BrandHeaderTitle
 │   │   ├── sites/               SiteRadiusField
 │   │   ├── support/             HelpButton, LanguageSwitch, ScreenTips, Walkthrough
 │   │   ├── trace/               TracePlane (plano local, sin teselas)
 │   │   ├── modals/              DailySetupModal, ExitDetectionModal, LunchModal, PauseKindModal, EditSessionModal,
 │   │   │                        DeleteSessionModal, AddNoteModal (Producto §7), ConfirmActionModal
 │   │   ├── blocks/              ScreenStatusBanner, PermissionGuidancePanel, PermissionsStep,
-│   │   │                        HealthRow, KeyValueRow, SessionListItem, BackupAdviceCard, OrphanReviewCard
+│   │   │                        AdminCalendarBlock, TodayModals, WorkerMonitoringSection,
+│   │   │                        PayrollReportActions, PeriodAuditSection, HealthRow, SessionListItem,
+│   │   │                        BackupAdviceCard, OrphanReviewCard
 │   │   ├── feedback/            FeedbackBridge (FeedbackService → toast / diálogo)
 │   │   └── legal/               DisclosureContent (compartido por onboarding y legal/)
 │   ├── i18n/                    es.ts (base), en.ts (completo), supportEs.ts, supportEn.ts, microcopy.ts,
 │   │                            legal.ts (descargo/retención versionados), locale.ts
-│   ├── constants/               theme, icons, animations, geolocation, notifications, tasks, security, flags, app, uiLiterals
+│   ├── constants/               theme, icons, animations, geolocation, notifications, tasks, security, app
 │   ├── context/                 ThemeContext, ToastContext
 │   └── utils/                   dateUtils (zona corporativa con Intl), geoUtils, canonicalJson, safeFileName, serializeError,
 │                                hhmm, localPlane, reportRange, companyPolicy, permissionChain,
 │                                permissionGuidance, siteRadius, locateReadings
-├── assets/images/               icon, splash, adaptive-icon, favicon, notification (marca A y D)
+├── assets/images/               icon, splash, splash-icon, adaptive-icon, adaptive-monochrome, favicon, notification-icon
 ├── assets/brand/                SVG fuente A y D; se regeneran con scripts/brand/build.py
 ├── docs/                        raíz (`BUILD.md`, `DEUDA_TECNICA.md`, `privacy.html`, `terms.html`) y 4 subcarpetas:
 │   ├── architecture/            7 mapas/guías HTML de navegación, wireflows y arquitectura funcional por módulo
 │   ├── audits/                  auditorías técnicas, de UI (`UI_ARCHITECTURE_AUDIT.md`), Tanda 1/2 y remediación V1.0.0
 │   ├── guides/                  guías funcionales (`COMPROBANTES_PREMIUM.md`, `IDIOMA.md`, `PIN_APROVISIONAMIENTO.md`, `SOPORTE.md`, etc.)
 │   └── testing/                 plan RC1 (`PRUEBAS_RC1.md`), matriz de dispositivo y pruebas de campo 1–8
-├── scripts/                     check-dates.ts, provision-admin-pin.ts, sample-comprobantes.ts, brand/ (build.py)
+├── scripts/                     audit-theme.ts, check-dates.ts, provision-admin-pin.ts, sample-comprobantes.ts, verify-pack.ts, uiLiterals.ts, brand/ (build.py)
 ├── plugins/                     withDataExtractionRules.js (reglas de extracción de datos de Android: sin copia ni transferencia del sistema)
 ├── app.json  app.config.ts      config base + variante de build (APP_VARIANT=d11)
 ├── eas.json                     perfiles development / preview / preview-simulator / preview-d11 / production
@@ -230,7 +234,7 @@ Reglas que se cumplen en el código:
 - **Tiempo canónico.** Todo timestamp de nómina o auditoría sale de `TimeAuthorityService.now()`.
 - **Evidencia antes que conveniencia.** Una edición manual guarda los tiempos originales (`bookkeeping.original`), pasa la sesión a MANUAL y deja asiento en el ledger encadenado por hash.
 - **Estados de pantalla obligatorios** (`loading / empty / degraded / conflict / ready`). Se resuelven con `ScreenStatusBanner`.
-- **Copy en i18n.** Las rutas no llevan strings legales en duro. El descargo y la retención los sirve `DualDisclosureService` (`src/i18n/legal.ts`, versión `2026-11-v4`; el texto de B2 está pendiente de revisión por la asesoría legal antes de publicar). El inglés está completo: `src/i18n/en.ts` y `src/i18n/supportEn.ts` tienen la misma forma que el español, y `src/i18n/__tests__/i18n.test.ts` exige esa paridad (claves, parámetros y cadenas no vacías). `t()` consulta el español si una clave inglesa faltara; la suite no deja ese hueco.
+- **Copy en i18n.** Las rutas no llevan strings legales en duro. El descargo y la retención los sirve `DualDisclosureService` (`src/i18n/legal.ts`, versión `2026-12-v5`; `DT-04` cerrado en PR `#131` con `docs/privacy.html` y `docs/terms.html`, sin `TODO(legal)` pendientes en `legal.ts`). El inglés está completo: `src/i18n/en.ts` y `src/i18n/supportEn.ts` tienen la misma forma que el español, y `src/i18n/__tests__/i18n.test.ts` exige esa paridad (claves, parámetros y cadenas no vacías). `t()` consulta el español si una clave inglesa faltara; la suite no deja ese hueco.
 
 ---
 
@@ -242,7 +246,7 @@ TimeAuthority, PayrollEngine (políticas `CA_DAILY8_WEEKLY40_V1` y `LEGACY_DAILY
 
 ## Atajos de demo: qué se hizo con ellos
 
-Ninguno se arrastra en silencio. `src/constants/flags.ts` define `DEMO_MODE = false`, y **no existe ningún atajo activable**:
+Ninguno se arrastra en silencio. No existe ningún modo demo ni atajo activable en el código (`src/constants/flags.ts` fue retirado en PR `#135`):
 
 | Atajo en los dumps | Decisión |
 |---|---|
@@ -468,9 +472,9 @@ Detalle: `docs/audits/AUDITORIA_3_2026-10-20.md`. PR #23. La regresión queda en
 
 Detalle: `docs/testing/PRUEBA_CAMPO_5.md`. PR #24. La regresión queda en `src/services/runtime/__tests__/phase1Audit.2026-10-21.test.ts`. No cambia la nómina ni el hash de los asientos ya escritos.
 
-- Ubicación simulada. `LocationObject.mocked` no ficha solo (`GeofenceRuntimeService`). Queda en el libro, en Salud y en el PDF (`mockedFacts`). El aviso sale una vez por jornada abierta (`src/services/runtime/mockLocationNotice.ts`). El registro a mano sigue permitido.
-- Salto falso. La distancia que se juzga es la que no cabe en el error de los dos fixes (`effectiveJumpMeters` en `src/services/runtime/geofencePolicy.ts`). El intervalo usa la hora del fix y `clampSampleTimestamp` no la deja pasar de `TimeAuthority`. Dos lecturas a 60 m, separadas 1 s, con ±40 m de error, no son un salto.
-- Relanzamiento. Si el servicio en primer plano se cae con la jornada abierta, el worker y el vigilante intentan arrancarlo (hasta 3 veces) y vuelven a registrar la geocerca (`src/services/runtime/monitoringRecovery.ts`). El libro anota `MONITORING_STOPPED_DETECTED`, `SERVICE_RECOVERY` y, si no pudo, `SERVICE_RECOVERY_FAILED`. Un hueco de 5 min o más es `MONITORING_GAP`. El umbral de jornada huérfana sigue en 45 min.
+- Ubicación simulada. `LocationObject.mocked` no ficha solo (`GeofenceRuntimeService`). Queda en el libro, en Salud y en el PDF (`mockedFacts`). El aviso sale una vez por jornada abierta (`src/services/runtime/monitoring/mockLocationNotice.ts`). El registro a mano sigue permitido.
+- Salto falso. La distancia que se juzga es la que no cabe en el error de los dos fixes (`effectiveJumpMeters` en `src/services/runtime/monitoring/geofencePolicy.ts`). El intervalo usa la hora del fix y `clampSampleTimestamp` no la deja pasar de `TimeAuthority`. Dos lecturas a 60 m, separadas 1 s, con ±40 m de error, no son un salto.
+- Relanzamiento. Si el servicio en primer plano se cae con la jornada abierta, el worker y el vigilante intentan arrancarlo (hasta 3 veces) y vuelven a registrar la geocerca (`src/services/runtime/recovery/monitoringRecovery.ts`). El libro anota `MONITORING_STOPPED_DETECTED`, `SERVICE_RECOVERY` y, si no pudo, `SERVICE_RECOVERY_FAILED`. Un hueco de 5 min o más es `MONITORING_GAP`. El umbral de jornada huérfana sigue en 45 min.
 
 ## Hecho en la fase 2
 
@@ -479,17 +483,17 @@ Detalle: `docs/testing/PRUEBA_CAMPO_6.md`. PR #25. La regresión queda en `src/s
 - Cada `MANUAL_PATCH` guarda el antes y el después de las horas (`sessionMachine`). Una segunda corrección trae como antes el después de la primera. La nota sigue como `noteDigest`, no en claro.
 - Al cerrar se añade `SESSION_SEALED`. `sessionHash` es el SHA-256 de los hashes de los asientos de esa jornada, en orden, sin el propio sello (`src/services/evidence/sessionSeal.ts`). El PDF y el JSON lo muestran como id forense. Una jornada cerrada antes de esta versión no tiene ese asiento, y verificar un expediente viejo no lo exige.
 - El expurgo de migas y el asiento `TRACE_PURGED` van en la misma transacción (`PersistenceService.deleteSpatialFactsByIds`). Fuera de ella el borrado está prohibido. Las entradas y salidas no se borran.
-- Los cambios de permiso, GPS, avisos y batería dejan asiento solo cuando el estado cambia (`src/services/runtime/operationalHealthLedger.ts`). En Android 12+, la ubicación solo aproximada avisa en Salud y no baja el pago.
+- Los cambios de permiso, GPS, avisos y batería dejan asiento solo cuando el estado cambia (`src/services/runtime/health/operationalHealthLedger.ts`). En Android 12+, la ubicación solo aproximada avisa en Salud y no baja el pago.
 
 ## Hecho en la fase 3
 
 Detalle: `docs/testing/PRUEBA_CAMPO_7.md`. PR #26. La regresión queda en `src/services/domain/__tests__/phase3Audit.2026-10-22.test.ts`. El puntaje y las anomalías no cambian el pago ni VALIDADA.
 
 - Estado de monitoreo derivado (`src/core/monitoringState.ts`): Inactivo, Iniciando, Monitoreando, Degradado, Recuperando, Fallo. No es el estado de la jornada. Degradado aparece si no hay muestra en 5 minutos.
-- Latido por componente en la tabla `service_health` (`src/services/runtime/serviceHealth.ts`, `src/services/persistence/schema.ts`): ubicación, geocerca, worker y vigilante. Es local y no entra en el expediente.
-- El aviso persistente dice el destino, el GPS y el estado de monitoreo (`src/services/runtime/monitoringSnapshot.ts`).
-- Anomalías con severidad LOW, MEDIUM, HIGH o CRITICAL (`src/services/runtime/anomalyCatalog.ts`). Se deduplican. El hecho original sigue en el rastro.
-- Integridad del dispositivo: `modules/device-integrity` lee opciones de desarrollador y rutas de root (`su`, Magisk, busybox); `src/services/runtime/deviceIntegrity.ts` y `src/core/deviceIntegrityAssess.ts` arman la evidencia. Sin lectura no se afirma que el teléfono esté limpio. `modules/device-uptime` lee el reloj de arranque.
+- Latido por componente en la tabla `service_health` (`src/services/runtime/health/serviceHealth.ts`, `src/services/persistence/schema.ts`): ubicación, geocerca, worker y vigilante. Es local y no entra en el expediente.
+- El aviso persistente dice el destino, el GPS y el estado de monitoreo (`src/services/runtime/health/monitoringSnapshot.ts`).
+- Anomalías con severidad LOW, MEDIUM, HIGH o CRITICAL (`src/services/runtime/health/anomalyCatalog.ts`). Se deduplican. El hecho original sigue en el rastro.
+- Integridad del dispositivo: `modules/device-integrity` lee opciones de desarrollador y rutas de root (`su`, Magisk, busybox); `src/services/runtime/health/deviceIntegrity.ts` y `src/core/deviceIntegrityAssess.ts` arman la evidencia. Sin lectura no se afirma que el teléfono esté limpio. `modules/device-uptime` lee el reloj de arranque.
 - Puntaje informativo 0–100 (`src/core/locationTrust.ts`): Excelente, Buena, Regular o Sospechosa. Sale en Salud, en el PDF y en `locationTrust` del expediente.
 
 ## Hecho en la fase 4
@@ -497,11 +501,11 @@ Detalle: `docs/testing/PRUEBA_CAMPO_7.md`. PR #26. La regresión queda en `src/s
 Detalle: `docs/testing/PRUEBA_CAMPO_8.md`. PR #27. La regresión queda en `src/services/domain/__tests__/phase4Audit.2026-10-22.test.ts`. La cobertura y la reconstrucción son informativas.
 
 - Cobertura de la jornada (`src/core/monitoringCoverage.ts`): porcentaje con monitoreo y minutos sin él. El hueco es la unión de `MONITORING_GAP`, de `GPS_LOST` hasta `GPS_RESTORED`, y del servicio parado hasta un `SERVICE_RECOVERY` con éxito. Entra en el expediente como `monitoringCoverage`.
-- Auditoría de avisos críticos (`src/services/runtime/criticalNotices.ts`): llegada, salida, ubicación simulada, monitoreo detenido y recuperación fallida. `displayConfirmed` queda en false: Android no confirma que la notificación se haya pintado. `acceptedByOs` dice si el sistema aceptó programarla. Un toque del operario es `userAcknowledged`.
+- Auditoría de avisos críticos (`src/services/runtime/monitoring/criticalNotices.ts`): llegada, salida, ubicación simulada, monitoreo detenido y recuperación fallida. `displayConfirmed` queda en false: Android no confirma que la notificación se haya pintado. `acceptedByOs` dice si el sistema aceptó programarla. Un toque del operario es `userAcknowledged`.
 - Al sellar y al verificar, `sessionReplay` (`src/services/domain/sessionReplay.ts`) reconstruye los minutos desde el libro y los compara con la fila de `sessions`. Un desajuste es `SESSION_REPLAY`. Nadie reescribe el pago para cuadrarlo. Si un paso no se puede repetir, el resultado es `INCOMPLETE`.
 - Si no hay `prev_hash` repetido, el arranque crea el índice único `idx_ledger_prev_hash` (`ensureUniquePrevHash` en `src/services/persistence/PersistenceService.ts`). Si ya había duplicados, no crea el índice, lo deja en el log y no reescribe asientos.
 - Espera de llegada (`src/services/domain/arrivalDwell.ts`): 0 ms es el fichaje de siempre. El valor del sitio gana al de la empresa. El máximo es 30 minutos. Cuando la espera se cumple, la hora de llegada sigue siendo la primera lectura dentro del sitio.
-- `BOOT_RESUME` (`src/services/runtime/bootResume.ts`): una vez por arranque, si el reloj de uptime dice que el teléfono se reinició después del último latido. Expo no ejecuta JavaScript en el instante de `BOOT_COMPLETED`. Sin ese reloj no se inventa un reinicio.
+- `BOOT_RESUME` (`src/services/runtime/recovery/bootResume.ts`): una vez por arranque, si el reloj de uptime dice que el teléfono se reinició después del último latido. Expo no ejecuta JavaScript en el instante de `BOOT_COMPLETED`. Sin ese reloj no se inventa un reinicio.
 
 ## Hecho en la robustez (PR #30)
 
@@ -535,7 +539,7 @@ Etiquetas para TalkBack, textos y contraste del comprobante. No cambia la matem�
 
 ## Hecho en el rediseño visual (PR #33)
 
-Capa de presentación, sobre los tokens que ya existían (`ModalShell`, `OperationalHeroCard`). No hay un tema paralelo. Las marcas A «Pin-Reloj» y D «Llegada confirmada» se quedan. La paleta vigente es Dual Tracker V1.0.0 (`PALETTE_DARK` / `PALETTE_LIGHT` en `src/constants/theme.ts`): Inter 400/500/600; fondo `#0E0E0E`, tarjetas `#121212`, elevados y campos `#1E1E1E`, borde `#2A2A2A`; relleno primario `#F6C452` y texto sobre ese relleno `#1C1B19`; en claro el papel sigue `#F4F1EA`, la tinta `#1C1B19` y el texto dorado `#7A5D0A`. Estado (claro y oscuro): info `#4A90E2`, éxito `#5CD65C`, aviso `#F8C650`, peligro `#D9534F`, gris `#A8A9AB`. El selector claro de la app sigue oculto. La nómina, la máquina de estados, los hashes del libro, el manifiesto v5 y el sello no cambian.
+Capa de presentación, sobre los tokens que ya existían (`ModalShell`, `OperationalHeroCard`). No hay un tema paralelo. Las marcas A «Pin-Reloj» y D «Llegada confirmada» se quedan. La paleta vigente es Dual Tracker V1.0.0 (`PALETTE_DARK` / `PALETTE_LIGHT` en `src/constants/theme.ts`): Inter 400/500/600; fondo `#0E0E0E`, tarjetas `#121212`, elevados y campos `#1E1E1E`, borde `#2A2A2A`; relleno primario `#F6C452` y texto sobre ese relleno `#1C1B19`; en claro el papel sigue `#F4F1EA`, la tinta `#1C1B19` y el texto dorado `#7A5D0A`. Estado (claro y oscuro): info `#4A90E2`, éxito `#5CD65C`, aviso `#F8C650`, peligro `#D9534F`, gris `#A8A9AB`. El selector de tema (`light | dark | system` + alto contraste) está activo mediante `ThemeSwitch` en bienvenida (`app/(onboarding)/welcome.tsx`) y Ajustes (`app/(tabs)/settings.tsx`). La nómina, la máquina de estados, los hashes del libro, el manifiesto v5 y el sello no cambian.
 
 - **Hoy.** `LiveShiftPanel`: hero con badge, cronómetro y estimado, y «Resumen del día» en el mismo reloj de 1 s. El resto de la pantalla sigue en 60 s. Sin estimado antes de la llegada. `GpsExceptionCard` cubre retraso de señal, asincronía, no show y abandono de zona (`gpsException.ts`). Cada caso es presentación de un estado que ya existía: no cierra la jornada ni cambia el pago. La salida detectada ofrece seguir en operación. El cierre muestra chips de almuerzo 0/30/45/60. Un tránsito cancelado se lee «tránsito (cancelado)».
 - **Historial, Reportes, Ajustes y alta.** Historial filtra con chips y cada fila muestra el id (`history.sessionId` en `SessionListItem`). La vista previa de Reportes pasa `settings.profile.employeeName` a `DocumentPreviewWidget`. Ajustes valida tarifa y números en línea: Guardar no persiste `NaN`, y un campo de tarifa vacío no se guarda como 0. El pie usa `settingsFooterLine`: versión, build y, si la build lo trae, los 7 primeros caracteres del commit. La bienvenida no lee `useTheme()`: renderiza `ThemeSwitch` (`app/(onboarding)/welcome.tsx:28`) y deja Continuar en el `footer` de `ScreenScroll` (`:21`).
@@ -558,7 +562,7 @@ Resumen verificable en el código de `main` (`fac761c`, con #51–#57 mergeados)
 
 ## Límites conocidos
 
-- **Android 12+ y el servicio en primer plano.** El sistema puede negar el arranque desde segundo plano (`ForegroundServiceStartNotAllowedException`), salvo exenciones; la que importa aquí es tener Dual Tracker fuera de la optimización de batería. La app lo anota como `SERVICE_RECOVERY_FAILED` y pide abrir Dual Tracker. No hay forma de forzarlo desde el worker. Android 14 exige además el tipo `location`. Ver `src/services/runtime/monitoringRecovery.ts`, `src/services/runtime/bootResume.ts` y `docs/testing/PRUEBA_CAMPO_5.md`.
+- **Android 12+ y el servicio en primer plano.** El sistema puede negar el arranque desde segundo plano (`ForegroundServiceStartNotAllowedException`), salvo exenciones; la que importa aquí es tener Dual Tracker fuera de la optimización de batería. La app lo anota como `SERVICE_RECOVERY_FAILED` y pide abrir Dual Tracker. No hay forma de forzarlo desde el worker. Android 14 exige además el tipo `location`. Ver `src/services/runtime/recovery/monitoringRecovery.ts`, `src/services/runtime/recovery/bootResume.ts` y `docs/testing/PRUEBA_CAMPO_5.md`.
 - **Sueño profundo y Force Stop en Samsung.** Con la app en suspensión profunda, o tras un Force Stop, el relanzamiento no ocurre hasta que alguien abre Dual Tracker. El worker de fondo no baja de 15 minutos y, con Doze, puede tardar horas. Volver a registrar la geocerca sí se puede intentar desde el fondo. Ver `docs/testing/PRUEBA_CAMPO_5.md`.
 - **Magisk oculto.** El root se lee por existencia de rutas (`su`, Magisk, busybox) en `modules/device-integrity`. Un Magisk oculto puede no salir. Una huella con «generic» puede marcar emulador sin serlo. Sin el binario de EAS, root y opciones de desarrollador quedan sin lectura y no se afirma que el teléfono esté limpio. Ver `docs/testing/PRUEBA_CAMPO_7.md`.
 - **Reconstrucción y política de tránsito.** `sessionReplay` vuelve a pasar los asientos por la máquina con la política vigente. Si la política de tránsito cambia después de congelar un tramo, la reconstrucción puede marcar desajuste (`SESSION_REPLAY`) aunque nadie haya tocado la fila. No se copian las banderas de pago guardadas: eso ocultaría el cambio. Ver `src/services/domain/sessionReplay.ts` y `docs/testing/PRUEBA_CAMPO_8.md`.

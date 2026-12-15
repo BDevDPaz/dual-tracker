@@ -74,9 +74,9 @@
   - `src/services/runtime/__tests__/biometricAdmin.test.ts`: rechazo sin PIN, rechazo sin hardware, cancelación/error no desbloquea, éxito respeta TTL y bloqueo por intentos.
   - `app/(tabs)/__tests__/settings.admin.flow.test.tsx`: cobertura del flujo en pantalla.
 
-### DT-04 — Cierre legal y publicación en tiendas (`PR-O1D`)
+### DT-04 — Cierre legal y publicación en tiendas (`PR-O1D` — Hecho en `#131`)
 
-- **Brecha actual:** existen marcadores `TODO(legal)` pendientes de validación jurídica antes de publicar en Google Play / App Store.
+- **Estado actual:** cerrado en código (`PR #131`): `PRIVACY_POLICY_URL` y correo oficial configurados en `src/constants/app.ts`, `docs/privacy.html` y `docs/terms.html` publicados, `DISCLOSURE_VERSION = "2026-12-v5"` en `src/i18n/legal.ts` y cero `TODO(legal)` pendientes en producción.
 - **Archivos afectados:**
   - `src/constants/app.ts`: completar `PRIVACY_POLICY_URL` (HTTPS pública, no PDF) y `PRIVACY_CONTACT_EMAIL`.
   - `src/i18n/legal.ts`: sustituir el texto pendiente de revisión legal en `blocks` y `summary` (ES/EN) y subir `DISCLOSURE_VERSION` (p. ej. `"2026-12-v5"`) para forzar re-aceptación.
@@ -105,9 +105,10 @@
   - `src/services/domain/__tests__/gpsAsyncState.test.ts`: entrada en asincronía deduplicada, limpieza al recibir fix válido o confirmación manual, y no afectación a `PayrollEngineService`.
   - `src/components/ui/__tests__/gpsException.test.ts`: render con `bookkeeping.gpsAsync` activo.
 
-### DT-06 — Confirmación de inicio tras llegada temprana, optativa (`PR-O2B`)
+### DT-06 — Confirmación de inicio tras llegada temprana, optativa (`PR-O2B` — Hecho en `#86`, default actualizado en `#126`)
 
-- **Brecha actual:** al confirmar llegada en geocerca (`ARRIVAL_CONFIRMED`), la jornada pasa de inmediato a `ACTIVA` y comienza a contar tiempo trabajado aunque el operario haya llegado antes de su turno programado.
+- **Nota de estado vigente:** implementado en PR `#86`; en `REM-19` (`PR #126`) el valor por defecto de `requireStartConfirmationOnArrival` pasó a `true`.
+- **Brecha previa al PR:** al confirmar llegada en geocerca (`ARRIVAL_CONFIRMED`), la jornada pasa de inmediato a `ACTIVA` y comienza a contar tiempo trabajado aunque el operario haya llegado antes de su turno programado.
 - **Objetivo:** añadir una bandera opcional en `CompanyPolicy` (apagada por defecto) para separar «llegada registrada al sitio» de «inicio efectivo de trabajo» mediante aviso accionable a la hora programada, conservando intacto el arranque directo actual cuando está desactivada.
 - **Contratos:**
   - `src/core/contracts/settings.ts`: en `CompanyPolicy`, añadir `requireStartConfirmationOnArrival?: boolean` (default `false`) y opcionalmente `scheduledShiftStartHHmm?: string | null`.
@@ -121,9 +122,10 @@
 - **Pruebas:**
   - `src/services/domain/__tests__/earlyArrivalConfirmation.test.ts`: bandera apagada mantiene comportamiento actual; bandera encendida no suma tiempo trabajado entre `arrivedAtMs` y `CONFIRM_WORK_START`, y queda registrado en el libro.
 
-### DT-07 — Umbral de salida inequívoca ampliado (`PR-O2C`)
+### DT-07 — Umbral de salida inequívoca ampliado (`PR-O2C` — Hecho en `#87`)
 
-- **Brecha actual:** `FAR_DEPARTURE_M` (`150 m` en `src/services/runtime/monitoring/geofencePolicy.ts`) acelera el armado frente a rebote temprano, pero confirmar la salida sigue exigiendo `EXIT_CONFIRM_STRIKES = 3` (`~45 s`). Falta validar en campo si a distancias mayores (p. ej. `>= 1000 m`) conviene una señal adicional para evitar esperas cuando el operario ya se alejó claramente en vehículo.
+- **Nota de estado vigente:** implementado en PR `#87` con `EXTREME_DEPARTURE_M = 1_500` (pendiente solo de calibrar en dispositivo tras RC1).
+- **Brecha previa al PR:** `FAR_DEPARTURE_M` (`150 m` en `src/services/runtime/monitoring/geofencePolicy.ts`) acelera el armado frente a rebote temprano, pero confirmar la salida sigue exigiendo `EXIT_CONFIRM_STRIKES = 3` (`~45 s`). Falta validar en campo si a distancias mayores (p. ej. `>= 1000 m`) conviene una señal adicional para evitar esperas cuando el operario ya se alejó claramente en vehículo.
 - **Objetivo:** evaluar con datos del acta RC1 en dispositivo si `FAR_DEPARTURE_M` basta o si se introduce una señal de distancia extrema (`EXTREME_DEPARTURE_M`, p. ej. `1000 m`) manteniendo el candado de precisión (`accuracyM <= EXIT_ACCURACY_MAX_M`).
 - **Contratos y módulos afectados:**
   - `src/services/runtime/monitoring/geofencePolicy.ts`: nueva señal pura `isExtremeDeparture(distM, radiusM, accuracyM)` (sin bajar el requisito de precisión ni aceptar ubicaciones simuladas `mocked`).
@@ -174,7 +176,7 @@
 - **Brecha actual:** `OfflineQueueService` (`src/services/persistence/OfflineQueueService.ts`) y `employerPortal.ts` únicamente encolan expedientes ya sellados (`packId`, `idempotencyKey = packHash`, `nextAttemptAtMs`) para un POST HTTPS optativo cuando la empresa activa el portal; no existen eventos de jornada en *outbox*, cuentas/tokens de usuario ni correcciones administrativas enviadas desde un servidor.
 - **Principio rector:** mantener el modelo *local-first* y el libro *append-only*; ningún evento sincronizado reescribe el libro local ni bloquea el fichaje sin red.
 - **Sub-PR 4A — *Outbox* de eventos ordenado por secuencia (`src/services/persistence/`):**
-  - **Esquema SQLite (v10):** nueva tabla `sync_outbox` (`id`, `employee_id`, `workday_key`, `seq`, `event_type`, `payload_json`, `idempotency_key`, `status` [`PENDING` | `IN_FLIGHT` | `APPLIED` | `CONFLICT` | `REJECTED`], `attempts`, `next_attempt_at_ms`, `created_at_ms`).
+  - **Esquema SQLite (`v13+`, sobre el `SCHEMA_VERSION = 12` vigente):** nueva tabla `sync_outbox` (`id`, `employee_id`, `workday_key`, `seq`, `event_type`, `payload_json`, `idempotency_key`, `status` [`PENDING` | `IN_FLIGHT` | `APPLIED` | `CONFLICT` | `REJECTED`], `attempts`, `next_attempt_at_ms`, `created_at_ms`).
   - **Eventos cubiertos:** `START_DAY`, `ARRIVAL_CONFIRMED`, `PAUSE_START`, `PAUSE_END`, `TRANSFER_START`, `CLOSE_DAY`, además del envío de expedientes ya existente.
   - **Envío por lotes y vuelo único:** `SyncService` con *mutex* de vuelo único (`ConcurrencyGuardService`), acotado al `employee_id` autenticado (en teléfonos compartidos, los pendientes de otro empleado quedan intactos), enviando lotes en orden estricto por `workday_key` + `seq` y procesando respuesta individual por ítem (`APPLIED` → ack, `DUPLICATE` → ack idempotente, `REJECTED` transitorio → *backoff* exponencial, `CONFLICT` / rechazo definitivo → aparcar sin reenviar).
 - **Sub-PR 4B — Autenticación Bearer/refresh rotativa (`src/services/runtime/security/`):**
@@ -197,7 +199,7 @@
 
 ---
 
-## Deuda UI/Arquitectura (`docs/audits/UI_ARCHITECTURE_AUDIT.md`, estado al 2026-12-08)
+## Deuda UI/Arquitectura (`docs/audits/UI_ARCHITECTURE_AUDIT.md`, estado al 2026-12-14)
 
 - **Cerrado en PRs `#129` y `#135`–`#141`:** estados de error en pantallas `useQuery` (`REM-09`), error de PIN en `DeleteSessionModal`, correo oficial `bdevdpaz@gmail.com`, limpieza de código muerto (`flags.ts`, `CardHeader`, `Row`, `KeyValueRow`, `LoadingOverlay`), `IconBox`, `FONT.mono`/`font()`, desacoplo de los 10 imports `components → services`, división de `AdminZonePanel`/`index.tsx`/`settings.tsx` (>700 L), `BrandMark` semántico y alineación de las 194/194 suites de Jest.
 - **Pospuesto para V1.x (no bloquea RC1):** consolidar 5 `<ModalShell>` inline en `ConfirmActionModal` o modales dedicados, dividir `LunchModal` (3 modos), unificar `ScreenContainer`/`headerRight` en rutas secundarias, tokenizar ~6 `letterSpacing`/`borderWidth`/`height: 6` menores, retirar ~60 símbolos exportados sin consumidores externos y limpiar 5 *warnings* menores de `lint` (`import/no-duplicates`).
