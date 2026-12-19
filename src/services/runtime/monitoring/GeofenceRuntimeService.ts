@@ -8,7 +8,7 @@
  * seis sesiones sueltas, un CIERRE AUTOMÁTICO de 0.00 h y tránsito 0):
  *  - La llegada en coche ya no se rechaza por ir a más de 15 km/h ni por un
  *    salto > 500 m desde el sitio anterior. Solo una velocidad imposible.
- *  - Precisión peor que 50 m pero dentro del radio del sitio sí ficha.
+ *  - Precisión peor que el umbral (50 m) dentro del radio pregunta y no ficha sola.
  *  - Histéresis: salir exige quedar más allá del radio, no rozarlo.
  *  - Los primeros 90 s se ignora un EXIT que no sea una salida clara
  *    (Android dispara EXIT al registrar estando ya dentro → cierre de 0 min).
@@ -49,8 +49,10 @@ import {
   classifyExitReading,
   effectiveJumpMeters,
   isExtremeDeparture,
+  gpsQuality,
   isFarOutside,
   movementIssue,
+  retroactiveExitAt,
   osGeofenceRadius,
   parseGeofenceIdentifier,
   presenceZone,
@@ -225,6 +227,7 @@ const ASYNC_RELIABILITY_ISSUES = new Set([
   "NO_FIX",
   "ACCURACY_UNKNOWN",
   "ACCURACY_GT_RADIUS",
+  "ACCURACY_WEAK",
   "HYSTERESIS",
   "OUTSIDE_ACCURACY",
   "UNRELIABLE_FIX",
@@ -259,6 +262,8 @@ async function reliabilityIssue(type: "ENTER" | "EXIT", fix: Fix | null, target:
   if (fix.mocked) return "MOCK_LOCATION";
   if (fix.accuracyM === null) return "ACCURACY_UNKNOWN";
   if (fix.accuracyM > target.radiusM) return "ACCURACY_GT_RADIUS";
+  const limit = (await SettingsService.load()).company.arrivalAccuracyM ?? MAX_ACCEPTABLE_ACCURACY_METERS;
+  if (gpsQuality(fix.accuracyM, target.radiusM, limit) === "weak") return "ACCURACY_WEAK";
   const dist = getDistanceFromLatLonInMeters(fix.lat, fix.lon, target.lat, target.lon);
   if (!Number.isFinite(dist)) return "INVALID_COORDS";
   const jump = await jumpAgainstLast(fix, nowMs);
@@ -355,12 +360,46 @@ interface ArrivalHold {
   siteId: number;
   sinceMs: number;
   fact: SpatialFact;
+  goodReadings: number;
+}
+
+interface LastInside {
+  sessionId: number;
+  siteId: number;
+  atMs: number;
 }
 
 async function arrivalDwellFor(siteId: number): Promise<number> {
   const site = await PersistenceService.getSite(siteId);
   const settings = await SettingsService.load();
   return resolveArrivalDwellMs(site, settings.company);
+}
+
+async function arrivalReadingsFor(): Promise<number> {
+  const n = (await SettingsService.load()).company.arrivalReadings;
+  return typeof n === "number" && n >= 1 ? n : 1;
+}
+
+async function arrivalNeedsHold(siteId: number): Promise<boolean> {
+  return (await arrivalDwellFor(siteId)) > 0 || (await arrivalReadingsFor()) > 1;
+}
+
+async function rememberLastInside(session: SessionRecord, siteId: number, accuracyM: number | null, atMs: number): Promise<void> {
+  if (session.domainStatus !== "ACTIVA" && session.domainStatus !== "SALIDA") return;
+  const limit = (await SettingsService.load()).company.arrivalAccuracyM ?? MAX_ACCEPTABLE_ACCURACY_METERS;
+  if (accuracyM === null || accuracyM > limit) return;
+  await PersistenceService.setKv(KV_KEYS.LAST_INSIDE, { sessionId: session.id, siteId, atMs } satisfies LastInside);
+}
+
+async function exitInstant(sessionId: number, siteId: number, deliveredAtMs: number): Promise<number> {
+  const last = await PersistenceService.getKv<LastInside>(KV_KEYS.LAST_INSIDE);
+  const inside = last && last.sessionId === sessionId && last.siteId === siteId ? last.atMs : null;
+  return retroactiveExitAt(inside, deliveredAtMs);
+}
+
+async function clearArrivalHold(sessionId: number): Promise<void> {
+  await PersistenceService.deleteKv(KV_KEYS.ARRIVAL_DWELL).catch(() => {});
+  await NotificationService.dismissArrivalHold(sessionId).catch(() => {});
 }
 
 type HoldGate = { action: "continue" } | { action: "waiting" } | { action: "dispatched"; ok: boolean };
@@ -370,15 +409,18 @@ type HoldGate = { action: "continue" } | { action: "waiting" } | { action: "disp
  * ENTER) o ya cumplió y ficha con la hora de la primera lectura. 0 ms no espera.
  */
 async function consumeArrivalHold(session: SessionRecord, siteId: number, kind: "ENTER" | "SAMPLE", silentWait = false): Promise<HoldGate> {
-  const dwell = await arrivalDwellFor(siteId);
-  if (dwell <= 0) {
+  if (!(await arrivalNeedsHold(siteId))) {
     await PersistenceService.deleteKv(KV_KEYS.ARRIVAL_DWELL).catch(() => {});
     return { action: "continue" };
   }
+  const dwell = await arrivalDwellFor(siteId);
+  const readings = await arrivalReadingsFor();
   const pending = await PersistenceService.getKv<ArrivalHold>(KV_KEYS.ARRIVAL_DWELL);
   if (!pending || pending.sessionId !== session.id || pending.siteId !== siteId) return { action: "continue" };
   const now = TimeAuthorityService.now();
-  if (now - pending.sinceMs < dwell) {
+  const goodReadings = silentWait ? pending.goodReadings ?? 1 : (pending.goodReadings ?? 1) + 1;
+  if (!silentWait) await PersistenceService.setKv(KV_KEYS.ARRIVAL_DWELL, { ...pending, goodReadings });
+  if (now - pending.sinceMs < dwell || goodReadings < readings) {
     if (!silentWait) {
       await appendGeofenceDiag({
         kind,
@@ -415,7 +457,10 @@ async function rememberArrivalHold(session: SessionRecord, fact: SpatialFact, ki
     siteId,
     sinceMs: fact.timestampMs,
     fact,
+    goodReadings: 1,
   });
+  const readyAt = fact.timestampMs + (await arrivalDwellFor(siteId));
+  await NotificationService.notifyArrivalHold(session.id, formatTime(readyAt)).catch(() => {});
   await appendGeofenceDiag({
     kind,
     region: geofenceIdentifier(session.id, siteId),
@@ -467,6 +512,7 @@ async function commitArrival(
   };
   await SessionEngineService.recordSpatialFact(fact);
   if (issue !== null) {
+    if (issue === "ACCURACY_WEAK") await NotificationService.notifyWeakGps(session.id).catch(() => {});
     if (ASYNC_RELIABILITY_ISSUES.has(issue)) {
       await enterGpsAsync(session, "ARRIVAL_PENDING", fix.accuracyM, issue);
     }
@@ -482,7 +528,7 @@ async function commitArrival(
     return false;
   }
   await GeofenceRuntimeService.clearPendingExit();
-  if ((await arrivalDwellFor(siteId)) > 0) {
+  if (await arrivalNeedsHold(siteId)) {
     await resolveGpsAsyncIfActive(session, "RELIABLE_FIX");
     await rememberArrivalHold(session, fact, kind);
     return false;
@@ -945,7 +991,7 @@ export const GeofenceRuntimeService = {
       const held = await consumeArrivalHold(session, target.siteId, "ENTER");
       if (held.action !== "continue") return;
     }
-    if (type === "EXIT") await PersistenceService.deleteKv(KV_KEYS.ARRIVAL_DWELL).catch(() => {});
+    if (type === "EXIT") await clearArrivalHold(session.id);
     const guard = type === "EXIT" ? await reregisterGuard(session.id) : null;
     const guarded = guard !== null && session.domainStatus === "ACTIVA";
     const fact: SpatialFact = {
@@ -1001,11 +1047,14 @@ export const GeofenceRuntimeService = {
       if ((session.domainStatus === "ESPERANDO" || session.domainStatus === "TRASLADO") && reason !== null && ASYNC_RELIABILITY_ISSUES.has(reason)) {
         await enterGpsAsync(session, "ARRIVAL_PENDING", fix?.accuracyM ?? null, reason);
       }
+      if ((session.domainStatus === "ESPERANDO" || session.domainStatus === "TRASLADO") && reason === "ACCURACY_WEAK") {
+        await NotificationService.notifyWeakGps(session.id).catch(() => {});
+      }
       if (session.domainStatus === "ACTIVA" && issue === null && zone !== "outside") {
         await resolveGpsAsyncIfActive(session, "RELIABLE_FIX");
       }
       if ((session.domainStatus === "ESPERANDO" || session.domainStatus === "TRASLADO") && reason === null && fix) {
-        if ((await arrivalDwellFor(target.siteId)) > 0) {
+        if (await arrivalNeedsHold(target.siteId)) {
           await resolveGpsAsyncIfActive(session, "RELIABLE_FIX");
           await rememberArrivalHold(session, fact, "ENTER");
           return;
@@ -1092,7 +1141,7 @@ export const GeofenceRuntimeService = {
     const pending: PendingExit = {
       sessionId: session.id,
       siteId: target.siteId,
-      firstExitAtMs: nowMs,
+      firstExitAtMs: await exitInstant(session.id, target.siteId, nowMs),
       reliable: fact.reliable,
       reason: fact.reason ?? null,
       strikes: 1,
@@ -1266,6 +1315,25 @@ export const GeofenceRuntimeService = {
    * Si la espera de llegada ya se cumplió, ficha con la hora de la primera
    * lectura. No dispara un temporizador: la siguiente muestra o el worker lo llaman.
    */
+  /** N03: Empezar ya. Ficha con la hora de la primera lectura, sin esperar. */
+  async confirmArrivalHold(sessionId: number): Promise<boolean> {
+    const pending = await PersistenceService.getKv<ArrivalHold>(KV_KEYS.ARRIVAL_DWELL);
+    if (!pending || pending.sessionId !== sessionId) return false;
+    const session = await PersistenceService.getSession(sessionId);
+    if (!session || (session.domainStatus !== "ESPERANDO" && session.domainStatus !== "TRASLADO")) return false;
+    await PersistenceService.deleteKv(KV_KEYS.ARRIVAL_DWELL);
+    const r = await dispatchArrivalOnce(session.id, pending.fact);
+    if (r.ok) await NotificationService.notifyArrivalRegistered(session.id, formatTime(pending.fact.timestampMs)).catch(() => {});
+    return r.ok;
+  },
+
+  /** N03: No es trabajo. Borra la espera y no crea entrada. */
+  async dismissArrivalHold(sessionId: number): Promise<void> {
+    const pending = await PersistenceService.getKv<ArrivalHold>(KV_KEYS.ARRIVAL_DWELL);
+    if (pending && pending.sessionId !== sessionId) return;
+    await clearArrivalHold(sessionId);
+  },
+
   async flushArrivalDwell(): Promise<boolean> {
     const pending = await PersistenceService.getKv<ArrivalHold>(KV_KEYS.ARRIVAL_DWELL);
     if (!pending) return false;
@@ -1354,8 +1422,12 @@ export const GeofenceRuntimeService = {
     }
 
     if ((session.domainStatus === "ESPERANDO" || session.domainStatus === "TRASLADO") && zone !== "inside") {
-      await PersistenceService.deleteKv(KV_KEYS.ARRIVAL_DWELL).catch(() => {});
+      await clearArrivalHold(session.id);
       if (session.domainStatus === "ESPERANDO") await maybeNotifyOffsite(session, fix, target, at);
+    }
+
+    if (session.domainStatus === "ACTIVA" && zone === "inside") {
+      await rememberLastInside(session, target.siteId, sample.accuracyM, at);
     }
 
     if ((session.domainStatus === "ESPERANDO" || session.domainStatus === "TRASLADO") && zone === "inside") {
@@ -1408,7 +1480,7 @@ export const GeofenceRuntimeService = {
       const armed: PendingExit = {
         sessionId: session.id,
         siteId: target.siteId,
-        firstExitAtMs: at,
+        firstExitAtMs: await exitInstant(session.id, target.siteId, at),
         reliable: true,
         reason: null,
         strikes: 1,
@@ -1463,7 +1535,7 @@ export const GeofenceRuntimeService = {
     const armed: PendingExit = {
       sessionId: ctx.session.id,
       siteId: ctx.target.siteId,
-      firstExitAtMs: nowMs,
+      firstExitAtMs: await exitInstant(ctx.session.id, ctx.target.siteId, nowMs),
       reliable: true,
       reason: null,
       strikes: 1,

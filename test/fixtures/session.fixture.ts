@@ -13,7 +13,16 @@ export const HOUR = 60 * MIN;
 /** "california-daily-8-weekly-40" de la propuesta = CA_DAILY8_WEEKLY40_v1 en el código. */
 export const CA_POLICY_ID = CA_DAILY8_WEEKLY40_V1.id;
 
-export const COMPANY: CompanyPolicy = { ...DEFAULT_COMPANY_POLICY, overtimePolicyId: CA_POLICY_ID };
+/**
+ * Las pruebas de geocerca conservan la llegada inmediata de una lectura.
+ * Una instalación nueva usa 150 m, 50 m, 2 lecturas y 2 min.
+ */
+export const COMPANY: CompanyPolicy = {
+  ...DEFAULT_COMPANY_POLICY,
+  overtimePolicyId: CA_POLICY_ID,
+  arrivalDwellMs: 0,
+  arrivalReadings: 1,
+};
 export const RATES = { hourlyRate: 20, overtimeMultiplier: 1.5 };
 
 type SessionOverrides = Partial<Omit<SessionRecord, "bookkeeping">> & { bookkeeping?: Partial<SessionRecord["bookkeeping"]> };

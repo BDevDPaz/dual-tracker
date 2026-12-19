@@ -15,7 +15,8 @@ describe("geofencePolicy", () => {
     expect(presenceZone(120, 100, 10)).toBe("unknown");
     expect(presenceZone(200, 100, 10)).toBe("outside");
     expect(isFarOutside(200, 100, 10)).toBe(false);
-    expect(isFarOutside(400, 100, 10)).toBe(true);
+    expect(isFarOutside(400, 100, 10)).toBe(false);
+    expect(isFarOutside(3_400, 100, 10)).toBe(true);
   });
 
   test("un rebote recién llegado se tira; una salida clara se confirma al vencer el debounce", () => {

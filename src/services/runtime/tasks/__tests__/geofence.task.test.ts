@@ -230,14 +230,14 @@ describe("geofence.task", () => {
     expect((await PersistenceService.getSession(s.id))?.domainStatus).toBe("ACTIVA");
   });
 
-  test("precisión 80 m dentro de un radio de 100 m ficha (el tope de 50 m no veta)", async () => {
+  test("precisión 80 m dentro del radio pregunta y no ficha sola", async () => {
     const { siteA } = await seedWorldAuto();
     const s = await mustDispatch({ type: "START_DAY", siteId: siteA });
     LocationMock.__setPosition(SITE_LAT, SITE_LON, 80);
     await TaskManagerMock.__run(GEOFENCE_TASK_NAME, { eventType: ENTER, region: region(s.id, siteA) });
-    expect((await PersistenceService.getSession(s.id))?.domainStatus).toBe("ACTIVA");
+    expect((await PersistenceService.getSession(s.id))?.domainStatus).toBe("ESPERANDO");
     const [f] = await PersistenceService.listSpatialFacts(s.id, ["ENTER"]);
-    expect(f.reliable).toBe(true);
+    expect(f.reliable).toBe(false);
   });
 
   test("un salto de 10 km en 20 min no rechaza la llegada", async () => {

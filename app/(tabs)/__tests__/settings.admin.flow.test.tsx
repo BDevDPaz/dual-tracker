@@ -114,7 +114,7 @@ describe("Ajustes · zona de administración", () => {
     await act(async () => {
       fireEvent.press(saveButton());
     });
-    expect((await SettingsService.load()).company.arrivalDwellMs ?? 0).toBe(0);
+    expect((await SettingsService.load()).company.arrivalDwellMs).toBe(120_000);
 
     fireEvent.changeText(field(t("settings.arrivalDwell")), "5");
     expect(screen.queryByText(t("settings.validation.dwellRange"))).toBeNull();

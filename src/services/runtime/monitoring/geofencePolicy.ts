@@ -12,8 +12,11 @@ import { IMPOSSIBLE_SPEED_KMH } from "../../../constants/geolocation";
 export const ANDROID_MIN_OS_RADIUS_M = 100;
 /** Hay que superar el radio por este margen para dar la salida por buena. */
 export const EXIT_HYSTERESIS_M = 50;
-/** Salida inequívoca: se acepta aunque la llegada sea de hace unos segundos. */
-export const FAR_DEPARTURE_M = 150;
+/**
+ * Salida inequívoca (A03): 3,2 km. Por debajo, confirman las lecturas de salida.
+ * La hora registrada es la última lectura buena dentro, no la de la confirmación.
+ */
+export const FAR_DEPARTURE_M = 3_200;
 /**
  * DT-07: salida a distancia extrema (listo para calibrar tras pruebas de calle RC1).
  * Con precisión ≤ EXIT_ACCURACY_MAX_M y sin ubicación simulada confirma sin esperar 3 strikes.
@@ -93,6 +96,24 @@ export function classifyExitReading(distM: number, radiusM: number, accuracyM: n
   if (distM <= radiusM) return "inside";
   if (distM >= radiusM + EXIT_HYSTERESIS_M) return "outside";
   return "ignore";
+}
+
+/**
+ * good: precisión ≤ umbral (50 m). weak: peor que el umbral pero ≤ radio; solo pregunta.
+ * useless: no se puede saber si está dentro. El GPS débil no recorta el pago.
+ */
+export function gpsQuality(accuracyM: number | null, radiusM: number, limitM: number): "good" | "weak" | "useless" {
+  if (radiusM <= 0 || accuracyM === null || !Number.isFinite(accuracyM) || accuracyM < 0) return "useless";
+  if (accuracyM > radiusM) return "useless";
+  if (!Number.isFinite(limitM) || limitM <= 0) return "good";
+  if (accuracyM > limitM) return "weak";
+  return "good";
+}
+
+/** La entrega tardía o el fin de la cuenta no alargan la jornada. */
+export function retroactiveExitAt(lastInsideAtMs: number | null, deliveredAtMs: number): number {
+  if (typeof lastInsideAtMs === "number" && Number.isFinite(lastInsideAtMs) && lastInsideAtMs <= deliveredAtMs) return lastInsideAtMs;
+  return deliveredAtMs;
 }
 
 export function isFarOutside(distM: number, radiusM: number, accuracyM: number | null): boolean {

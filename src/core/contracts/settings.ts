@@ -128,6 +128,10 @@ export interface CompanyPolicy {
    * No cambia la fórmula de la nómina.
    */
   arrivalDwellMs?: number;
+  /** Precisión máxima (m) para fichar solo. Por encima, dentro del radio, solo se pregunta. */
+  arrivalAccuracyM?: number;
+  /** Lecturas buenas seguidas antes del fichaje automático. */
+  arrivalReadings?: number;
   /**
    * Objetivo diario en minutos para la barra de progreso (P6).
    * Ausente = 480 (8 h). LiveShiftPanel / Hero usan este valor y lo limitan a 0-1.

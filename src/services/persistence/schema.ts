@@ -311,6 +311,10 @@ export const KV_KEYS = {
   DEVICE_INTEGRITY: "runtime.device_integrity",
   /** Llegada automática en espera de dwell. No es la salida pendiente. */
   ARRIVAL_DWELL: "runtime.arrival_dwell",
+  /** Última lectura buena dentro del sitio. */
+  LAST_INSIDE: "runtime.last_inside",
+  /** Cierre diferido mientras N08 pregunta el almuerzo. */
+  LUNCH_CLOSE: "runtime.lunch_close",
   /** EXIT inicial de Android al re-registrar la geocerca de origen tras cancelar un traslado. */
   REREGISTER_EXIT_GUARD: "runtime.reregister_exit_guard",
   /** Día (YYYY-MM-DD) en que no debe salir el recordatorio. */

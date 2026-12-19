@@ -28,6 +28,7 @@ import { SettingsService } from "../../persistence/SettingsService";
 import { StoreActions } from "../../../core/store";
 import { criticalKindsOf, recordCriticalNotice, type CriticalNoticeKind } from "./criticalNotices";
 import { autoCloseContent, daySummaryContent, earlyArrivalStartContent, extendShiftContent, lunchResumeContent, LUNCH_RESUME_AFTER_MS, orphanNoticeContent } from "./dayNotices";
+import { GeofenceRuntimeService } from "./GeofenceRuntimeService";
 
 const DAILY_REMINDER_ID = "dualtracker-daily-reminder";
 const exitNotificationId = (sessionId: number) => `dualtracker-exit-${sessionId}`;
@@ -271,8 +272,19 @@ async function ensureCategories(): Promise<void> {
   ]);
   await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.EXIT_DETECTION, [
     button(NOTIFICATION_ACTIONS.END_SESSION, t("notifications.actionDoneToday")),
-    button(NOTIFICATION_ACTIONS.OTHER_WORK, t("notifications.actionOtherWork"), true),
-    button(NOTIFICATION_ACTIONS.STAY_WORKING, t("notifications.actionStillHere")),
+    button(NOTIFICATION_ACTIONS.OTHER_WORK, t("notifications.actionOtherWork")),
+    button(NOTIFICATION_ACTIONS.ERRAND, t("notifications.actionErrand")),
+  ]);
+  await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.ARRIVAL_HOLD, [
+    button(NOTIFICATION_ACTIONS.ARRIVAL_NOW, t("notifications.actionStartNow")),
+    button(NOTIFICATION_ACTIONS.ARRIVAL_DISMISS, t("notifications.actionNotWork")),
+  ]);
+  await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.LUNCH_AT_CLOSE, [
+    button(NOTIFICATION_ACTIONS.LUNCH_30, t("notifications.actionLunch30")),
+    button(NOTIFICATION_ACTIONS.LUNCH_SKIP, t("notifications.actionNoLunch")),
+  ]);
+  await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.WEAK_GPS, [
+    button(NOTIFICATION_ACTIONS.ARRIVAL_NOW, t("notifications.actionStartNow")),
   ]);
   await Notifications.setNotificationCategoryAsync(NOTIFICATION_CATEGORIES.DAILY_REMINDER, [
     button(NOTIFICATION_ACTIONS.START_DAY, t("notifications.actionStartDay")),
@@ -375,14 +387,40 @@ async function handleResponse(response: Notifications.NotificationResponse): Pro
       action === NOTIFICATION_ACTIONS.CONFIRM_WORK_START ||
       action === NOTIFICATION_ACTIONS.TRANSIT_BACK ||
       action === NOTIFICATION_ACTIONS.TRANSIT_ARRIVED ||
-      action === NOTIFICATION_ACTIONS.FINISH_SHIFT;
+      action === NOTIFICATION_ACTIONS.FINISH_SHIFT ||
+      action === NOTIFICATION_ACTIONS.ARRIVAL_NOW ||
+      action === NOTIFICATION_ACTIONS.ARRIVAL_DISMISS ||
+      action === NOTIFICATION_ACTIONS.LUNCH_30 ||
+      action === NOTIFICATION_ACTIONS.LUNCH_SKIP;
     if (sessionBound && (await rejectIfStale(sessionId, identifier))) return;
     switch (action) {
       case NOTIFICATION_ACTIONS.STAY_WORKING:
         if (sessionId) await intentSink?.({ type: "STAY_WORKING" }, sessionId);
         break;
       case NOTIFICATION_ACTIONS.END_SESSION:
-        if (sessionId) await intentSink?.({ type: "CLOSE_DAY", mode: "EXIT_CONFIRMED" }, sessionId);
+        if (sessionId) await NotificationService.requestCloseFromNotification(sessionId);
+        break;
+      case NOTIFICATION_ACTIONS.LUNCH_30:
+        if (sessionId) {
+          await PersistenceService.deleteKv(KV_KEYS.LUNCH_CLOSE).catch(() => {});
+          await intentSink?.({ type: "CLOSE_DAY", mode: "EXIT_CONFIRMED", lunchDeductedMinutes: 30 }, sessionId);
+        }
+        break;
+      case NOTIFICATION_ACTIONS.LUNCH_SKIP:
+        if (sessionId) {
+          await PersistenceService.deleteKv(KV_KEYS.LUNCH_CLOSE).catch(() => {});
+          await intentSink?.({ type: "CLOSE_DAY", mode: "EXIT_CONFIRMED", lunchDeductedMinutes: 0 }, sessionId);
+        }
+        break;
+      case NOTIFICATION_ACTIONS.ARRIVAL_NOW:
+        if (sessionId) {
+          await GeofenceRuntimeService.confirmArrivalHold(sessionId);
+        }
+        break;
+      case NOTIFICATION_ACTIONS.ARRIVAL_DISMISS:
+        if (sessionId) {
+          await GeofenceRuntimeService.dismissArrivalHold(sessionId);
+        }
         break;
       case NOTIFICATION_ACTIONS.OTHER_WORK:
       case NOTIFICATION_ACTIONS.TRANSFER:
@@ -744,7 +782,7 @@ export const NotificationService = {
     return NotificationService.notifyImmediate(
       t("notifications.exitTitle"),
       t("notifications.exitBody", { site: site?.alias ?? t("notifications.fgsNoSite"), time: formatTime(firstExitAtMs) }),
-      { kind: "EXIT_DECISION", criticalKind: "EXIT", sessionId, firstExitAtMs },
+      { kind: "EXIT_DECISION", criticalKind: "EXIT", sessionId, siteId: session?.siteId ?? null, firstExitAtMs },
       { identifier: exitNotificationId(sessionId), categoryIdentifier: NOTIFICATION_CATEGORIES.EXIT_DETECTION },
     );
   },
@@ -891,8 +929,8 @@ export const NotificationService = {
       await Notifications.scheduleNotificationAsync({
         identifier: exitReminderId(sessionId),
         content: {
-          title: t("notifications.exitReminderTitle"),
-          body: t("notifications.exitReminderBody", { time: formatTime(firstExitAtMs) }),
+          title: t("notifications.exitSoonTitle", { time: formatTime(firstExitAtMs + windowMs) }),
+          body: t("notifications.exitSoonBody"),
           data: { kind: "EXIT_REMINDER", sessionId, firstExitAtMs },
           sound: await shouldPlaySound(),
           categoryIdentifier: NOTIFICATION_CATEGORIES.EXIT_DETECTION,
@@ -906,6 +944,48 @@ export const NotificationService = {
     } catch (error) {
       LoggingService.log("ROJO", "ERROR_CRITICO", "ERROR", "No se pudo programar el recordatorio de salida", serializeError(error));
     }
+  },
+
+  async notifyArrivalHold(sessionId: number, timeLabel: string): Promise<boolean> {
+    return NotificationService.notifyImmediate(
+      t("notifications.arrivalHoldTitle"),
+      t("notifications.arrivalHoldBody", { time: timeLabel }),
+      { kind: "ARRIVAL_HOLD", sessionId },
+      { identifier: `dualtracker-arrival-${sessionId}`, categoryIdentifier: NOTIFICATION_CATEGORIES.ARRIVAL_HOLD },
+    );
+  },
+
+  async dismissArrivalHold(sessionId: number): Promise<void> {
+    await Notifications.dismissNotificationAsync(`dualtracker-arrival-${sessionId}`).catch(() => {});
+  },
+
+  async notifyWeakGps(sessionId: number): Promise<boolean> {
+    return NotificationService.notifyImmediate(
+      t("notifications.weakGpsTitle"),
+      t("notifications.weakGpsBody"),
+      { kind: "WEAK_GPS", sessionId },
+      { identifier: `dualtracker-weak-${sessionId}`, categoryIdentifier: NOTIFICATION_CATEGORIES.WEAK_GPS },
+    );
+  },
+
+  /** N08. Más de 5 h sin almuerzo: pregunta. Si no, cierra como la app. */
+  async requestCloseFromNotification(sessionId: number): Promise<void> {
+    const session = await PersistenceService.getSession(sessionId);
+    if (!session || session.domainStatus === "CERRADA") return;
+    const start = session.actualStartAtMs ?? session.declaredStartAtMs;
+    const end = session.domainStatus === "SALIDA" && session.bookkeeping.firstExitAtMs ? session.bookkeeping.firstExitAtMs : TimeAuthorityService.now();
+    const declared = session.lunch.taken || session.lunch.deductedMinutes !== null;
+    if (end - start > 5 * 60 * 60_000 && !declared) {
+      await PersistenceService.setKv(KV_KEYS.LUNCH_CLOSE, { sessionId, deadlineMs: TimeAuthorityService.now() + 15 * 60_000 });
+      await NotificationService.notifyImmediate(
+        t("notifications.lunchAskTitle"),
+        t("notifications.lunchAskBody"),
+        { kind: "LUNCH_AT_CLOSE", sessionId },
+        { identifier: `dualtracker-lunch-close-${sessionId}`, categoryIdentifier: NOTIFICATION_CATEGORIES.LUNCH_AT_CLOSE },
+      );
+      return;
+    }
+    await intentSink?.({ type: "CLOSE_DAY", mode: "EXIT_CONFIRMED" }, sessionId);
   },
 
   async notifyArrivalRegistered(sessionId: number, timeLabel: string): Promise<boolean> {
