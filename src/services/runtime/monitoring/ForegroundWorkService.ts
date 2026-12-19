@@ -24,7 +24,6 @@ import type { SessionRecord, SessionRecordStatus, TraceMode } from "../../../cor
 import { BREADCRUMB_TASK_NAME } from "../../../constants/geolocation";
 import { t } from "../../../i18n";
 import type { ForegroundNotice } from "../health/monitoringSnapshot";
-import { renderForegroundBody } from "../health/monitoringSnapshot";
 import { serializeError } from "../../../utils/serializeError";
 import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
 import { TimeAuthorityService } from "../../evidence/TimeAuthorityService";
@@ -72,9 +71,9 @@ function statusCue(status: SessionRecordStatus | "NO_INICIADA", notice: Foregrou
 }
 
 function nextForegroundBody(status: SessionRecordStatus | "NO_INICIADA", notice: ForegroundNotice | null | undefined, pause: PauseKind | null): string {
-  if (notice?.gps === "off") return t("notifications.fgsNoGps");
+  if (notice?.gps === "off" || notice?.gps === "lost") return t("notifications.fgsNoGps");
   if (status === "PAUSADA") return pauseBody(pause ?? "other");
-  if (notice) return renderForegroundBody(notice);
+  if (notice) return t("notifications.fgsFollowing");
   return t("notifications.fgsBody");
 }
 

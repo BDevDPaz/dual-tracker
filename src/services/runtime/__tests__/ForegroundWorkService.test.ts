@@ -67,10 +67,10 @@ describe("ForegroundWorkService", () => {
     expect(await ForegroundWorkService.sync("ACTIVA", "PERIMETER", { notice: { site: "Sitio A", gps: "off", monitoring: "MONITORING" } })).toMatchObject({ status: "running" });
     expect(fgsBody()).toBe("Sin GPS");
     expect(await ForegroundWorkService.sync("ACTIVA", "PERIMETER", { notice: { site: "Sitio A", gps: "ok", monitoring: "MONITORING" } })).toMatchObject({ status: "running" });
-    expect(fgsBody()).toBe("Sitio A · Ubicación: correcto");
+    expect(fgsBody()).toBe("Te estoy siguiendo");
     setLanguage("en");
-    expect(await ForegroundWorkService.sync("ACTIVA", "PERIMETER")).toMatchObject({ status: "running", reason: "UNCHANGED" });
-    expect(fgsBody()).toBe("Sitio A · Ubicación: correcto");
+    expect(await ForegroundWorkService.sync("ACTIVA", "PERIMETER", { notice: { site: "Sitio A", gps: "ok", monitoring: "MONITORING" }, relabel: true })).toMatchObject({ status: "running" });
+    expect(fgsBody()).toBe("Following you");
   });
 
   test("N02: el almuerzo y el descanso pagado no comparten el mismo texto", async () => {

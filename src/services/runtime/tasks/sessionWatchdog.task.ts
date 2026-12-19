@@ -24,6 +24,7 @@ import { reviewAbandonedSession } from "../recovery/orphanSession";
 import { IntegrityLedgerService } from "../../domain/IntegrityLedgerService";
 import { KV_KEYS } from "../../persistence/schema";
 import { RuntimeSupervisor } from "../supervisor/RuntimeSupervisor";
+import { runPendingLunchClose } from "../monitoring/lunchClose";
 
 export async function runSessionWatchdog(): Promise<void> {
   const session = await PersistenceService.getOpenSession();
@@ -43,6 +44,7 @@ export async function runSessionWatchdog(): Promise<void> {
     runReconciliation: async () => {
       now = TimeAuthorityService.now();
       await remindStillWaiting(session, now).catch(() => {});
+      await runPendingLunchClose().catch(() => {});
 
       // Hora de red también en el vigilante. Sin red no bloquea.
       await observeClock("WATCHDOG").catch(() => {});

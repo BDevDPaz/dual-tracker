@@ -55,11 +55,10 @@ describe("PR3 notificaciones", () => {
     expect(actions.map((a) => a.identifier)).toEqual([
       NOTIFICATION_ACTIONS.END_SESSION,
       NOTIFICATION_ACTIONS.OTHER_WORK,
-      NOTIFICATION_ACTIONS.STAY_WORKING,
+      NOTIFICATION_ACTIONS.ERRAND,
     ]);
-    expect(actions.map((a) => a.buttonTitle)).toEqual(["Terminar jornada", "Otro trabajo", "Sigo trabajando"]);
-    expect(actions[1]?.options?.opensAppToForeground).toBe(true);
-    expect(actions[2]?.options?.opensAppToForeground).toBe(false);
+    expect(actions.map((a) => a.buttonTitle)).toEqual(["Terminé por hoy", "Otro trabajo", "Mandado de trabajo"]);
+    expect(actions.every((a) => a.options?.opensAppToForeground !== true)).toBe(true);
     const seen = await wire();
     press(NOTIFICATION_ACTIONS.END_SESSION, s.id, `dualtracker-exit-${s.id}`);
     await settle(() => seen.some((i) => i.type === "CLOSE_DAY"));

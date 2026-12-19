@@ -64,6 +64,8 @@ export interface SettingsDraft {
   traceMode: TraceMode;
   defaultRadiusM: string;
   arrivalDwellMin: string;
+  arrivalAccuracyM: string;
+  arrivalReadings: string;
   portalUrl: string;
   portalEnabled: boolean;
   timezone: string;
@@ -435,6 +437,16 @@ export function AdminZonePanel({
                 error={fieldError("arrivalDwellMin")}
               />
               <Text style={[styles.hint, { color: colors.text.secondary }]}>{t("settings.arrivalDwellHint")}</Text>
+              <Input
+                label={t("settings.arrivalAccuracy")}
+                value={draft.arrivalAccuracyM}
+                onChangeText={(v) => set("arrivalAccuracyM", v)}
+              />
+              <Input
+                label={t("settings.arrivalReadings")}
+                value={draft.arrivalReadings}
+                onChangeText={(v) => set("arrivalReadings", v)}
+              />
               <Input
                 {...adminChain.props("retention")}
                 label={t("settings.retention")}

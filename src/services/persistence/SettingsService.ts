@@ -17,7 +17,7 @@ import type {
   SettingsPatch,
   SettingsSnapshot,
 } from "../../core/contracts";
-import { DEFAULT_SITE_RADIUS_METERS } from "../../constants/geolocation";
+import { DEFAULT_ARRIVAL_DWELL_MS, DEFAULT_ARRIVAL_READINGS, DEFAULT_SITE_RADIUS_METERS, MAX_ACCEPTABLE_ACCURACY_METERS } from "../../constants/geolocation";
 import { parsePortalUrl } from "./employerPortal";
 import {
   DEFAULT_DESTINATION_LIMIT,
@@ -80,7 +80,9 @@ export const DEFAULT_COMPANY_POLICY: CompanyPolicy = {
   transitRateMultiplier: 1,
   transitCountsTowardOvertime: true,
   timezone: "America/Los_Angeles",
-  arrivalDwellMs: 0,
+  arrivalDwellMs: DEFAULT_ARRIVAL_DWELL_MS,
+  arrivalAccuracyM: MAX_ACCEPTABLE_ACCURACY_METERS,
+  arrivalReadings: DEFAULT_ARRIVAL_READINGS,
   requireStartConfirmationOnArrival: true,
   scheduledShiftStartHHmm: null,
 };

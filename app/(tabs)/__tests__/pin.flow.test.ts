@@ -35,4 +35,13 @@ describe("app/(tabs) PIN", () => {
     });
     expect(created.ok).toBe(true);
   });
+
+  test("A01: guardar precisión o lecturas sin desbloquear se rechaza", async () => {
+    await seedWorld();
+    const locked = await routeIntent({
+      type: "SAVE_SETTINGS",
+      patch: { company: { arrivalAccuracyM: 80, arrivalReadings: 3, defaultRadiusM: 180, arrivalDwellMs: 60_000 } },
+    });
+    expect(locked).toMatchObject({ ok: false, code: "ADMIN_LOCKED" });
+  });
 });

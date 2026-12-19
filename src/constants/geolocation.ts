@@ -37,8 +37,12 @@ export const IMPOSSIBLE_SPEED_KMH = 200;
  */
 export { DEFAULT_EXIT_DEBOUNCE_MS } from "../config/provisional";
 
-/** Radio por defecto si el sitio no declara el suyo (código heredado: 200 m). */
-export const DEFAULT_SITE_RADIUS_METERS = 200;
+/** Radio por defecto de un sitio nuevo (USER_FLOW §12.4: 150 m). */
+export const DEFAULT_SITE_RADIUS_METERS = 150;
+/** Lecturas buenas antes del fichaje automático. */
+export const DEFAULT_ARRIVAL_READINGS = 2;
+/** Espera dentro del sitio antes del fichaje automático. */
+export const DEFAULT_ARRIVAL_DWELL_MS = 120_000;
 
 /** Nombres de tareas nativas de ubicación. */
 export const GEOFENCE_TASK_NAME = "DUALTRACKER_GEOFENCE_TASK";
